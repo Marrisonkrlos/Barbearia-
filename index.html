@@ -762,6 +762,49 @@ BEGIN
   WHERE client_full_name IS NULL;
 END $$;</pre>
                     </div>
+
+                    <div class="pt-4 border-t border-zinc-800 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-white">Tabela Oficial de Serviços &amp; Valores — <span class="text-brand">JR CABELOS</span></h4>
+                                <p class="text-xs text-zinc-400">Atualiza no Supabase os 11 serviços oficiais e o slogan <em>"Qualidade em cada detalhe!"</em> da JR CABELOS:</p>
+                            </div>
+                            <button type="button" onclick="copyJrOfficialSql()" class="py-2.5 px-4 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-extrabold text-xs uppercase tracking-wider shrink-0 flex items-center gap-2">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                <span>Copiar SQL JR Cabelos</span>
+                            </button>
+                        </div>
+
+                        <pre id="master-jr-sql-code" class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 text-[11px] font-mono text-zinc-300 overflow-x-auto leading-relaxed">DO $$
+DECLARE
+  v_jr_id UUID;
+BEGIN
+  SELECT id INTO v_jr_id FROM public.barbershops WHERE slug = 'jrcabelos' LIMIT 1;
+
+  IF v_jr_id IS NOT NULL THEN
+    UPDATE public.barbershops
+    SET subtitle = 'Qualidade em cada detalhe!',
+        primary_color = '#D4AF37'
+    WHERE id = v_jr_id;
+
+    DELETE FROM public.services WHERE barbershop_id = v_jr_id;
+
+    INSERT INTO public.services (barbershop_id, name, category, price, duration_min, featured, requires_deposit, active)
+    VALUES
+      (v_jr_id, 'Social', 'Cortes &amp; Fade', 28.00, 30, false, false, true),
+      (v_jr_id, 'Degradê', 'Cortes &amp; Fade', 30.00, 35, true, false, true),
+      (v_jr_id, 'Degradê + Sobrancelha + Bigode', 'Combos &amp; Barba', 30.00, 40, true, false, true),
+      (v_jr_id, 'Tesoura', 'Cortes &amp; Fade', 35.00, 35, false, false, true),
+      (v_jr_id, 'Barba', 'Combos &amp; Barba', 20.00, 20, false, false, true),
+      (v_jr_id, 'Corte + Barba', 'Combos &amp; Barba', 40.00, 50, true, false, true),
+      (v_jr_id, 'Corte + Barba + Pigmentação', 'Combos &amp; Barba', 50.00, 60, true, false, true),
+      (v_jr_id, 'Corte + Pigmentação', 'Combos &amp; Barba', 45.00, 45, false, false, true),
+      (v_jr_id, 'Corte + Luzes', 'Química / Fim de Ano', 80.00, 75, true, true, true),
+      (v_jr_id, 'Platinado', 'Química / Fim de Ano', 100.00, 90, true, true, true),
+      (v_jr_id, 'Reflexo', 'Química / Fim de Ano', 90.00, 80, false, true, true);
+  END IF;
+END $$;</pre>
+                    </div>
                 </div>
             </div>
 
@@ -914,63 +957,62 @@ END $$;</pre>
     <!-- =====================================================================
          HEADER WHITE-LABEL DA BARBEARIA ATIVA (LOJA)
     ====================================================================== -->
-    <header id="tenant-header" class="hidden sticky top-0 z-40 bg-[#09090B]/90 backdrop-blur-xl border-b border-zinc-800/80">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3.5 min-w-0">
+    <header id="tenant-header" class="hidden sticky top-0 z-40 bg-[#09090B]/95 backdrop-blur-xl border-b border-zinc-800/80">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0 max-w-[230px] sm:max-w-[290px] lg:max-w-[330px]">
                 <div onclick="switchTab('cliente')" class="cursor-pointer relative group shrink-0">
                     <div class="absolute -inset-1 rounded-full bg-brand-soft blur-md opacity-75 group-hover:opacity-100 transition"></div>
-                    <div id="header-logo-container" class="relative flex items-center justify-center" style="width:52px;height:52px;"></div>
+                    <div id="header-logo-container" class="relative flex items-center justify-center" style="width:48px;height:48px;"></div>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h1 id="header-shop-name" class="font-royal text-lg sm:text-2xl font-black tracking-wider text-chrome truncate">
+                        <h1 id="header-shop-name" class="font-royal text-base sm:text-xl font-black tracking-wider text-chrome truncate">
                             JR <span class="text-brand">CABELOS</span>
                         </h1>
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-brand-soft border border-brand text-[10px] font-extrabold text-brand uppercase tracking-wider">
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-brand-soft border border-brand text-[10px] font-extrabold text-brand uppercase tracking-wider shrink-0">
                             VIP
                         </span>
                     </div>
-                    <p class="text-[11px] sm:text-xs text-zinc-400 font-medium flex items-center gap-1.5 truncate">
-                        <span id="header-shop-subtitle">Street-Luxury Barber & Fila VIP</span>
-                        <span class="text-brand">&bull;</span>
-                        <span id="header-chair-summary" class="text-emerald-400 font-semibold">Fila Ao Vivo</span>
+                    <p class="text-[11px] text-zinc-400 font-medium flex items-center gap-1.5 truncate">
+                        <span id="header-shop-subtitle" class="truncate">Qualidade em cada detalhe!</span>
+                        <span class="text-brand shrink-0">&bull;</span>
+                        <span id="header-chair-summary" class="text-emerald-400 font-semibold shrink-0">Cadeira Livre</span>
                     </p>
                 </div>
             </div>
 
-            <!-- Navegação Desktop: Painel Barbeiro fica OCULTO para usuários comuns -->
-            <nav class="hidden md:flex items-center bg-carbon-900 p-1.5 rounded-2xl border border-zinc-800">
-                <button onclick="switchTab('cliente')" id="desk-tab-cliente" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all bg-brand-gradient text-black shadow-md">
-                    <i data-lucide="scissors" class="w-4 h-4"></i>
+            <!-- Navegação Desktop Alinhada (Sem quebra de linha) -->
+            <nav class="hidden md:flex items-center gap-1 bg-carbon-900 p-1.5 rounded-2xl border border-zinc-800 shrink-0">
+                <button onclick="switchTab('cliente')" id="desk-tab-cliente" class="h-9 px-4 rounded-xl whitespace-nowrap shrink-0 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider transition-all bg-brand-gradient text-black shadow-md">
+                    <i data-lucide="scissors" class="w-4 h-4 shrink-0"></i>
                     <span>Agendar</span>
                 </button>
-                <button onclick="switchTab('fila')" id="desk-tab-fila" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-zinc-400 hover:text-white transition-all">
-                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                <button onclick="switchTab('fila')" id="desk-tab-fila" class="h-9 px-4 rounded-xl whitespace-nowrap shrink-0 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-zinc-400 hover:text-white transition-all">
+                    <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
                     <span>Fila ao Vivo</span>
                     <span id="nav-queue-count" class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 text-[10px]">0</span>
                 </button>
-                <button onclick="requestBarberAdminTab()" id="desk-tab-admin" class="hidden flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-zinc-400 hover:text-white transition-all">
-                    <i data-lucide="sliders" class="w-4 h-4"></i>
+                <button onclick="requestBarberAdminTab()" id="desk-tab-admin" class="hidden h-9 px-4 rounded-xl whitespace-nowrap shrink-0 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-zinc-400 hover:text-white transition-all">
+                    <i data-lucide="sliders" class="w-4 h-4 shrink-0"></i>
                     <span>Painel Barbeiro</span>
                 </button>
             </nav>
 
             <!-- Perfil Logado + Compartilhar + Sair -->
             <div class="flex items-center gap-2 shrink-0">
-                <!-- Seletor discreto de barbearia p/ clientes finais caso existam múltiplas lojas e não haja ?shop fixo -->
-                <select id="customer-shop-switcher" onchange="customerSwitchShop(this.value)" class="hidden bg-carbon-900 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs font-semibold text-zinc-200 outline-none cursor-pointer max-w-[140px] truncate"></select>
+                <select id="customer-shop-switcher" onchange="customerSwitchShop(this.value)" class="hidden h-9 bg-carbon-900 border border-zinc-800 rounded-xl px-2.5 text-xs font-semibold text-zinc-200 outline-none cursor-pointer max-w-[140px] truncate"></select>
 
-                <button onclick="copyShopShareUrl()" title="Copiar link desta barbearia" class="p-2.5 rounded-xl bg-carbon-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition flex items-center gap-1.5">
+                <button onclick="copyShopShareUrl()" title="Copiar link desta barbearia" class="w-9 h-9 rounded-xl bg-carbon-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 transition flex items-center justify-center">
                     <i data-lucide="share-2" class="w-4 h-4 text-brand"></i>
                 </button>
 
-                <div id="header-user-chip" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-carbon-900 border border-zinc-800 text-xs font-bold text-zinc-200">
-                    <i data-lucide="user-check" class="w-3.5 h-3.5 text-brand"></i>
+                <div id="header-user-chip" class="hidden sm:flex h-9 items-center gap-1.5 px-3 rounded-xl bg-carbon-900 border border-zinc-800 text-xs font-bold text-zinc-200">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5 text-brand shrink-0"></i>
                     <span id="header-user-name" class="max-w-[110px] truncate">Usuário</span>
                 </div>
 
-                <button onclick="logoutUser()" title="Sair / Trocar Conta" class="p-2.5 rounded-xl bg-carbon-900 hover:bg-red-500/15 border border-zinc-800 hover:border-red-500/40 text-zinc-300 hover:text-red-400 text-xs font-bold transition flex items-center gap-1.5">
-                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                <button onclick="logoutUser()" title="Sair / Trocar Conta" class="h-9 px-3 rounded-xl bg-carbon-900 hover:bg-red-500/15 border border-zinc-800 hover:border-red-500/40 text-zinc-300 hover:text-red-400 text-xs font-bold transition flex items-center gap-1.5">
+                    <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
                     <span class="hidden lg:inline">Sair</span>
                 </button>
             </div>
@@ -1226,181 +1268,307 @@ END $$;</pre>
         <!-- =================================================================
              ABA 3: PAINEL DO BARBEIRO (EXCLUSIVO LOGIN DO BARBEIRO OU MASTER MARRISON KRLOS)
         ================================================================== -->
-        <section id="view-admin" class="hidden space-y-6">
-            <div class="vip-card rounded-3xl p-5 border border-brand flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <div id="admin-logo-preview" class="w-16 h-16 rounded-2xl bg-carbon-950 border border-brand flex items-center justify-center overflow-hidden shrink-0"></div>
-                    <div>
+        <section id="view-admin" class="hidden space-y-5">
+            <!-- Cabeçalho Executivo Alinhado -->
+            <div class="vip-card rounded-3xl p-5 sm:p-6 border border-brand flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-center gap-4 min-w-0">
+                    <div id="admin-logo-preview" class="w-14 h-14 rounded-2xl bg-carbon-950 border border-brand p-1.5 flex items-center justify-center overflow-hidden shrink-0"></div>
+                    <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <h2 id="admin-shop-title" class="font-display text-lg sm:text-xl font-black text-white uppercase">Painel do Barbeiro</h2>
-                            <span id="admin-role-pill" class="px-2.5 py-0.5 rounded-md bg-brand-soft text-brand text-[10px] font-extrabold uppercase">Acesso Autorizado</span>
+                            <h2 id="admin-shop-title" class="font-display text-lg sm:text-xl font-black text-white uppercase tracking-tight truncate">Painel do Barbeiro</h2>
+                            <span id="admin-role-pill" class="px-2.5 py-0.5 rounded-md bg-brand-soft border border-brand text-brand text-[10px] font-extrabold uppercase whitespace-nowrap">Acesso Autorizado</span>
                         </div>
-                        <p id="admin-barber-user-info" class="text-xs text-zinc-400 mt-0.5">Gerencie agenda, fila ao vivo, pausa de química, serviços, cadeiras e horários.</p>
+                        <p id="admin-barber-user-info" class="text-xs text-zinc-400 mt-1 truncate">Gerencie agenda, fila ao vivo, catálogo de preços, equipe e horários.</p>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-                    <button onclick="openQuickFitModal()" class="flex-1 md:flex-initial py-3 px-4 rounded-xl bg-carbon-950 hover:bg-zinc-900 border border-brand text-brand font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2">
-                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full lg:w-auto shrink-0">
+                    <button type="button" onclick="openQuickFitModal()" class="flex-1 lg:flex-initial h-11 px-4 rounded-xl bg-carbon-950 hover:bg-zinc-900 border border-brand text-brand font-display font-extrabold text-xs uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-2 transition">
+                        <i data-lucide="user-plus" class="w-4 h-4 shrink-0"></i>
                         <span>+ Encaixe Rápido</span>
                     </button>
-                    <button onclick="callNextInChair()" class="flex-1 md:flex-initial py-3 px-5 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shadow-lg hover:brightness-110 flex items-center justify-center gap-2">
-                        <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
-                        <span>Chamar Próximo na Cadeira</span>
+                    <button type="button" onclick="callNextInChair()" class="flex-1 lg:flex-initial h-11 px-5 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shadow-lg hover:brightness-110 whitespace-nowrap flex items-center justify-center gap-2 transition">
+                        <i data-lucide="zap" class="w-4 h-4 fill-current shrink-0"></i>
+                        <span>Chamar Próximo</span>
                     </button>
                 </div>
             </div>
 
-            <!-- KPIs Financeiros do Dia -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                <div class="vip-card rounded-2xl p-4 flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0"><i data-lucide="banknote" class="w-5 h-5"></i></div>
-                    <div>
-                        <p class="text-[11px] text-zinc-400">Faturado (Concluído)</p>
-                        <p id="kpi-done-rev" class="font-display text-lg font-black text-emerald-400">R$ 0,00</p>
+            <!-- Sub-Navegação do Painel (4 Telas Dedicadas e Organizadas) -->
+            <div class="bg-carbon-900/95 p-1.5 rounded-2xl border border-zinc-800 grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <button type="button" id="adm-subtab-agenda" onclick="switchAdminSubTab('agenda')" class="h-11 px-4 rounded-xl font-display text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 whitespace-nowrap bg-brand-gradient text-black shadow-md">
+                    <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0"></i>
+                    <span>Agenda &amp; Fila</span>
+                    <span id="adm-badge-agenda" class="px-2 py-0.5 rounded-md bg-black/20 text-black text-[10px] font-extrabold">0</span>
+                </button>
+                <button type="button" id="adm-subtab-servicos" onclick="switchAdminSubTab('servicos')" class="h-11 px-4 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
+                    <i data-lucide="scissors" class="w-4 h-4 shrink-0"></i>
+                    <span>Serviços &amp; Preços</span>
+                    <span id="adm-badge-servicos" class="px-2 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold">0</span>
+                </button>
+                <button type="button" id="adm-subtab-equipe" onclick="switchAdminSubTab('equipe')" class="h-11 px-4 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
+                    <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                    <span>Equipe &amp; Cadeiras</span>
+                    <span id="adm-badge-equipe" class="px-2 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold">1</span>
+                </button>
+                <button type="button" id="adm-subtab-config" onclick="switchAdminSubTab('config')" class="h-11 px-4 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
+                    <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+                    <span>Configurações</span>
+                </button>
+            </div>
+
+            <!-- TELA 1: AGENDA & FILA DO DIA (LARGURA TOTAL E COLUNAS ALINHADAS) -->
+            <div id="admin-panel-agenda" class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="vip-card rounded-2xl p-4 h-24 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="banknote" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Faturado (Concluído)</p>
+                            <p id="kpi-done-rev" class="font-display text-xl font-black text-emerald-400 mt-0.5 truncate">R$ 0,00</p>
+                        </div>
+                    </div>
+
+                    <div class="vip-card rounded-2xl p-4 h-24 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                            <i data-lucide="trending-up" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Previsão na Fila</p>
+                            <p id="kpi-queue-rev" class="font-display text-xl font-black text-brand mt-0.5 truncate">R$ 0,00</p>
+                        </div>
+                    </div>
+
+                    <div class="vip-card rounded-2xl p-4 h-24 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                            <i data-lucide="clock" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Aguardando / Química</p>
+                            <p id="kpi-waiting-count" class="font-display text-xl font-black text-white mt-0.5">0</p>
+                        </div>
+                    </div>
+
+                    <div class="vip-card rounded-2xl p-4 h-24 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-zinc-800/90 border border-zinc-700 text-zinc-200 flex items-center justify-center shrink-0">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Cortes Concluídos</p>
+                            <p id="kpi-done-count" class="font-display text-xl font-black text-white mt-0.5">0</p>
+                        </div>
                     </div>
                 </div>
-                <div class="vip-card rounded-2xl p-4 flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-brand-soft text-brand flex items-center justify-center shrink-0"><i data-lucide="trending-up" class="w-5 h-5"></i></div>
-                    <div>
-                        <p class="text-[11px] text-zinc-400">Previsão na Fila</p>
-                        <p id="kpi-queue-rev" class="font-display text-lg font-black text-brand">R$ 0,00</p>
+
+                <div class="vip-card rounded-3xl overflow-hidden">
+                    <div class="p-5 sm:p-6 border-b border-zinc-800/90 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-display text-base sm:text-lg font-black text-white uppercase">Controle de Agenda &amp; Fila ao Vivo</h3>
+                            <p class="text-xs text-zinc-400 mt-0.5">Gerencie os clientes na cadeira, pausa de química e chame direto no WhatsApp</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex items-center gap-1 bg-carbon-950 p-1 rounded-xl border border-zinc-800">
+                                <button type="button" id="adm-afilter-all" onclick="setAdminApptFilter('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-gradient text-black">Todos</button>
+                                <button type="button" id="adm-afilter-active" onclick="setAdminApptFilter('active')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white">Na Cadeira</button>
+                                <button type="button" id="adm-afilter-waiting" onclick="setAdminApptFilter('waiting')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white">Aguardando</button>
+                                <button type="button" id="adm-afilter-done" onclick="setAdminApptFilter('done')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white">Concluídos</button>
+                            </div>
+
+                            <div class="flex items-center gap-1.5">
+                                <input type="date" id="admin-date-picker" onchange="loadBarberPrivateAppointments()" class="h-9 bg-carbon-950 border border-zinc-700 focus:border-amber-400 rounded-xl px-3 text-xs font-bold text-white outline-none [color-scheme:dark]">
+                                <button type="button" onclick="setAdminDateToday()" class="h-9 px-3 rounded-xl bg-carbon-950 hover:bg-zinc-800 border border-zinc-700 text-brand text-xs font-extrabold uppercase">Hoje</button>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div class="vip-card rounded-2xl p-4 flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0"><i data-lucide="users" class="w-5 h-5"></i></div>
-                    <div>
-                        <p class="text-[11px] text-zinc-400">Aguardando / Química</p>
-                        <p id="kpi-waiting-count" class="font-display text-lg font-black text-white">0</p>
+
+                    <!-- Cabeçalho Alinhado das Colunas no Desktop -->
+                    <div class="hidden lg:grid lg:grid-cols-12 gap-4 px-6 py-3 bg-carbon-950/80 border-b border-zinc-800/80 text-[10px] font-extrabold uppercase tracking-widest text-zinc-500">
+                        <div class="col-span-2">Horário / Ticket</div>
+                        <div class="col-span-3">Cliente &amp; Contato</div>
+                        <div class="col-span-3">Serviços &amp; Cadeira</div>
+                        <div class="col-span-1 text-right">Valor</div>
+                        <div class="col-span-3 text-right">Ações</div>
                     </div>
-                </div>
-                <div class="vip-card rounded-2xl p-4 flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0"><i data-lucide="check-circle-2" class="w-5 h-5"></i></div>
-                    <div>
-                        <p class="text-[11px] text-zinc-400">Cortes Concluídos</p>
-                        <p id="kpi-done-count" class="font-display text-lg font-black text-white">0</p>
-                    </div>
+
+                    <div id="admin-appointments-list" class="p-4 sm:p-5 space-y-2.5"></div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Coluna Esquerda: Controle da Agenda & Fila ao Vivo -->
-                <div class="lg:col-span-7 vip-card rounded-3xl p-5 sm:p-6 space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-4">
-                        <div>
-                            <h3 class="font-display text-base sm:text-lg font-black text-white uppercase">Controle de Agenda & Fila ao Vivo</h3>
-                            <p class="text-xs text-zinc-400">Gerencie os clientes na cadeira e chame direto no WhatsApp</p>
-                        </div>
-                        <input type="date" id="admin-date-picker" onchange="loadBarberPrivateAppointments()" class="bg-carbon-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs font-semibold text-white outline-none [color-scheme:dark]">
+            <!-- TELA 2: CATÁLOGO DE SERVIÇOS & PREÇOS -->
+            <div id="admin-panel-servicos" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-4 lg:sticky lg:top-24 vip-card rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="border-b border-zinc-800 pb-3.5">
+                        <h3 id="srv-form-title" class="font-display text-base font-black text-white uppercase">Novo Serviço</h3>
+                        <p class="text-xs text-zinc-400 mt-0.5">Adicione ou atualize valores do catálogo da barbearia</p>
                     </div>
-                    <div id="admin-appointments-list" class="space-y-3"></div>
+
+                    <form id="service-form" onsubmit="saveServiceRpc(event)" class="space-y-3.5">
+                        <input type="hidden" id="srv-id" value="">
+
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Nome do Corte / Procedimento *</label>
+                            <input type="text" id="srv-name" required placeholder="Ex: Degradê + Sobrancelha" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 text-xs text-white outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Valor (R$) *</label>
+                                <input type="number" id="srv-price" required min="1" step="0.50" placeholder="30.00" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 text-xs text-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Duração (min) *</label>
+                                <input type="number" id="srv-duration" required min="5" step="5" value="35" placeholder="35" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 text-xs text-white outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Categoria *</label>
+                            <select id="srv-category" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs text-white outline-none">
+                                <option value="Cortes & Fade">Cortes &amp; Tesoura</option>
+                                <option value="Combos & Barba">Combos, Barba &amp; Pigmentação</option>
+                                <option value="Química / Fim de Ano">Química, Luzes &amp; Platinado</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-2 pt-1">
+                            <label class="flex items-center justify-between bg-carbon-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+                                <span class="text-xs font-semibold text-zinc-200">🔥 Destaque "Em Alta"</span>
+                                <input type="checkbox" id="srv-featured" checked class="accent-amber-400 w-4 h-4">
+                            </label>
+                            <label class="flex items-center justify-between bg-carbon-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+                                <span class="text-xs font-semibold text-zinc-200">⚡ Solicitar Sinal via Pix</span>
+                                <input type="checkbox" id="srv-deposit" class="accent-amber-400 w-4 h-4">
+                            </label>
+                        </div>
+
+                        <div class="flex gap-2 pt-2">
+                            <button type="submit" id="srv-submit-btn" class="flex-1 h-11 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shadow-lg hover:brightness-110">+ Salvar Serviço</button>
+                            <button type="button" id="srv-cancel-btn" onclick="resetServiceForm()" class="hidden h-11 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold">Cancelar</button>
+                        </div>
+                    </form>
                 </div>
 
-                <!-- Coluna Direita: Serviços, Cadeiras & Configurações de Agenda -->
-                <div class="lg:col-span-5 space-y-6">
-                    <!-- Catálogo de Serviços -->
-                    <div class="vip-card rounded-3xl p-5 space-y-4">
-                        <div class="border-b border-zinc-800 pb-3">
-                            <h3 class="font-display text-sm font-black text-white uppercase">Catálogo de Serviços & Preços</h3>
-                            <p class="text-[11px] text-zinc-400">Atualiza instantaneamente na agenda dos clientes</p>
+                <div class="lg:col-span-8 vip-card rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+                        <div>
+                            <h3 class="font-display text-base font-black text-white uppercase">Tabela Oficial de Serviços &amp; Preços</h3>
+                            <p class="text-xs text-zinc-400 mt-0.5">Sincronizada automaticamente com a tela de agendamento dos clientes</p>
                         </div>
-
-                        <form id="service-form" onsubmit="saveServiceRpc(event)" class="bg-carbon-950 p-3.5 rounded-2xl border border-zinc-800 space-y-2.5">
-                            <input type="hidden" id="srv-id" value="">
-                            <input type="text" id="srv-name" required placeholder="Nome do Corte / Química *" class="w-full bg-carbon-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none">
-                            <div class="grid grid-cols-2 gap-2">
-                                <input type="number" id="srv-price" required min="1" step="0.50" placeholder="Valor R$ (35)" class="w-full bg-carbon-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none">
-                                <input type="number" id="srv-duration" required min="5" step="5" placeholder="Minutos (35)" class="w-full bg-carbon-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none">
-                            </div>
-                            <select id="srv-category" class="w-full bg-carbon-900 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white outline-none">
-                                <option value="Cortes & Fade">Cortes & Fade</option>
-                                <option value="Química / Fim de Ano">Química / Fim de Ano</option>
-                                <option value="Combos & Barba">Combos & Barba</option>
-                            </select>
-                            <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-300 pt-1">
-                                <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                                    <input type="checkbox" id="srv-featured" checked class="accent-amber-400">
-                                    <span>🔥 Destaque Em Alta</span>
-                                </label>
-                                <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                                    <input type="checkbox" id="srv-deposit" class="accent-amber-400">
-                                    <span>Pedir Sinal Pix</span>
-                                </label>
-                            </div>
-                            <div class="flex gap-2 pt-1">
-                                <button type="submit" id="srv-submit-btn" class="flex-1 py-2.5 rounded-xl bg-brand-gradient text-black font-display font-extrabold text-xs uppercase">+ Salvar Serviço</button>
-                                <button type="button" id="srv-cancel-btn" onclick="resetServiceForm()" class="hidden py-2.5 px-3 rounded-xl bg-zinc-800 text-zinc-300 text-xs">Cancelar</button>
-                            </div>
-                        </form>
-
-                        <div id="admin-services-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+                        <button type="button" id="btn-sync-jr-table" onclick="applyJrOfficialCatalogNow()" class="hidden h-9 px-3.5 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-extrabold text-[11px] uppercase tracking-wider whitespace-nowrap items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span>Carregar Tabela Oficial JR</span>
+                        </button>
                     </div>
 
-                    <!-- Cadeiras / Profissionais -->
-                    <div class="vip-card rounded-3xl p-5 space-y-3">
-                        <div class="border-b border-zinc-800 pb-2.5">
-                            <h3 class="font-display text-sm font-black text-white uppercase">Cadeiras / Barbeiros da Equipe</h3>
-                        </div>
-                        <form onsubmit="addBarberRpc(event)" class="flex gap-2">
-                            <input type="text" id="new-barber-name" required placeholder="Ex: Léo Fade (Cadeira 02)" class="flex-1 bg-carbon-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none">
-                            <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-gradient text-black font-display font-black text-xs">+ Add</button>
-                        </form>
-                        <div id="admin-barbers-list" class="space-y-2"></div>
+                    <div id="admin-services-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+
+            <!-- TELA 3: EQUIPE & CADEIRAS -->
+            <div id="admin-panel-equipe" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-4 vip-card rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="border-b border-zinc-800 pb-3.5">
+                        <h3 class="font-display text-base font-black text-white uppercase">Nova Cadeira / Profissional</h3>
+                        <p class="text-xs text-zinc-400 mt-0.5">Adicione barbeiros para liberar agendas independentes</p>
                     </div>
-
-                    <!-- Configurações da Unidade (Agenda, Horários, Logo, Pix e Cor) -->
-                    <div class="vip-card rounded-3xl p-5 space-y-3.5">
-                        <div class="border-b border-zinc-800 pb-2.5">
-                            <h3 class="font-display text-sm font-black text-white uppercase">Configurações de Agenda & Identidade</h3>
-                            <p class="text-[11px] text-zinc-400">Horários da agenda, intervalo de corte, logo, Pix e cores</p>
+                    <form onsubmit="addBarberRpc(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Nome do Profissional / Cadeira *</label>
+                            <input type="text" id="new-barber-name" required placeholder="Ex: Léo Fade (Cadeira 02)" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 text-xs text-white outline-none">
                         </div>
+                        <button type="submit" class="w-full h-11 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shadow-lg hover:brightness-110">
+                            + Adicionar Cadeira à Equipe
+                        </button>
+                    </form>
+                </div>
 
-                        <form onsubmit="saveShopSettingsRpc(event)" class="space-y-3 text-xs">
+                <div class="lg:col-span-8 vip-card rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="border-b border-zinc-800 pb-3.5">
+                        <h3 class="font-display text-base font-black text-white uppercase">Cadeiras Ativas na Unidade</h3>
+                        <p class="text-xs text-zinc-400 mt-0.5">Profissionais disponíveis para escolha dos clientes no agendamento</p>
+                    </div>
+                    <div id="admin-barbers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+                </div>
+            </div>
+
+            <!-- TELA 4: CONFIGURAÇÕES DE AGENDA & IDENTIDADE (2 CARDS SIMÉTRICOS) -->
+            <div id="admin-panel-config" class="hidden">
+                <form onsubmit="saveShopSettingsRpc(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                    <div class="vip-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                        <div class="space-y-4">
+                            <div class="border-b border-zinc-800 pb-3.5">
+                                <h3 class="font-display text-base font-black text-white uppercase">Identidade Visual &amp; Recebimento</h3>
+                                <p class="text-xs text-zinc-400 mt-0.5">Personalize a logo, chave Pix para sinal e cor principal da marca</p>
+                            </div>
+
                             <div>
-                                <label class="block text-zinc-400 mb-1">Upload ou URL da Logo Original</label>
+                                <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Upload ou URL da Logo Original</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="cfg-logo-url" placeholder="Cole URL ou envie arquivo ->" class="flex-1 bg-carbon-950 border border-zinc-800 rounded-xl px-3 py-2 text-white outline-none">
-                                    <label class="cursor-pointer px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-brand font-bold flex items-center gap-1 shrink-0">
-                                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                    <input type="text" id="cfg-logo-url" placeholder="Cole a URL da imagem ou envie arquivo ->" class="flex-1 h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 text-xs text-white outline-none">
+                                    <label class="cursor-pointer h-11 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-brand text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition">
+                                        <i data-lucide="upload" class="w-4 h-4"></i>
                                         <span>Foto</span>
                                         <input type="file" accept="image/*" class="hidden" onchange="encodeLogoFile(event)">
                                     </label>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-2 gap-2.5">
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                 <div>
-                                    <label class="block text-zinc-400 mb-1">Chave Pix (Sinal)</label>
-                                    <input type="text" id="cfg-pix" placeholder="CPF / E-mail / Tel" class="w-full bg-carbon-950 border border-zinc-800 rounded-xl px-3 py-2 text-white outline-none">
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Chave Pix (Sinal)</label>
+                                    <input type="text" id="cfg-pix" placeholder="CPF / E-mail / Celular" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 text-xs text-white outline-none">
                                 </div>
                                 <div>
-                                    <label class="block text-zinc-400 mb-1">Cor Primária</label>
-                                    <input type="color" id="cfg-color" value="#D4AF37" class="w-full h-9 rounded-xl bg-carbon-950 border border-zinc-800 p-1 cursor-pointer">
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2">
-                                <div>
-                                    <label class="block text-zinc-400 mb-1">Abre</label>
-                                    <input type="time" id="cfg-open" class="w-full bg-carbon-950 border border-zinc-800 rounded-xl px-2 py-2 text-white outline-none [color-scheme:dark]">
-                                </div>
-                                <div>
-                                    <label class="block text-zinc-400 mb-1">Fecha</label>
-                                    <input type="time" id="cfg-close" class="w-full bg-carbon-950 border border-zinc-800 rounded-xl px-2 py-2 text-white outline-none [color-scheme:dark]">
-                                </div>
-                                <div>
-                                    <label class="block text-zinc-400 mb-1">Slot (min)</label>
-                                    <input type="number" id="cfg-interval" min="15" step="5" value="35" class="w-full bg-carbon-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-white outline-none">
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Cor Primária da Marca</label>
+                                    <input type="color" id="cfg-color" value="#D4AF37" class="w-full h-11 rounded-xl bg-carbon-950 border border-zinc-800 p-1.5 cursor-pointer">
                                 </div>
                             </div>
-                            <label class="flex items-center justify-between bg-carbon-950 border border-zinc-800 rounded-xl px-3 py-2.5 cursor-pointer">
-                                <span class="text-zinc-200 font-semibold">Aceitar Encaixes Presenciais</span>
-                                <input type="checkbox" id="cfg-walkins" checked class="accent-amber-400 w-4 h-4">
-                            </label>
-                            <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-gradient text-black font-display font-extrabold uppercase tracking-wider">
-                                Salvar Configurações
-                            </button>
-                        </form>
+                        </div>
+
+                        <div class="bg-carbon-950 border border-zinc-800/80 rounded-2xl p-3.5 text-[11px] text-zinc-400">
+                            A cor escolhida e a logo são aplicadas automaticamente no cabeçalho, botões e no QR Code VIP Pass dos seus clientes.
+                        </div>
                     </div>
-                </div>
+
+                    <div class="vip-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <div class="border-b border-zinc-800 pb-3.5">
+                                <h3 class="font-display text-base font-black text-white uppercase">Horários &amp; Regras de Atendimento</h3>
+                                <p class="text-xs text-zinc-400 mt-0.5">Configure expediente diário, intervalo da grade e encaixes presenciais</p>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Abre às</label>
+                                    <input type="time" id="cfg-open" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs text-white outline-none [color-scheme:dark]">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Fecha às</label>
+                                    <input type="time" id="cfg-close" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs text-white outline-none [color-scheme:dark]">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Slot (min)</label>
+                                    <input type="number" id="cfg-interval" min="15" step="5" value="35" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs text-white outline-none">
+                                </div>
+                            </div>
+
+                            <label class="flex items-center justify-between bg-carbon-950 border border-zinc-800 rounded-2xl p-4 cursor-pointer">
+                                <div>
+                                    <span class="block text-xs font-extrabold text-white">Aceitar Encaixes Presenciais</span>
+                                    <span class="block text-[11px] text-zinc-400 mt-0.5">Permite adicionar clientes na fila ao vivo sem bloquear horários fixos</span>
+                                </div>
+                                <input type="checkbox" id="cfg-walkins" checked class="accent-amber-400 w-5 h-5 shrink-0">
+                            </label>
+                        </div>
+
+                        <button type="submit" class="w-full h-12 rounded-2xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-widest shadow-xl hover:brightness-110 transition flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Salvar Configurações da Loja</span>
+                        </button>
+                    </div>
+                </form>
             </div>
         </section>
     </main>
@@ -1677,15 +1845,50 @@ END $$;</pre>
         let trackedTicketCode = '';
         let modalTicketData = null;
 
-        // --- FALLBACK LOCAL PREVIEW ---
+        // --- TABELA OFICIAL JR CABELOS & FALLBACK LOCAL PREVIEW ---
+        const JR_OFFICIAL_SERVICES = [
+            { name: 'Social', category: 'Cortes & Fade', price: 28, duration_min: 30, featured: false, requires_deposit: false, active: true, order: 1 },
+            { name: 'Degradê', category: 'Cortes & Fade', price: 30, duration_min: 35, featured: true, requires_deposit: false, active: true, order: 2 },
+            { name: 'Degradê + Sobrancelha + Bigode', category: 'Combos & Barba', price: 30, duration_min: 40, featured: true, requires_deposit: false, active: true, order: 3 },
+            { name: 'Tesoura', category: 'Cortes & Fade', price: 35, duration_min: 35, featured: false, requires_deposit: false, active: true, order: 4 },
+            { name: 'Barba', category: 'Combos & Barba', price: 20, duration_min: 20, featured: false, requires_deposit: false, active: true, order: 5 },
+            { name: 'Corte + Barba', category: 'Combos & Barba', price: 40, duration_min: 50, featured: true, requires_deposit: false, active: true, order: 6 },
+            { name: 'Corte + Barba + Pigmentação', category: 'Combos & Barba', price: 50, duration_min: 60, featured: true, requires_deposit: false, active: true, order: 7 },
+            { name: 'Corte + Pigmentação', category: 'Combos & Barba', price: 45, duration_min: 45, featured: false, requires_deposit: false, active: true, order: 8 },
+            { name: 'Corte + Luzes', category: 'Química / Fim de Ano', price: 80, duration_min: 75, featured: true, requires_deposit: true, active: true, order: 9 },
+            { name: 'Platinado', category: 'Química / Fim de Ano', price: 100, duration_min: 90, featured: true, requires_deposit: true, active: true, order: 10 },
+            { name: 'Reflexo', category: 'Química / Fim de Ano', price: 90, duration_min: 80, featured: false, requires_deposit: true, active: true, order: 11 }
+        ];
+
+        function formatCategoryLabel(cat) {
+            if (cat === 'Cortes & Fade') return 'Cortes & Tesoura';
+            if (cat === 'Química / Fim de Ano') return 'Química & Platinado';
+            if (cat === 'Combos & Barba') return 'Combos & Barba';
+            return cat || 'Cortes & Tesoura';
+        }
+
+        function sortServicesForShop(servicesList, shopSlug) {
+            const arr = [...(servicesList || [])];
+            if ((shopSlug || '').toLowerCase() === 'jrcabelos') {
+                const orderMap = new Map(JR_OFFICIAL_SERVICES.map((item, idx) => [item.name.toLowerCase(), idx]));
+                return arr.sort((a, b) => {
+                    const ia = orderMap.has((a.name || '').toLowerCase()) ? orderMap.get((a.name || '').toLowerCase()) : 999;
+                    const ib = orderMap.has((b.name || '').toLowerCase()) ? orderMap.get((b.name || '').toLowerCase()) : 999;
+                    return ia !== ib ? ia - ib : Number(a.price || 0) - Number(b.price || 0);
+                });
+            }
+            return arr.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+        }
+
         function buildLocalFallbackData() {
             const today = getTodayISO();
             return {
+                catalog_version: 'jr_v3_official',
                 users: [],
                 shops: [
                     {
                         id: 'local-jr', slug: 'jrcabelos', ticket_prefix: 'JR',
-                        name: 'JR CABELOS', subtitle: 'Street-Luxury Barber & Fila VIP',
+                        name: 'JR CABELOS', subtitle: 'Qualidade em cada detalhe!',
                         owner_name: 'JR Barbeiro', owner_phone: '(82) 99911-2026',
                         barber_username: 'jrcabelos', admin_pin: '1234',
                         primary_color: '#D4AF37', secondary_color: '#09090B',
@@ -1707,22 +1910,18 @@ END $$;</pre>
                     }
                 ],
                 barbers: [
-                    { id: 'b-jr-1', barbershop_id: 'local-jr', name: 'JR (Cadeira 01 - Principal)', specialty: 'Fade, Freestyle & Química', active: true },
+                    { id: 'b-jr-1', barbershop_id: 'local-jr', name: 'JR (Cadeira 01 - Principal)', specialty: 'Degradê, Tesoura & Química', active: true },
                     { id: 'b-nu-1', barbershop_id: 'local-nu', name: 'Diego Fade (Cadeira 01)', specialty: 'Skin Fade', active: true },
                     { id: 'b-nu-2', barbershop_id: 'local-nu', name: 'Léo Régua (Cadeira 02)', specialty: 'Platinado', active: true }
                 ],
                 services: [
-                    { id: 's-1', barbershop_id: 'local-jr', name: 'Degradê Navalhado (Low / Mid / High)', category: 'Cortes & Fade', price: 35, duration_min: 35, featured: true, requires_deposit: false, active: true },
-                    { id: 's-2', barbershop_id: 'local-jr', name: 'Taper Fade + Risquinho / Freestyle', category: 'Cortes & Fade', price: 42, duration_min: 40, featured: true, requires_deposit: false, active: true },
-                    { id: 's-3', barbershop_id: 'local-jr', name: 'Nevou / Platinado Blindado Global', category: 'Química / Fim de Ano', price: 120, duration_min: 90, featured: true, requires_deposit: true, active: true },
-                    { id: 's-4', barbershop_id: 'local-jr', name: 'Combo VIP (Degradê + Barba + Sobrancelha)', category: 'Combos & Barba', price: 65, duration_min: 55, featured: true, requires_deposit: false, active: true },
-                    { id: 's-5', barbershop_id: 'local-jr', name: 'Sobrancelha na Navalha', category: 'Combos & Barba', price: 10, duration_min: 10, featured: false, requires_deposit: false, active: true },
+                    ...JR_OFFICIAL_SERVICES.map((srv, idx) => ({ ...srv, id: `s-jr-${idx + 1}`, barbershop_id: 'local-jr' })),
                     { id: 's-nu-1', barbershop_id: 'local-nu', name: 'Skin Fade Shaver', category: 'Cortes & Fade', price: 40, duration_min: 35, featured: true, requires_deposit: false, active: true }
                 ],
                 appointments: [
-                    { id: 'a-1', barbershop_id: 'local-jr', barber_id: 'b-jr-1', ticket_code: 'JR-101', display_name: 'Matheus O.', client_full_name: 'Matheus Oliveira', client_phone: '(82) 99611-7025', notes: 'Branco gelo', appointment_date: today, appointment_time: '09:35', services_json: [{ name: 'Nevou / Platinado Blindado Global', price: 120, duration_min: 90 }], total_price: 120, total_duration_min: 90, is_walkin: false, status: 'em_quimica' },
-                    { id: 'a-2', barbershop_id: 'local-jr', barber_id: 'b-jr-1', ticket_code: 'JR-102', display_name: 'Kauã V.', client_full_name: 'Kauã Victor', client_phone: '(82) 99134-8821', notes: 'Mid fade', appointment_date: today, appointment_time: '10:45', services_json: [{ name: 'Degradê Navalhado', price: 35, duration_min: 35 }], total_price: 35, total_duration_min: 35, is_walkin: false, status: 'na_cadeira' },
-                    { id: 'a-3', barbershop_id: 'local-jr', barber_id: 'b-jr-1', ticket_code: 'JR-103', display_name: 'Gabriel S.', client_full_name: 'Gabriel Silva', client_phone: '(82) 98842-1903', notes: 'Combo completo', appointment_date: today, appointment_time: '13:05', services_json: [{ name: 'Combo VIP', price: 65, duration_min: 55 }], total_price: 65, total_duration_min: 55, is_walkin: false, status: 'aguardando' }
+                    { id: 'a-1', barbershop_id: 'local-jr', barber_id: 'b-jr-1', ticket_code: 'JR-101', display_name: 'Matheus O.', client_full_name: 'Matheus Oliveira', client_phone: '(82) 99611-7025', notes: 'Branco gelo', appointment_date: today, appointment_time: '09:35', services_json: [{ name: 'Platinado', price: 100, duration_min: 90 }], total_price: 100, total_duration_min: 90, is_walkin: false, status: 'em_quimica' },
+                    { id: 'a-2', barbershop_id: 'local-jr', barber_id: 'b-jr-1', ticket_code: 'JR-102', display_name: 'Kauã V.', client_full_name: 'Kauã Victor', client_phone: '(82) 99134-8821', notes: 'Mid fade', appointment_date: today, appointment_time: '10:45', services_json: [{ name: 'Degradê + Sobrancelha + Bigode', price: 30, duration_min: 40 }], total_price: 30, total_duration_min: 40, is_walkin: false, status: 'na_cadeira' },
+                    { id: 'a-3', barbershop_id: 'local-jr', barber_id: 'b-jr-1', ticket_code: 'JR-103', display_name: 'Gabriel S.', client_full_name: 'Gabriel Silva', client_phone: '(82) 98842-1903', notes: 'Barba alinhada', appointment_date: today, appointment_time: '13:05', services_json: [{ name: 'Corte + Barba', price: 40, duration_min: 50 }], total_price: 40, total_duration_min: 50, is_walkin: false, status: 'aguardando' }
                 ]
             };
         }
@@ -1730,7 +1929,22 @@ END $$;</pre>
         let localStore = (() => {
             try {
                 const saved = JSON.parse(localStorage.getItem('bf_local_preview_db') || 'null');
-                if (saved && Array.isArray(saved.shops)) return saved;
+                if (saved && Array.isArray(saved.shops)) {
+                    // Atualiza automaticamente o catálogo antigo da JR CABELOS no cache local para os 11 serviços oficiais
+                    if (saved.catalog_version !== 'jr_v3_official') {
+                        const jrShop = saved.shops.find(s => s.slug === 'jrcabelos');
+                        if (jrShop) {
+                            jrShop.subtitle = 'Qualidade em cada detalhe!';
+                            saved.services = [
+                                ...(saved.services || []).filter(s => s.barbershop_id !== jrShop.id),
+                                ...JR_OFFICIAL_SERVICES.map((srv, idx) => ({ ...srv, id: `s-jr-${idx + 1}`, barbershop_id: jrShop.id }))
+                            ];
+                        }
+                        saved.catalog_version = 'jr_v3_official';
+                        localStorage.setItem('bf_local_preview_db', JSON.stringify(saved));
+                    }
+                    return saved;
+                }
             } catch (e) {}
             return buildLocalFallbackData();
         })();
@@ -2355,6 +2569,12 @@ END $$;</pre>
             copyToClipboard(sqlEl.textContent, 'SQL de correção copiado! Cole no SQL Editor do Supabase e clique em Run.');
         }
 
+        function copyJrOfficialSql() {
+            const sqlEl = document.getElementById('master-jr-sql-code');
+            if (!sqlEl) return;
+            copyToClipboard(sqlEl.textContent, 'SQL oficial da JR CABELOS copiado! Cole no SQL Editor do Supabase e clique em Run.');
+        }
+
         function notifySchemaPatchDetected() {
             schemaPatchRecommended = true;
             const dot = document.getElementById('sidebar-sql-alert-dot');
@@ -2976,11 +3196,11 @@ END $$;</pre>
                     fetchAppointmentsResilient(activeShop.id, { minDate: getTodayISO(), preferAllColumns: false })
                 ]);
                 shopBarbers = bRes.data || [];
-                shopServices = sRes.data || [];
+                shopServices = sortServicesForShop(sRes.data || [], activeShop.slug);
                 publicAppointments = appts || [];
             } else {
                 shopBarbers = localStore.barbers.filter(b => b.barbershop_id === activeShop.id && b.active);
-                shopServices = localStore.services.filter(s => s.barbershop_id === activeShop.id && s.active);
+                shopServices = sortServicesForShop(localStore.services.filter(s => s.barbershop_id === activeShop.id && s.active), activeShop.slug);
                 publicAppointments = localStore.appointments.filter(a => a.barbershop_id === activeShop.id).map(normalizeAppointmentRecord);
             }
         }
@@ -3048,7 +3268,105 @@ END $$;</pre>
             lucide.createIcons();
         }
 
-        // --- NAVEGAÇÃO ENTRE ABAS DA BARBEARIA ---
+        // --- NAVEGAÇÃO ENTRE ABAS DA BARBEARIA & SUB-TELAS DO PAINEL BARBEIRO ---
+        let activeAdminSubTab = 'agenda';
+        let activeAdminApptFilter = 'all';
+
+        function switchAdminSubTab(subTab) {
+            activeAdminSubTab = subTab;
+            ['agenda', 'servicos', 'equipe', 'config'].forEach(key => {
+                const panel = document.getElementById(`admin-panel-${key}`);
+                const btn = document.getElementById(`adm-subtab-${key}`);
+                const badge = document.getElementById(`adm-badge-${key}`);
+                const isActive = key === subTab;
+
+                if (panel) panel.classList.toggle('hidden', !isActive);
+                if (btn) {
+                    btn.className = isActive
+                        ? 'h-11 px-4 rounded-xl font-display text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 whitespace-nowrap bg-brand-gradient text-black shadow-md'
+                        : 'h-11 px-4 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5';
+                }
+                if (badge) {
+                    badge.className = isActive
+                        ? 'px-2 py-0.5 rounded-md bg-black/20 text-black text-[10px] font-extrabold'
+                        : 'px-2 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold';
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function setAdminApptFilter(filter) {
+            activeAdminApptFilter = filter;
+            ['all', 'active', 'waiting', 'done'].forEach(f => {
+                const btn = document.getElementById(`adm-afilter-${f}`);
+                if (!btn) return;
+                btn.className = (f === filter)
+                    ? 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-gradient text-black'
+                    : 'px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white';
+            });
+            renderBarberAppointmentsUI();
+        }
+
+        function setAdminDateToday() {
+            const today = getTodayISO();
+            const picker = document.getElementById('admin-date-picker');
+            if (picker) picker.value = today;
+            loadBarberPrivateAppointments();
+        }
+
+        async function applyJrOfficialCatalogNow() {
+            if (!activeShop || activeShop.slug !== 'jrcabelos' || !canAccessBarberPanel()) return;
+            const secret = getActiveShopSecret();
+            if (!secret) return;
+
+            showConfirm(
+                'Carregar Tabela Oficial JR CABELOS',
+                'Deseja substituir o catálogo atual pelos 11 serviços e valores oficiais da JR CABELOS (Social R$28, Degradê R$30, Corte+Barba R$40, Platinado R$100, etc.)?',
+                async () => {
+                    try {
+                        if (isSupabaseConnected) {
+                            for (const oldSrv of shopServices) {
+                                await sb.rpc('barber_upsert_service', {
+                                    p_slug: activeShop.slug,
+                                    p_pin: secret,
+                                    p_service: { id: oldSrv.id, delete: true }
+                                });
+                            }
+                            for (const item of JR_OFFICIAL_SERVICES) {
+                                const { error } = await sb.rpc('barber_upsert_service', {
+                                    p_slug: activeShop.slug,
+                                    p_pin: secret,
+                                    p_service: {
+                                        id: null,
+                                        name: item.name,
+                                        price: item.price,
+                                        duration_min: item.duration_min,
+                                        category: item.category,
+                                        featured: item.featured,
+                                        requires_deposit: item.requires_deposit,
+                                        active: true
+                                    }
+                                });
+                                if (error) throw error;
+                            }
+                        } else {
+                            localStore.services = [
+                                ...localStore.services.filter(s => s.barbershop_id !== activeShop.id),
+                                ...JR_OFFICIAL_SERVICES.map((srv, i) => ({ ...srv, id: `s-jr-${i + 1}`, barbershop_id: activeShop.id }))
+                            ];
+                            persistLocalStore();
+                        }
+                        await loadActiveShopPublicData();
+                        renderClientServices();
+                        renderAdminCatalogAndSettings();
+                        showToast('Tabela oficial de 11 serviços da JR CABELOS aplicada com sucesso!', 'success');
+                    } catch (err) {
+                        showToast('Erro ao sincronizar tabela JR: ' + err.message, 'error');
+                    }
+                }
+            );
+        }
+
         function switchTab(tab) {
             if (tab === 'admin' && !canAccessBarberPanel()) {
                 tab = 'cliente';
@@ -3062,11 +3380,11 @@ END $$;</pre>
 
                 if (t === tab) {
                     sec.classList.remove('hidden');
-                    if (dBtn && !hideTabBtn) dBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all bg-brand-gradient text-black shadow-md';
+                    if (dBtn && !hideTabBtn) dBtn.className = 'h-9 px-4 rounded-xl whitespace-nowrap shrink-0 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider transition-all bg-brand-gradient text-black shadow-md';
                     if (mBtn && !hideTabBtn) mBtn.className = 'relative flex-1 py-1.5 flex flex-col items-center gap-0.5 text-brand font-bold';
                 } else {
                     sec.classList.add('hidden');
-                    if (dBtn && !hideTabBtn) dBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-zinc-400 hover:text-white transition-all';
+                    if (dBtn && !hideTabBtn) dBtn.className = 'h-9 px-4 rounded-xl whitespace-nowrap shrink-0 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-zinc-400 hover:text-white transition-all';
                     if (mBtn && !hideTabBtn) mBtn.className = 'relative flex-1 py-1.5 flex flex-col items-center gap-0.5 text-zinc-500 font-medium';
                 }
             });
@@ -3075,6 +3393,7 @@ END $$;</pre>
 
             if (tab === 'fila') renderLiveQueue();
             if (tab === 'admin' && canAccessBarberPanel()) {
+                switchAdminSubTab(activeAdminSubTab || 'agenda');
                 renderAdminCatalogAndSettings();
                 loadBarberPrivateAppointments();
             }
@@ -3141,10 +3460,16 @@ END $$;</pre>
         }
 
         function renderCategoryPills() {
-            const cats = ['Todos', '🔥 Em Alta', 'Cortes & Fade', 'Química / Fim de Ano', 'Combos & Barba'];
+            const cats = [
+                { key: 'Todos', label: 'Todos' },
+                { key: '🔥 Em Alta', label: '🔥 Em Alta' },
+                { key: 'Cortes & Fade', label: 'Cortes & Tesoura' },
+                { key: 'Combos & Barba', label: 'Combos & Barba' },
+                { key: 'Química / Fim de Ano', label: 'Química & Platinado' }
+            ];
             document.getElementById('category-filters').innerHTML = cats.map(c => `
-                <button type="button" onclick="setServiceCategory('${c}')" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition whitespace-nowrap ${selectedCategory === c ? 'bg-brand-gradient text-black shadow' : 'bg-carbon-950 border border-zinc-800 text-zinc-400 hover:text-white'}">
-                    ${c}
+                <button type="button" onclick="setServiceCategory('${c.key}')" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition whitespace-nowrap ${selectedCategory === c.key ? 'bg-brand-gradient text-black shadow' : 'bg-carbon-950 border border-zinc-800 text-zinc-400 hover:text-white'}">
+                    ${c.label}
                 </button>
             `).join('');
         }
@@ -3177,7 +3502,7 @@ END $$;</pre>
                                     ${srv.requires_deposit ? `<span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 text-[10px] font-bold">Sinal Pix</span>` : ''}
                                 </div>
                                 <h4 class="text-sm font-extrabold text-white leading-snug">${srv.name}</h4>
-                                <p class="text-[11px] text-zinc-500">${srv.category}</p>
+                                <p class="text-[11px] text-zinc-500">${formatCategoryLabel(srv.category)}</p>
                             </div>
                             <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border ${isSel ? 'bg-brand-gradient border-transparent text-black' : 'bg-carbon-900 border-zinc-700 text-transparent'}">
                                 <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
@@ -3798,66 +4123,94 @@ END $$;</pre>
             document.getElementById('kpi-waiting-count').textContent = valid.filter(a => a.status === 'aguardando' || a.status === 'em_quimica').length;
             document.getElementById('kpi-done-count').textContent = done.length;
 
+            const agendaBadge = document.getElementById('adm-badge-agenda');
+            if (agendaBadge) agendaBadge.textContent = valid.length;
+
+            const filtered = valid.filter(a => {
+                if (activeAdminApptFilter === 'active') return a.status === 'na_cadeira' || a.status === 'em_quimica';
+                if (activeAdminApptFilter === 'waiting') return a.status === 'aguardando';
+                if (activeAdminApptFilter === 'done') return a.status === 'concluido';
+                return true;
+            });
+
             const container = document.getElementById('admin-appointments-list');
-            if (valid.length === 0) {
-                container.innerHTML = `<p class="text-sm text-zinc-500 text-center py-8">Nenhum atendimento ativo para esta data.</p>`;
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="py-10 text-center text-sm text-zinc-500">Nenhum atendimento encontrado para este filtro/data.</div>`;
                 return;
             }
 
-            container.innerHTML = valid.map(a => {
+            container.innerHTML = filtered.map(a => {
                 const fullName = a.client_full_name || a.display_name;
                 const phoneDigits = (a.client_phone || '').replace(/\D/g, '');
+                const srvNames = (a.services_json || []).map(s => s.name).join(' + ');
+
                 let badge = '';
                 let controls = '';
+                let borderCls = 'border-zinc-800/90';
 
                 if (a.status === 'na_cadeira') {
-                    badge = `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold uppercase">✂️ Na Cadeira</span>`;
+                    borderCls = 'border-emerald-500/60 bg-emerald-950/10';
+                    badge = `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold uppercase whitespace-nowrap">✂️ Na Cadeira</span>`;
                     controls = `
-                        <button onclick="updateStatusRpc('${a.id}', 'em_quimica')" title="Pausar em Química e liberar cadeira" class="px-2.5 py-2 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold text-xs">🧪 Química</button>
-                        <button onclick="updateStatusRpc('${a.id}', 'concluido')" class="px-3 py-2 rounded-xl bg-emerald-500 text-black font-display font-extrabold text-xs">✅ Concluir</button>
+                        <button type="button" onclick="updateStatusRpc('${a.id}', 'em_quimica')" title="Pausar em Química e liberar cadeira" class="h-9 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-bold text-[11px] whitespace-nowrap">🧪 Química</button>
+                        <button type="button" onclick="updateStatusRpc('${a.id}', 'concluido')" class="h-9 px-3.5 rounded-xl bg-emerald-500 hover:brightness-110 text-black font-display font-extrabold text-[11px] uppercase whitespace-nowrap">Concluir</button>
                     `;
                 } else if (a.status === 'em_quimica') {
-                    badge = `<span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px] font-extrabold uppercase">🧪 Em Química</span>`;
+                    borderCls = 'border-cyan-500/50 bg-cyan-950/10';
+                    badge = `<span class="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 text-[10px] font-extrabold uppercase whitespace-nowrap">🧪 Em Química</span>`;
                     controls = `
-                        <button onclick="updateStatusRpc('${a.id}', 'na_cadeira')" class="px-3 py-2 rounded-xl bg-brand-gradient text-black font-display font-extrabold text-xs">Voltar Cadeira</button>
-                        <button onclick="updateStatusRpc('${a.id}', 'concluido')" class="px-2.5 py-2 rounded-xl bg-emerald-500 text-black font-bold text-xs">✅</button>
+                        <button type="button" onclick="updateStatusRpc('${a.id}', 'na_cadeira')" class="h-9 px-3 rounded-xl bg-brand-gradient text-black font-display font-extrabold text-[11px] uppercase whitespace-nowrap">Voltar</button>
+                        <button type="button" onclick="updateStatusRpc('${a.id}', 'concluido')" class="h-9 px-3 rounded-xl bg-emerald-500 text-black font-display font-extrabold text-[11px] uppercase whitespace-nowrap">Concluir</button>
                     `;
                 } else if (a.status === 'aguardando') {
-                    badge = `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-extrabold uppercase">Aguardando</span>`;
+                    badge = `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[10px] font-extrabold uppercase whitespace-nowrap">Aguardando</span>`;
                     controls = `
-                        <button onclick="updateStatusRpc('${a.id}', 'na_cadeira')" class="px-3 py-2 rounded-xl bg-brand-gradient text-black font-display font-extrabold text-xs">Na Cadeira</button>
-                        <button onclick="confirmCancelAppt('${a.id}', '${fullName.replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        <button type="button" onclick="updateStatusRpc('${a.id}', 'na_cadeira')" class="h-9 px-3.5 rounded-xl bg-brand-gradient hover:brightness-110 text-black font-display font-extrabold text-[11px] uppercase whitespace-nowrap">Na Cadeira</button>
+                        <button type="button" onclick="confirmCancelAppt('${a.id}', '${fullName.replace(/'/g, "\'")}')" title="Cancelar horário" class="w-9 h-9 rounded-xl bg-carbon-900 hover:bg-red-500/20 border border-zinc-800 text-zinc-400 hover:text-red-400 flex items-center justify-center shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                     `;
                 } else {
-                    badge = `<span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 text-[10px] font-bold uppercase">Concluído</span>`;
-                    controls = `<span class="font-display font-bold text-xs text-emerald-400">${formatBRL(a.total_price)}</span>`;
+                    borderCls = 'border-zinc-900 opacity-75';
+                    badge = `<span class="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400 text-[10px] font-bold uppercase whitespace-nowrap">Concluído</span>`;
+                    controls = `<span class="h-9 px-3 rounded-xl bg-carbon-900 border border-zinc-800 text-emerald-400 text-[11px] font-bold flex items-center">Finalizado</span>`;
                 }
 
                 const zapBtn = phoneDigits.length >= 10 ? `
-                    <button onclick="openWhatsAppCall('${phoneDigits}', '${fullName.replace(/'/g, "\\'")}', '${a.ticket_code}')" title="Chamar no WhatsApp" class="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25">
+                    <button type="button" onclick="openWhatsAppCall('${phoneDigits}', '${fullName.replace(/'/g, "\'")}', '${a.ticket_code}')" title="Chamar no WhatsApp" class="w-9 h-9 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
                         <i data-lucide="message-circle" class="w-4 h-4"></i>
                     </button>
                 ` : '';
 
                 return `
-                    <div class="bg-carbon-950 border ${a.status === 'na_cadeira' ? 'border-emerald-500/60' : a.status === 'em_quimica' ? 'border-cyan-500/50' : 'border-zinc-800'} rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="space-y-1 min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="px-2 py-0.5 rounded-lg bg-brand-soft text-brand font-display font-black text-xs">${a.appointment_time}</span>
-                                <span class="font-bold text-white text-sm">${fullName}</span>
-                                <span class="text-[11px] font-mono text-zinc-400">#${a.ticket_code}</span>
-                                ${a.is_walkin ? '<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[9px] font-bold">ENCAIXE</span>' : ''}
+                    <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-3 lg:gap-4 bg-carbon-950 border ${borderCls} rounded-2xl px-4 py-3.5 transition">
+                        <div class="lg:col-span-2 flex items-center gap-2.5">
+                            <span class="w-16 h-9 rounded-xl bg-brand-soft border border-brand font-display font-black text-xs text-brand flex items-center justify-center shrink-0">${a.appointment_time}</span>
+                            <div class="min-w-0">
+                                <span class="block text-xs font-mono font-bold text-zinc-300">#${a.ticket_code}</span>
+                                ${a.is_walkin ? '<span class="inline-block px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[9px] font-bold uppercase">Encaixe</span>' : ''}
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-3 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <p class="font-bold text-sm text-white truncate">${fullName}</p>
                                 ${badge}
                             </div>
-                            <p class="text-xs text-zinc-300">${(a.services_json || []).map(s => s.name).join(' + ')} &bull; <strong class="text-brand">${formatBRL(a.total_price)}</strong></p>
-                            <p class="text-[11px] text-zinc-500">
-                                ${a.barber_name || 'Cadeira 01'} &bull; ${a.client_phone || 'Sem telefone'}
-                                ${a.notes ? ` &bull; <em class="text-zinc-300">"${a.notes}"</em>` : ''}
-                            </p>
+                            <p class="text-[11px] text-zinc-400 truncate mt-0.5">${a.client_phone || 'Sem telefone informado'}</p>
                         </div>
-                        <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+
+                        <div class="lg:col-span-3 min-w-0">
+                            <p class="text-xs font-semibold text-zinc-200 truncate" title="${srvNames}">${srvNames}</p>
+                            <p class="text-[11px] text-zinc-500 truncate mt-0.5">${a.barber_name || 'Cadeira 01'}${a.notes ? ` • "${a.notes}"` : ''}</p>
+                        </div>
+
+                        <div class="lg:col-span-1 flex lg:block items-center justify-between lg:text-right">
+                            <span class="lg:hidden text-[11px] text-zinc-500">Valor:</span>
+                            <span class="font-display text-sm font-black ${a.status === 'concluido' ? 'text-emerald-400' : 'text-brand'} whitespace-nowrap">${formatBRL(a.total_price)}</span>
+                        </div>
+
+                        <div class="lg:col-span-3 flex items-center justify-end gap-1.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-zinc-800/70">
                             ${zapBtn}
-                            <button onclick='openVipTicketModal(${JSON.stringify({ ticket_code: a.ticket_code, display_name: fullName, appointment_date: a.appointment_date, appointment_time: a.appointment_time, services_json: a.services_json, total_price: a.total_price }).replace(/'/g, "&apos;")})' class="p-2 rounded-xl bg-carbon-900 border border-zinc-800 text-zinc-300 hover:text-white" title="QR Code">
+                            <button type="button" onclick='openVipTicketModal(${JSON.stringify({ ticket_code: a.ticket_code, display_name: fullName, appointment_date: a.appointment_date, appointment_time: a.appointment_time, services_json: a.services_json, total_price: a.total_price }).replace(/'/g, "&apos;")})' class="w-9 h-9 rounded-xl bg-carbon-900 border border-zinc-800 text-zinc-300 hover:text-white flex items-center justify-center shrink-0" title="Ver QR Code">
                                 <i data-lucide="qr-code" class="w-4 h-4"></i>
                             </button>
                             ${controls}
@@ -4029,28 +4382,65 @@ END $$;</pre>
                 : `✂️ Barbeiro (@${barberUser})`;
 
             document.getElementById('admin-barber-user-info').textContent = currentUser?.role === 'master'
-                ? `Usuário autorizado desta barbearia: @${barberUser} • Você tem controle total Master.`
-                : 'Controle sua cadeira, pausa de química, chamadas no WhatsApp, catálogo e horários.';
+                ? `Unidade gerenciada por @${barberUser} • Controle total Master liberado.`
+                : 'Gerencie sua agenda, fila ao vivo, catálogo de preços, equipe e configurações.';
 
-            document.getElementById('admin-services-list').innerHTML = shopServices.map(s => `
-                <div class="bg-carbon-950 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-white truncate">${s.featured ? '🔥 ' : ''}${s.name}</p>
-                        <p class="text-[11px] text-zinc-400">${formatBRL(s.price)} &bull; ${s.duration_min} min ${s.requires_deposit ? '&bull; Pix' : ''}</p>
+            const srvBadge = document.getElementById('adm-badge-servicos');
+            if (srvBadge) srvBadge.textContent = shopServices.length;
+            const eqBadge = document.getElementById('adm-badge-equipe');
+            if (eqBadge) eqBadge.textContent = shopBarbers.length;
+
+            const jrSyncBtn = document.getElementById('btn-sync-jr-table');
+            if (jrSyncBtn) {
+                jrSyncBtn.classList.toggle('hidden', activeShop.slug !== 'jrcabelos');
+                jrSyncBtn.classList.toggle('inline-flex', activeShop.slug === 'jrcabelos');
+            }
+
+            const orderedServices = sortServicesForShop(shopServices, activeShop.slug);
+
+            document.getElementById('admin-services-list').innerHTML = orderedServices.length === 0
+                ? `<div class="col-span-full py-8 text-center text-xs text-zinc-500">Nenhum serviço cadastrado ainda. Utilize o formulário ao lado para adicionar.</div>`
+                : orderedServices.map(s => `
+                <div class="bg-carbon-950 border border-zinc-800 hover:border-brand rounded-2xl p-4 flex items-center justify-between gap-3 transition">
+                    <div class="min-w-0 space-y-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">${formatCategoryLabel(s.category)}</span>
+                            ${s.featured ? '<span class="px-1.5 py-0.5 rounded bg-brand-soft text-brand text-[9px] font-extrabold uppercase">🔥 Alta</span>' : ''}
+                            ${s.requires_deposit ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[9px] font-bold uppercase">Pix</span>' : ''}
+                        </div>
+                        <p class="text-sm font-extrabold text-white leading-snug">${s.name}</p>
+                        <p class="text-[11px] text-zinc-400 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3 text-brand"></i> ${s.duration_min} min</p>
                     </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button onclick="populateServiceEdit('${s.id}')" class="p-1.5 rounded-lg bg-carbon-900 text-zinc-400 hover:text-white"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                        <button onclick="deleteServiceRpc('${s.id}')" class="p-1.5 rounded-lg bg-carbon-900 text-zinc-400 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+
+                    <div class="flex flex-col items-end gap-2 shrink-0">
+                        <span class="px-3 py-1 rounded-xl bg-brand-soft border border-brand font-display text-sm font-black text-brand whitespace-nowrap">${formatBRL(s.price)}</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="populateServiceEdit('${s.id}')" title="Editar serviço" class="w-8 h-8 rounded-lg bg-carbon-900 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button type="button" onclick="deleteServiceRpc('${s.id}')" title="Remover serviço" class="w-8 h-8 rounded-lg bg-carbon-900 border border-zinc-800 text-zinc-400 hover:text-red-400 flex items-center justify-center"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
                     </div>
                 </div>
             `).join('');
 
-            document.getElementById('admin-barbers-list').innerHTML = shopBarbers.map(b => `
-                <div class="bg-carbon-950 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-                    <span class="font-bold text-white">${b.name}</span>
-                    ${shopBarbers.length > 1 ? `<button onclick="removeBarberRpc('${b.id}')" class="text-zinc-500 hover:text-red-400"><i data-lucide="x" class="w-4 h-4"></i></button>` : '<span class="text-[10px] text-brand font-bold">Principal</span>'}
-                </div>
-            `).join('');
+            document.getElementById('admin-barbers-list').innerHTML = shopBarbers.map((b, idx) => {
+                const waitToday = publicAppointments.filter(a => a.appointment_date === getTodayISO() && a.barber_id === b.id && a.status === 'aguardando').length;
+                return `
+                    <div class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-brand-soft border border-brand text-brand font-display font-black text-base flex items-center justify-center shrink-0">
+                                ${b.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-extrabold text-white truncate">${b.name}</p>
+                                <p class="text-[11px] text-zinc-400 truncate">${waitToday} aguardando hoje</p>
+                            </div>
+                        </div>
+                        ${idx === 0 || shopBarbers.length <= 1
+                            ? '<span class="px-2.5 py-1 rounded-lg bg-brand-soft border border-brand text-[10px] text-brand font-extrabold uppercase shrink-0">Principal</span>'
+                            : `<button type="button" onclick="removeBarberRpc('${b.id}')" title="Desativar cadeira" class="w-8 h-8 rounded-lg bg-carbon-900 border border-zinc-800 text-zinc-400 hover:text-red-400 flex items-center justify-center shrink-0"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`}
+                    </div>
+                `;
+            }).join('');
 
             document.getElementById('cfg-logo-url').value = activeShop.logo_url || '';
             document.getElementById('cfg-pix').value = activeShop.pix_key || '';
@@ -4065,6 +4455,9 @@ END $$;</pre>
         function populateServiceEdit(id) {
             const s = shopServices.find(x => x.id === id);
             if (!s) return;
+            switchAdminSubTab('servicos');
+            const formTitle = document.getElementById('srv-form-title');
+            if (formTitle) formTitle.textContent = 'Editar Serviço';
             document.getElementById('srv-id').value = s.id;
             document.getElementById('srv-name').value = s.name;
             document.getElementById('srv-price').value = s.price;
@@ -4074,11 +4467,15 @@ END $$;</pre>
             document.getElementById('srv-deposit').checked = !!s.requires_deposit;
             document.getElementById('srv-submit-btn').textContent = 'Atualizar Serviço';
             document.getElementById('srv-cancel-btn').classList.remove('hidden');
+            document.getElementById('srv-name').focus();
         }
 
         function resetServiceForm() {
             document.getElementById('srv-id').value = '';
             document.getElementById('service-form').reset();
+            const formTitle = document.getElementById('srv-form-title');
+            if (formTitle) formTitle.textContent = 'Novo Serviço';
+            document.getElementById('srv-duration').value = '35';
             document.getElementById('srv-submit-btn').textContent = '+ Salvar Serviço';
             document.getElementById('srv-cancel-btn').classList.add('hidden');
         }
