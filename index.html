@@ -61,21 +61,6 @@
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.028'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81v-2.3zM15 0v7.5L27.99 15H28v-2.31h-.01L17 6.35V0h-2zm0 49v-8l12.99-7.5H28v2.31h-.01L17 42.15V49h-2z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
         }
 
-        /* Fundo Exclusivo Cyber-SaaS do Painel Master */
-        .bg-master-arena {
-            background-color: #060913;
-            background-image:
-                radial-gradient(circle at 18% 18%, rgba(124, 58, 237, 0.14) 0%, transparent 45%),
-                radial-gradient(circle at 82% 22%, rgba(6, 182, 212, 0.12) 0%, transparent 45%),
-                repeating-linear-gradient(
-                    -35deg,
-                    rgba(255, 255, 255, 0.012) 0px,
-                    rgba(255, 255, 255, 0.012) 1px,
-                    transparent 1px,
-                    transparent 18px
-                );
-        }
-
         /* Utilitários Dinâmicos White-Label via --primary */
         .bg-brand { background-color: var(--primary); }
         .bg-brand-gradient {
@@ -103,28 +88,31 @@
             box-shadow: 0 0 28px -6px rgba(var(--primary-rgb), 0.35);
         }
 
-        /* Cards Estilo Arena SaaS Master */
-        .master-hero-purple {
-            background: linear-gradient(135deg, #27134d 0%, #190f36 52%, #111324 100%);
-            border: 1px solid rgba(168, 85, 247, 0.25);
-            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.85);
+        /* Menu Lateral & Cards do Painel Master (Mesmo Esquema Barbearia Ouro & Carbon) */
+        .master-nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.95rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #A1A1AA;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
         }
-        .master-hero-cyan {
-            background: linear-gradient(160deg, #0b2638 0%, #0d1626 68%, #0b111e 100%);
-            border: 1px solid rgba(34, 211, 238, 0.22);
-            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.85);
+        .master-nav-link:hover {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(212, 175, 55, 0.2);
         }
-        .master-banner-strip {
-            background: linear-gradient(90deg, #151228 0%, #1d1336 55%, #271344 100%);
-            border: 1px solid rgba(168, 85, 247, 0.28);
-        }
-        .master-client-card {
-            background: linear-gradient(180deg, #131826 0%, #0e131f 100%);
-            border: 1px solid rgba(148, 163, 184, 0.14);
-            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.75);
-        }
-        .master-client-card:hover {
-            border-color: rgba(34, 211, 238, 0.45);
+        .master-nav-link.active {
+            background: linear-gradient(135deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 60%), var(--primary);
+            color: #09090B;
+            font-weight: 900;
+            box-shadow: 0 10px 24px -8px rgba(var(--primary-rgb), 0.5);
         }
 
         /* Barber Pole Clássico Animado */
@@ -170,7 +158,7 @@
 
     <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO -->
     <div id="confirm-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-        <div class="bg-[#121624] rounded-3xl max-w-md w-full p-6 border border-zinc-700 shadow-2xl">
+        <div class="vip-card rounded-3xl max-w-md w-full p-6 border border-brand shadow-2xl">
             <div class="flex items-center gap-3 text-amber-400 mb-3">
                 <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
                     <i data-lucide="alert-triangle" class="w-5 h-5"></i>
@@ -193,7 +181,7 @@
     ====================================================================== -->
     <section id="view-auth" class="min-h-screen w-full flex flex-col items-center justify-center px-4 py-10 relative">
         <div class="w-full max-w-md relative">
-            <div class="absolute -top-16 -left-12 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -top-16 -left-12 w-48 h-48 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-16 -right-12 w-48 h-48 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
             <div class="relative bg-[#101320]/95 backdrop-blur-2xl border border-zinc-800 rounded-[30px] overflow-hidden shadow-2xl">
@@ -360,177 +348,443 @@
 
     <!-- =====================================================================
          PAINEL MASTER EXCLUSIVO — MARRISON KRLOS
-         (Layout fiel ao modelo Arena SaaS adaptado p/ Barbearias + Barra Supabase interna)
+         (Mesmo esquema de cores Barbearia Ouro & Carbon + Menu Lateral)
     ====================================================================== -->
-    <section id="view-master" class="hidden min-h-screen bg-master-arena flex flex-col">
-        <!-- TOPBAR MASTER DESENVOLVEDOR -->
-        <header class="border-b border-slate-800/90 bg-[#070A14]/95 backdrop-blur-xl sticky top-0 z-40">
-            <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-[#111827] border border-slate-800 text-slate-300 flex items-center justify-center shrink-0">
-                        <i data-lucide="scissors" class="w-4 h-4"></i>
-                    </div>
-                    <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-400 flex items-center justify-center shadow-[0_0_16px_rgba(34,211,238,0.2)] shrink-0">
-                        <i data-lucide="zap" class="w-4 h-4"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h1 class="font-display italic font-black text-base sm:text-xl tracking-wide text-white uppercase truncate">
-                                BARBER SAAS - DESENVOLVEDOR
-                            </h1>
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] shrink-0"></span>
+    <section id="view-master" class="hidden min-h-screen w-full flex flex-col lg:flex-row relative">
+
+        <!-- TOPBAR COMPACTA MOBILE (Aparece apenas em telas menores para abrir o Menu Lateral) -->
+        <div class="lg:hidden sticky top-0 z-40 bg-[#09090B]/95 backdrop-blur-xl border-b border-zinc-800/90 px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleMasterSidebar(true)" class="p-2.5 rounded-xl bg-carbon-900 border border-zinc-800 text-brand hover:border-brand transition shrink-0" aria-label="Abrir Menu Lateral">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="w-9 h-9 shrink-0"><svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-[0_6px_16px_rgba(212,175,55,0.35)]" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="nbGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FEF08A"/>
+                    <stop offset="45%" stop-color="#D4AF37"/>
+                    <stop offset="100%" stop-color="#8A6212"/>
+                </linearGradient>
+                <linearGradient id="nbChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFFFF"/>
+                    <stop offset="50%" stop-color="#D4D4D8"/>
+                    <stop offset="100%" stop-color="#71717A"/>
+                </linearGradient>
+                <radialGradient id="nbDark" cx="50%" cy="35%" r="70%">
+                    <stop offset="0%" stop-color="#1A1F33"/>
+                    <stop offset="100%" stop-color="#070911"/>
+                </radialGradient>
+                <clipPath id="nbPoleClip">
+                    <rect x="61.5" y="42" width="17" height="54" rx="2"/>
+                </clipPath>
+            </defs>
+            <circle cx="70" cy="70" r="62" fill="url(#nbDark)" stroke="url(#nbGold)" stroke-width="3.2"/>
+            <circle cx="70" cy="70" r="54" fill="none" stroke="url(#nbGold)" stroke-width="1.2" stroke-dasharray="4 3.5" opacity="0.65"/>
+            <path d="M23 65 L24.6 68.4 L28 70 L24.6 71.6 L23 75 L21.4 71.6 L18 70 L21.4 68.4 Z" fill="url(#nbGold)"/>
+            <path d="M117 65 L118.6 68.4 L122 70 L118.6 71.6 L117 75 L115.4 71.6 L112 70 L115.4 68.4 Z" fill="url(#nbGold)"/>
+            <g transform="rotate(-40 70 70)">
+                <path d="M67 70 L68.8 22 C69.1 19.8 70.9 19.8 71.2 22 L73 70 Z" fill="url(#nbChrome)" stroke="#18181B" stroke-width="0.7"/>
+                <rect x="68.3" y="70" width="3.4" height="23" rx="1.5" fill="url(#nbGold)"/>
+                <circle cx="70" cy="101" r="8" fill="none" stroke="url(#nbGold)" stroke-width="3.2"/>
+                <path d="M76.8 104.5 Q82 106.5 83.5 110" fill="none" stroke="url(#nbGold)" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <g transform="rotate(40 70 70)">
+                <path d="M67 70 L68.8 22 C69.1 19.8 70.9 19.8 71.2 22 L73 70 Z" fill="url(#nbChrome)" stroke="#18181B" stroke-width="0.7"/>
+                <rect x="68.3" y="70" width="3.4" height="23" rx="1.5" fill="url(#nbGold)"/>
+                <circle cx="70" cy="101" r="8" fill="none" stroke="url(#nbGold)" stroke-width="3.2"/>
+                <path d="M63.2 104.5 Q58 106.5 56.5 110" fill="none" stroke="url(#nbGold)" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <g>
+                <circle cx="70" cy="29.5" r="2.6" fill="url(#nbGold)"/>
+                <path d="M61 38.5 A9 7.5 0 0 1 79 38.5 Z" fill="url(#nbChrome)" stroke="url(#nbGold)" stroke-width="1.4"/>
+                <rect x="59" y="38.5" width="22" height="4" rx="2" fill="url(#nbGold)"/>
+                <g clip-path="url(#nbPoleClip)">
+                    <rect x="61.5" y="42" width="17" height="54" fill="#F8FAFC"/>
+                    <path d="M56 50 L84 36 M56 70 L84 56 M56 90 L84 76 M56 110 L84 96" stroke="#EF4444" stroke-width="5.2"/>
+                    <path d="M56 60 L84 46 M56 80 L84 66 M56 100 L84 86" stroke="#2563EB" stroke-width="5.2"/>
+                    <rect x="63" y="42" width="3.5" height="54" fill="#FFFFFF" opacity="0.42"/>
+                    <rect x="74.5" y="42" width="4" height="54" fill="#09090B" opacity="0.18"/>
+                </g>
+                <rect x="61.5" y="42" width="17" height="54" rx="2" fill="none" stroke="url(#nbGold)" stroke-width="1.5"/>
+                <rect x="59" y="95.5" width="22" height="4" rx="2" fill="url(#nbGold)"/>
+                <path d="M61 99.5 A9 7 0 0 0 79 99.5 Z" fill="url(#nbChrome)" stroke="url(#nbGold)" stroke-width="1.4"/>
+                <circle cx="70" cy="108.5" r="2.4" fill="url(#nbGold)"/>
+            </g>
+        </svg></div>
+                <div class="min-w-0">
+                    <h1 class="font-royal text-base font-black tracking-wider text-chrome truncate">
+                        BARBER <span class="text-brand">SAAS</span>
+                    </h1>
+                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-brand truncate">Painel Master</p>
+                </div>
+            </div>
+
+            <button type="button" onclick="openNewTenantModal()" class="py-2 px-3.5 rounded-xl bg-brand-gradient text-black font-display font-black text-[11px] uppercase tracking-wider shadow-lg flex items-center gap-1.5 shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[3]"></i>
+                <span>Nova Loja</span>
+            </button>
+        </div>
+
+        <!-- BACKDROP DO MENU LATERAL NO MOBILE -->
+        <div id="master-sidebar-backdrop" onclick="toggleMasterSidebar(false)" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden lg:hidden"></div>
+
+        <!-- MENU LATERAL (SIDEBAR MASTER) -->
+        <aside id="master-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 shrink-0 bg-[#09090B]/95 backdrop-blur-2xl border-r border-zinc-800/90 flex flex-col justify-between -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-300 overflow-y-auto">
+            <div>
+                <div class="h-1.5 w-full barber-pole-bar"></div>
+
+                <!-- Identidade da Plataforma no Topo do Menu Lateral -->
+                <div class="p-5 border-b border-zinc-800/80">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 shrink-0"><svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-[0_6px_16px_rgba(212,175,55,0.35)]" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="nbGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FEF08A"/>
+                    <stop offset="45%" stop-color="#D4AF37"/>
+                    <stop offset="100%" stop-color="#8A6212"/>
+                </linearGradient>
+                <linearGradient id="nbChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFFFF"/>
+                    <stop offset="50%" stop-color="#D4D4D8"/>
+                    <stop offset="100%" stop-color="#71717A"/>
+                </linearGradient>
+                <radialGradient id="nbDark" cx="50%" cy="35%" r="70%">
+                    <stop offset="0%" stop-color="#1A1F33"/>
+                    <stop offset="100%" stop-color="#070911"/>
+                </radialGradient>
+                <clipPath id="nbPoleClip">
+                    <rect x="61.5" y="42" width="17" height="54" rx="2"/>
+                </clipPath>
+            </defs>
+            <circle cx="70" cy="70" r="62" fill="url(#nbDark)" stroke="url(#nbGold)" stroke-width="3.2"/>
+            <circle cx="70" cy="70" r="54" fill="none" stroke="url(#nbGold)" stroke-width="1.2" stroke-dasharray="4 3.5" opacity="0.65"/>
+            <path d="M23 65 L24.6 68.4 L28 70 L24.6 71.6 L23 75 L21.4 71.6 L18 70 L21.4 68.4 Z" fill="url(#nbGold)"/>
+            <path d="M117 65 L118.6 68.4 L122 70 L118.6 71.6 L117 75 L115.4 71.6 L112 70 L115.4 68.4 Z" fill="url(#nbGold)"/>
+            <g transform="rotate(-40 70 70)">
+                <path d="M67 70 L68.8 22 C69.1 19.8 70.9 19.8 71.2 22 L73 70 Z" fill="url(#nbChrome)" stroke="#18181B" stroke-width="0.7"/>
+                <rect x="68.3" y="70" width="3.4" height="23" rx="1.5" fill="url(#nbGold)"/>
+                <circle cx="70" cy="101" r="8" fill="none" stroke="url(#nbGold)" stroke-width="3.2"/>
+                <path d="M76.8 104.5 Q82 106.5 83.5 110" fill="none" stroke="url(#nbGold)" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <g transform="rotate(40 70 70)">
+                <path d="M67 70 L68.8 22 C69.1 19.8 70.9 19.8 71.2 22 L73 70 Z" fill="url(#nbChrome)" stroke="#18181B" stroke-width="0.7"/>
+                <rect x="68.3" y="70" width="3.4" height="23" rx="1.5" fill="url(#nbGold)"/>
+                <circle cx="70" cy="101" r="8" fill="none" stroke="url(#nbGold)" stroke-width="3.2"/>
+                <path d="M63.2 104.5 Q58 106.5 56.5 110" fill="none" stroke="url(#nbGold)" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <g>
+                <circle cx="70" cy="29.5" r="2.6" fill="url(#nbGold)"/>
+                <path d="M61 38.5 A9 7.5 0 0 1 79 38.5 Z" fill="url(#nbChrome)" stroke="url(#nbGold)" stroke-width="1.4"/>
+                <rect x="59" y="38.5" width="22" height="4" rx="2" fill="url(#nbGold)"/>
+                <g clip-path="url(#nbPoleClip)">
+                    <rect x="61.5" y="42" width="17" height="54" fill="#F8FAFC"/>
+                    <path d="M56 50 L84 36 M56 70 L84 56 M56 90 L84 76 M56 110 L84 96" stroke="#EF4444" stroke-width="5.2"/>
+                    <path d="M56 60 L84 46 M56 80 L84 66 M56 100 L84 86" stroke="#2563EB" stroke-width="5.2"/>
+                    <rect x="63" y="42" width="3.5" height="54" fill="#FFFFFF" opacity="0.42"/>
+                    <rect x="74.5" y="42" width="4" height="54" fill="#09090B" opacity="0.18"/>
+                </g>
+                <rect x="61.5" y="42" width="17" height="54" rx="2" fill="none" stroke="url(#nbGold)" stroke-width="1.5"/>
+                <rect x="59" y="95.5" width="22" height="4" rx="2" fill="url(#nbGold)"/>
+                <path d="M61 99.5 A9 7 0 0 0 79 99.5 Z" fill="url(#nbChrome)" stroke="url(#nbGold)" stroke-width="1.4"/>
+                <circle cx="70" cy="108.5" r="2.4" fill="url(#nbGold)"/>
+            </g>
+        </svg></div>
+                            <div class="min-w-0">
+                                <h1 class="font-royal text-lg font-black tracking-wider text-chrome truncate">
+                                    BARBER <span class="text-brand">SAAS</span>
+                                </h1>
+                                <p class="text-[10px] text-zinc-400 font-semibold uppercase tracking-widest truncate">
+                                    Multi-Barbearia VIP
+                                </p>
+                            </div>
                         </div>
-                        <p class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-cyan-400 truncate">
-                            MARRISON KRLOS (MASTER) (ADMIN)
-                        </p>
+                        <button type="button" onclick="toggleMasterSidebar(false)" class="lg:hidden p-2 rounded-xl bg-carbon-900 border border-zinc-800 text-zinc-400 hover:text-white">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Card Perfil Master Logado -->
+                    <div class="mt-4 bg-carbon-950 border border-brand rounded-2xl p-3 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                            <i data-lucide="crown" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <p class="text-xs font-extrabold text-white truncate">Marrison Krlos</p>
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0"></span>
+                            </div>
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-brand truncate">Master Admin</p>
+                        </div>
                     </div>
                 </div>
 
-                <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-[#131929] hover:bg-[#1c2438] border border-slate-700/80 text-slate-200 text-xs font-bold flex items-center gap-2 transition shrink-0">
-                    <i data-lucide="log-out" class="w-3.5 h-3.5 text-slate-400"></i>
-                    <span>Sair</span>
+                <!-- Links de Navegação do Menu Lateral -->
+                <div class="p-4 space-y-1.5">
+                    <p class="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-zinc-500">Menu Principal</p>
+
+                    <button type="button" id="mnav-overview" onclick="switchMasterSection('overview')" class="master-nav-link active">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                            <span>Visão Geral</span>
+                        </span>
+                    </button>
+
+                    <button type="button" id="mnav-shops" onclick="switchMasterSection('shops')" class="master-nav-link">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="store" class="w-4 h-4 shrink-0"></i>
+                            <span>Barbearias Clientes</span>
+                        </span>
+                        <span id="sidebar-shops-badge" class="px-2 py-0.5 rounded-md bg-carbon-900 border border-zinc-800 text-zinc-200 text-[10px] font-extrabold">0</span>
+                    </button>
+
+                    <button type="button" id="mnav-new" onclick="toggleMasterSidebar(false); openNewTenantModal();" class="master-nav-link">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="plus-circle" class="w-4 h-4 text-brand shrink-0"></i>
+                            <span>Nova Barbearia</span>
+                        </span>
+                    </button>
+
+                    <button type="button" id="mnav-db" onclick="switchMasterSection('db')" class="master-nav-link">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="database" class="w-4 h-4 shrink-0"></i>
+                            <span>Banco & Sincronização</span>
+                        </span>
+                        <span id="sidebar-sql-alert-dot" class="hidden w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                    </button>
+                </div>
+
+                <!-- Atalho Rápido: Entrar e Configurar Unidade -->
+                <div class="px-4 pt-1 pb-4">
+                    <div class="bg-carbon-950 border border-zinc-800/90 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-brand">
+                            <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+                            <span>Acesso Rápido à Loja</span>
+                        </div>
+                        <select onchange="handleMasterQuickUnitSelect(this.value)" class="js-master-shop-select w-full bg-carbon-900 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none cursor-pointer"></select>
+                        <button type="button" onclick="enterSelectedUnitFromMasterBar()" class="w-full py-2.5 px-3 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-extrabold text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+                            <span>Configurar Loja</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rodapé do Menu Lateral: Status Supabase + Sair -->
+            <div class="p-4 border-t border-zinc-800/80 space-y-3 bg-[#07080D]/80">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="js-sb-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-950/70 border border-amber-500/40 text-amber-300 text-[10px] font-bold truncate">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                        <span class="truncate">Conectando...</span>
+                    </div>
+                    <button type="button" onclick="bootstrapFromSupabase(false)" title="Reconectar ao Supabase" class="js-sb-reconnect-btn px-2.5 py-1 rounded-lg bg-carbon-900 hover:bg-zinc-800 border border-zinc-800 text-brand text-[11px] font-bold transition shrink-0">
+                        ↻
+                    </button>
+                </div>
+
+                <button type="button" onclick="logoutUser()" class="w-full py-2.5 px-4 rounded-xl bg-carbon-900 hover:bg-red-500/15 border border-zinc-800 hover:border-red-500/40 text-zinc-300 hover:text-red-400 text-xs font-bold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Sair da Conta</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ÁREA DE CONTEÚDO PRINCIPAL DO MASTER -->
+        <div class="flex-1 min-w-0 px-4 sm:px-8 py-6 sm:py-8 space-y-6 max-w-6xl mx-auto w-full">
+
+            <!-- Cabeçalho no mesmo padrão visual VIP do Cliente e Barbeiro -->
+            <div class="relative rounded-3xl overflow-hidden border border-brand bg-gradient-to-r from-carbon-950 via-carbon-900 to-carbon-950 p-5 sm:p-7 shadow-2xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5 max-w-xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-soft border border-brand text-brand text-[11px] font-extrabold uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full bg-current animate-ping"></span>
+                            <span>Painel Master &bull; Gestão SaaS</span>
+                        </div>
+                        <h2 id="master-header-title" class="font-display text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight uppercase">
+                            VISÃO GLOBAL <span class="text-brand">DAS BARBEARIAS</span>
+                        </h2>
+                        <p id="master-header-desc" class="text-xs sm:text-sm text-zinc-400">
+                            Gerencie unidades clientes, credenciais de barbeiros e acompanhe o faturamento no mesmo padrão VIP.
+                        </p>
+                    </div>
+
+                    <button type="button" onclick="openNewTenantModal()" class="py-3.5 px-6 rounded-2xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shadow-xl hover:brightness-110 transition flex items-center justify-center gap-2 shrink-0 pulse-brand-ring">
+                        <i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i>
+                        <span>Nova Barbearia</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Aviso discreto de sincronização SQL caso falte coluna antiga no banco -->
+            <div id="master-schema-notice" class="hidden vip-card rounded-2xl p-4 border border-amber-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                        <i data-lucide="database" class="w-4 h-4"></i>
+                    </div>
+                    <div class="text-xs">
+                        <p class="font-extrabold text-white uppercase">Atualização rápida de colunas detectada no Supabase</p>
+                        <p class="text-zinc-400">O modo de compatibilidade automática já está ativo, mas você pode atualizar a coluna <code class="text-brand">client_full_name</code> no banco com 1 clique.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="switchMasterSection('db')" class="py-2 px-4 rounded-xl bg-brand-soft border border-brand text-brand font-display font-extrabold text-[11px] uppercase tracking-wider shrink-0 hover:brightness-110">
+                    Ver SQL de Correção
                 </button>
             </div>
 
-            <!-- BARRA INTERNA DO MASTER (ITENS DA SEGUNDA FOTO: STATUS SUPABASE + RECONECTAR + SELETOR DE UNIDADE) -->
-            <div class="border-t border-slate-800/70 bg-[#050811]/90 px-4 py-2.5">
-                <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5 text-[11px]">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <div class="js-sb-status-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/70 border border-amber-500/40 text-amber-300 font-bold">
-                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                            <span>Conectando ao Supabase...</span>
-                        </div>
-                        <button onclick="bootstrapFromSupabase(false)" class="js-sb-reconnect-btn px-3 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold transition">
-                            ↻ Reconectar
-                        </button>
-                        <span class="hidden sm:inline text-slate-700">|</span>
+            <!-- BLOCO 1: KPIs GLOBAIS (Mesmo estilo de cards do Painel do Barbeiro) -->
+            <div id="master-kpis-wrapper" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div class="vip-card rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="banknote" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-zinc-400 font-medium">Faturamento Global (Hoje)</p>
+                        <p id="master-kpi-today-rev" class="font-display text-xl font-black text-emerald-400">R$ 0,00</p>
+                    </div>
+                </div>
+
+                <div class="vip-card rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                        <i data-lucide="store" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-zinc-400 font-medium">Barbearias Ativas</p>
+                        <p id="master-kpi-active-shops" class="font-display text-xl font-black text-brand">0</p>
+                    </div>
+                </div>
+
+                <div class="vip-card rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                        <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-zinc-400 font-medium">MRR Assinaturas</p>
+                        <p id="master-kpi-mrr" class="font-display text-xl font-black text-white">R$ 0,00</p>
+                    </div>
+                </div>
+
+                <div class="vip-card rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-zinc-800/90 border border-zinc-700 text-zinc-200 flex items-center justify-center shrink-0">
+                        <i data-lucide="scissors" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-zinc-400 font-medium">Cortes Acumulados</p>
+                        <p id="master-kpi-total-cuts" class="font-display text-xl font-black text-white">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLOCO 2: LISTA & FILTRO DE BARBEARIAS CLIENTES -->
+            <div id="master-shops-wrapper" class="space-y-4">
+                <div class="vip-card rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
                         <div class="flex items-center gap-2">
-                            <span class="text-slate-400 font-medium">Unidade:</span>
-                            <select onchange="handleMasterQuickUnitSelect(this.value)" class="js-master-shop-select bg-[#101524] border border-slate-700/80 rounded-lg px-3 py-1 text-[11px] font-bold text-white outline-none cursor-pointer"></select>
-                            <button onclick="enterSelectedUnitFromMasterBar()" class="px-3 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-bold transition flex items-center gap-1">
-                                <span>Configurar Loja</span>
-                                <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                            <h3 class="font-display text-sm font-black uppercase tracking-wider text-white">
+                                Barbearias Cadastradas
+                            </h3>
+                            <span id="master-total-count-label" class="px-2.5 py-0.5 rounded-full bg-brand-soft border border-brand text-brand text-[10px] font-extrabold">0 unidades</span>
+                        </div>
+                        <p class="text-xs text-zinc-400 mt-0.5">Clique em qualquer unidade para abrir e configurar agenda, fila e serviços.</p>
+                    </div>
+
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                        <div class="flex items-center gap-1 bg-carbon-950 p-1 rounded-xl border border-zinc-800">
+                            <button type="button" id="mfilter-all" onclick="setMasterShopFilter('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-gradient text-black">Todas</button>
+                            <button type="button" id="mfilter-active" onclick="setMasterShopFilter('active')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white">Ativas</button>
+                            <button type="button" id="mfilter-suspended" onclick="setMasterShopFilter('suspended')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white">Suspensas</button>
+                        </div>
+
+                        <div class="relative flex-1 sm:w-56">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="master-search-input" oninput="renderMasterOverviewUI()" placeholder="Buscar loja ou @login..." class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl pl-8 pr-3 py-2 text-xs text-white outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="master-shops-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <!-- Populado via JS -->
+                </div>
+            </div>
+
+            <!-- BLOCO 3: BANCO SUPABASE & REPARO SQL (Acessível pelo Menu Lateral) -->
+            <div id="master-db-wrapper" class="hidden space-y-5">
+                <div class="vip-card rounded-3xl p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                                <i data-lucide="database" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-base font-black text-white uppercase">Status do Banco Supabase Realtime</h3>
+                                <p class="text-xs text-zinc-400">Verifique a conexão em tempo real e mantenha a estrutura de tabelas atualizada.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="js-sb-status-badge inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-950/70 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                                <span>Verificando...</span>
+                            </div>
+                            <button type="button" onclick="bootstrapFromSupabase(false)" class="py-2 px-4 rounded-xl bg-brand-gradient text-black font-display font-extrabold text-xs uppercase tracking-wider shadow">
+                                ↻ Reconectar
                             </button>
                         </div>
                     </div>
 
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/40 text-indigo-300 font-bold">
-                        <span>👑</span>
-                        <span>Master Dev (Marrison Krlos)</span>
-                    </span>
-                </div>
-            </div>
-        </header>
-
-        <!-- CONTEÚDO PRINCIPAL DO PAINEL MASTER -->
-        <div class="max-w-6xl w-full mx-auto px-4 py-7 space-y-6 flex-1">
-            <!-- PILL CENTRAL: SAAS MASTER -->
-            <div class="flex justify-center">
-                <div class="px-6 py-2.5 rounded-2xl bg-[#16142e] border border-purple-500/35 shadow-[0_0_25px_rgba(168,85,247,0.18)] flex flex-col items-center gap-1">
-                    <i data-lucide="globe" class="w-4 h-4 text-purple-400"></i>
-                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-purple-300">SAAS MASTER</span>
-                </div>
-            </div>
-
-            <!-- HERO GRID (PAINEL MASTER + BARBEARIAS ATIVAS) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- Card Esquerdo: PAINEL MASTER & FATURAMENTO GLOBAL (HOJE) -->
-                <div class="lg:col-span-8 master-hero-purple rounded-3xl p-6 sm:p-8 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                    <div class="absolute -right-8 -bottom-10 opacity-[0.05] pointer-events-none">
-                        <i data-lucide="globe" class="w-56 h-56 text-white"></i>
-                    </div>
-
-                    <div class="space-y-2 relative z-10">
-                        <h2 class="font-display italic font-black text-2xl sm:text-3xl text-white tracking-wide uppercase">
-                            PAINEL MASTER
-                        </h2>
-                        <p class="text-xs font-bold uppercase tracking-widest text-purple-200/60">
-                            VISÃO GLOBAL DO SEU SAAS DE BARBEARIAS
-                        </p>
-                        <div class="pt-2 flex flex-wrap items-center gap-2 text-[11px]">
-                            <span class="px-3 py-1 rounded-xl bg-black/35 border border-purple-400/20 text-purple-200 font-semibold">
-                                MRR Assinaturas: <strong id="master-kpi-mrr" class="text-emerald-400">R$ 0,00</strong>
-                            </span>
-                            <span class="px-3 py-1 rounded-xl bg-black/35 border border-purple-400/20 text-purple-200 font-semibold">
-                                Cortes Acumulados: <strong id="master-kpi-total-cuts" class="text-white">0</strong>
-                            </span>
+                    <div class="space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-white">Script de Reparo da Agenda Privada (<code class="text-brand">client_full_name</code>)</h4>
+                                <p class="text-xs text-zinc-400">Caso sua tabela <code class="text-zinc-200">public.appointments</code> tenha sido criada em uma versão anterior sem a coluna <code class="text-brand">client_full_name</code>, rode este comando uma única vez no <strong>SQL Editor</strong> do Supabase:</p>
+                            </div>
+                            <button type="button" onclick="copyMasterSqlPatch()" class="py-2.5 px-4 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-extrabold text-xs uppercase tracking-wider shrink-0 flex items-center gap-2">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                <span>Copiar SQL de Correção</span>
+                            </button>
                         </div>
-                    </div>
 
-                    <div class="bg-[#0e1122]/90 border border-white/10 rounded-2xl px-7 py-5 text-center shrink-0 relative z-10 min-w-[210px]">
-                        <span class="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
-                            FATURAMENTO GLOBAL (HOJE)
-                        </span>
-                        <span id="master-kpi-today-rev" class="block font-display text-3xl font-black text-emerald-400 mt-1.5">
-                            R$ 0,00
-                        </span>
-                    </div>
-                </div>
+                        <pre id="master-sql-patch-code" class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 text-[11px] font-mono text-zinc-300 overflow-x-auto leading-relaxed">ALTER TABLE public.appointments
+  ADD COLUMN IF NOT EXISTS client_full_name TEXT,
+  ADD COLUMN IF NOT EXISTS client_phone TEXT DEFAULT '',
+  ADD COLUMN IF NOT EXISTS notes TEXT DEFAULT '',
+  ADD COLUMN IF NOT EXISTS total_duration_min INTEGER DEFAULT 35,
+  ADD COLUMN IF NOT EXISTS is_walkin BOOLEAN DEFAULT FALSE;
 
-                <!-- Card Direito: CLIENTES / BARBEARIAS ATIVAS -->
-                <div class="lg:col-span-4 master-hero-cyan rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center text-center">
-                    <div class="w-14 h-14 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-400 flex items-center justify-center shadow-[0_0_28px_rgba(34,211,238,0.25)] mb-3">
-                        <i data-lucide="store" class="w-6 h-6"></i>
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'appointments' AND column_name = 'client_name'
+  ) THEN
+    EXECUTE 'UPDATE public.appointments SET client_full_name = COALESCE(client_full_name, client_name) WHERE client_full_name IS NULL';
+  END IF;
+
+  UPDATE public.appointments
+  SET client_full_name = COALESCE(client_full_name, display_name, 'Cliente')
+  WHERE client_full_name IS NULL;
+END $$;</pre>
                     </div>
-                    <span id="master-kpi-active-shops" class="font-display text-4xl font-black text-cyan-400 leading-none">
-                        0
-                    </span>
-                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-cyan-300/90 mt-2">
-                        CLIENTES ATIVOS
-                    </span>
                 </div>
             </div>
 
-            <!-- FAIXA: NOVA BARBEARIA (+ CRIAR CONTA) -->
-            <div class="master-banner-strip rounded-2xl px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2.5">
-                        <i data-lucide="building-2" class="w-5 h-5 text-purple-400"></i>
-                        <h3 class="font-display font-extrabold text-base sm:text-lg text-white">Nova Barbearia Cliente</h3>
-                    </div>
-                    <p class="text-xs text-slate-400">
-                        Adicionar uma nova barbearia ao sistema SaaS e definir qual usuário terá acesso ao Painel do Barbeiro.
-                    </p>
-                </div>
-
-                <button onclick="openNewTenantModal()" class="py-3 px-6 rounded-xl bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:brightness-110 text-white font-display font-extrabold text-xs uppercase tracking-wider shadow-[0_0_24px_rgba(168,85,247,0.45)] transition flex items-center justify-center gap-2 shrink-0">
-                    <i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i>
-                    <span>CRIAR CONTA</span>
-                </button>
-            </div>
-
-            <!-- LISTA DE CLIENTES EMBAIXO: BARBEARIAS ATIVAS NO SAAS -->
-            <div class="space-y-4 pt-1">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-display text-xs font-extrabold uppercase tracking-widest text-slate-400">
-                        BARBEARIAS ATIVAS NO SAAS (CLIQUE PARA ENTRAR E CONFIGURAR TUDO)
-                    </h3>
-                    <span id="master-total-count-label" class="text-xs text-slate-500 font-semibold">0 unidades</span>
-                </div>
-
-                <div id="master-shops-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- Populado via JS -->
-                </div>
-            </div>
         </div>
     </section>
 
     <!-- =====================================================================
          MODAL CRIAR / EDITAR BARBEARIA CLIENTE + USUÁRIO DO PAINEL BARBEIRO
+         (Unificado no esquema de cores Barbearia Ouro & Carbon)
     ====================================================================== -->
     <div id="tenant-builder-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/90 backdrop-blur-md p-4 overflow-y-auto">
-        <div class="bg-[#111524] border border-purple-500/40 rounded-3xl max-w-xl w-full p-6 my-auto shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+        <div class="vip-card border border-brand rounded-3xl max-w-xl w-full p-6 my-auto shadow-2xl">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-4 mb-5">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center">
                         <i data-lucide="scissors" class="w-5 h-5"></i>
                     </div>
                     <div>
                         <h3 id="tenant-modal-title" class="font-display text-lg font-black text-white">Cadastrar Cliente Barbearia</h3>
-                        <p class="text-xs text-slate-400">Provisiona agenda, fila ao vivo e vincula o login do barbeiro</p>
+                        <p class="text-xs text-zinc-400">Provisiona agenda, fila ao vivo e vincula o login do barbeiro</p>
                     </div>
                 </div>
-                <button onclick="closeTenantModal()" class="text-slate-400 hover:text-white">
+                <button type="button" onclick="closeTenantModal()" class="text-zinc-400 hover:text-white">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -540,69 +794,69 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Nome da Barbearia *</label>
-                        <input type="text" id="tm-name" required oninput="autoGenerateSlug(this.value)" placeholder="Ex: Dom Corte Studio" class="w-full bg-[#090B13] border border-slate-800 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1">Nome da Barbearia *</label>
+                        <input type="text" id="tm-name" required oninput="autoGenerateSlug(this.value)" placeholder="Ex: Dom Corte Studio" class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
                     </div>
                     <div class="grid grid-cols-3 gap-2">
                         <div class="col-span-2">
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Slug (?shop=) *</label>
-                            <input type="text" id="tm-slug" required placeholder="dom-corte" class="w-full bg-[#090B13] border border-slate-800 focus:border-purple-500 rounded-xl px-3 py-2.5 text-xs font-mono text-purple-300 outline-none">
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1">Slug (?shop=) *</label>
+                            <input type="text" id="tm-slug" required placeholder="dom-corte" class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs font-mono text-brand outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Prefixo *</label>
-                            <input type="text" id="tm-prefix" required maxlength="4" placeholder="DC" class="w-full bg-[#090B13] border border-slate-800 focus:border-purple-500 rounded-xl px-2.5 py-2.5 text-xs font-mono uppercase text-center text-white outline-none">
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1">Prefixo *</label>
+                            <input type="text" id="tm-prefix" required maxlength="4" placeholder="DC" class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-2.5 py-2.5 text-xs font-mono uppercase text-center text-white outline-none">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Nome do Dono / Responsável *</label>
-                        <input type="text" id="tm-owner" required placeholder="Ex: Rafael Dom" class="w-full bg-[#090B13] border border-slate-800 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1">Nome do Dono / Responsável *</label>
+                        <input type="text" id="tm-owner" required placeholder="Ex: Rafael Dom" class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp do Dono *</label>
-                        <input type="tel" id="tm-phone" required oninput="maskPhone(this)" maxlength="15" placeholder="(82) 99999-9999" class="w-full bg-[#090B13] border border-slate-800 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1">WhatsApp do Dono *</label>
+                        <input type="tel" id="tm-phone" required oninput="maskPhone(this)" maxlength="15" placeholder="(82) 99999-9999" class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
                     </div>
                 </div>
 
                 <!-- BLOCO DESTAQUE: USUÁRIO QUE TERÁ ACESSO AO PAINEL DO BARBEIRO -->
-                <div class="bg-purple-950/30 border border-purple-500/40 rounded-2xl p-4 space-y-3">
-                    <div class="flex items-center gap-2 text-purple-300">
+                <div class="bg-carbon-950 border border-brand rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center gap-2 text-brand">
                         <i data-lucide="key-round" class="w-4 h-4"></i>
                         <span class="text-xs font-extrabold uppercase tracking-wider">Credenciais de Acesso ao Painel do Barbeiro</span>
                     </div>
-                    <p class="text-[11px] text-slate-300 leading-relaxed">
+                    <p class="text-[11px] text-zinc-300 leading-relaxed">
                         Somente este usuário (e você, <strong>Marrison Krlos</strong>) verá a aba <strong>Painel Barbeiro</strong> desta unidade. Demais usuários cadastrados verão apenas Agenda e Fila ao Vivo.
                     </p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-purple-200 mb-1">Usuário do Barbeiro (@login) *</label>
+                            <label class="block text-xs font-semibold text-amber-200 mb-1">Usuário do Barbeiro (@login) *</label>
                             <div class="relative">
-                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-purple-400 font-mono text-xs font-bold">@</span>
-                                <input type="text" id="tm-barber-user" list="registered-users-datalist" required oninput="this.value = this.value.toLowerCase().replace(/[^a-z0-9._-]/g, '')" placeholder="domcorte" class="w-full bg-[#090B13] border border-purple-500/40 focus:border-purple-400 rounded-xl pl-7 pr-3 py-2.5 text-sm font-mono text-white outline-none">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-brand font-mono text-xs font-bold">@</span>
+                                <input type="text" id="tm-barber-user" list="registered-users-datalist" required oninput="this.value = this.value.toLowerCase().replace(/[^a-z0-9._-]/g, '')" placeholder="domcorte" class="w-full bg-carbon-900 border border-zinc-700 focus:border-amber-400 rounded-xl pl-7 pr-3 py-2.5 text-sm font-mono text-white outline-none">
                                 <datalist id="registered-users-datalist"></datalist>
                             </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-purple-200 mb-1">Senha / PIN do Barbeiro *</label>
-                            <input type="text" id="tm-pin" required value="1234" minlength="4" maxlength="20" placeholder="1234" class="w-full bg-[#090B13] border border-purple-500/40 focus:border-purple-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none">
+                            <label class="block text-xs font-semibold text-amber-200 mb-1">Senha / PIN do Barbeiro *</label>
+                            <input type="text" id="tm-pin" required value="1234" minlength="4" maxlength="20" placeholder="1234" class="w-full bg-carbon-900 border border-zinc-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none">
                         </div>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Plano SaaS</label>
-                        <input type="text" id="tm-plan" value="Solo Pro" required class="w-full bg-[#090B13] border border-slate-800 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1">Plano SaaS</label>
+                        <input type="text" id="tm-plan" value="Solo Pro" required class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Mensalidade (R$) *</label>
-                        <input type="number" id="tm-fee" value="49.90" min="0" step="0.10" required class="w-full bg-[#090B13] border border-slate-800 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1">Mensalidade (R$) *</label>
+                        <input type="number" id="tm-fee" value="49.90" min="0" step="0.10" required class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Cor da Barbearia (--primary) *</label>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1">Cor da Barbearia (--primary) *</label>
                         <div class="flex items-center gap-2">
-                            <input type="color" id="tm-color" value="#D4AF37" class="w-11 h-10 rounded-xl bg-[#090B13] border border-slate-800 p-1 cursor-pointer">
-                            <select onchange="document.getElementById('tm-color').value = this.value" class="flex-1 bg-[#090B13] border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+                            <input type="color" id="tm-color" value="#D4AF37" class="w-11 h-10 rounded-xl bg-carbon-950 border border-zinc-800 p-1 cursor-pointer">
+                            <select onchange="document.getElementById('tm-color').value = this.value" class="flex-1 bg-carbon-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
                                 <option value="#D4AF37">👑 Ouro Real (#D4AF37)</option>
                                 <option value="#10B981">💚 Verde Neon (#10B981)</option>
                                 <option value="#38BDF8">💙 Azul Cyber (#38BDF8)</option>
@@ -612,18 +866,18 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Chave Pix da Loja (Opcional)</label>
-                        <input type="text" id="tm-pix" placeholder="CPF, Celular ou E-mail" class="w-full bg-[#090B13] border border-slate-800 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1">Chave Pix da Loja (Opcional)</label>
+                        <input type="text" id="tm-pix" placeholder="CPF, Celular ou E-mail" class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Subtítulo / Slogan</label>
-                        <input type="text" id="tm-subtitle" value="Urban Barber & Fila Digital" class="w-full bg-[#090B13] border border-slate-800 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1">Subtítulo / Slogan</label>
+                        <input type="text" id="tm-subtitle" value="Urban Barber & Fila Digital" class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
                     </div>
                 </div>
 
-                <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
-                    <button type="button" onclick="closeTenantModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Cancelar</button>
-                    <button type="submit" id="btn-save-tenant" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-fuchsia-600 text-white font-display font-extrabold text-xs uppercase tracking-wider shadow-lg">
+                <div class="flex justify-end gap-3 pt-3 border-t border-zinc-800">
+                    <button type="button" onclick="closeTenantModal()" class="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold">Cancelar</button>
+                    <button type="submit" id="btn-save-tenant" class="px-6 py-2.5 rounded-xl bg-brand-gradient text-black font-display font-extrabold text-xs uppercase tracking-wider shadow-lg hover:brightness-110">
                         Salvar Cliente Barbearia
                     </button>
                 </div>
@@ -632,27 +886,27 @@
     </div>
 
     <!-- =====================================================================
-         BARRA FLUTUANTE EXCLUSIVA DO MASTER QUANDO ELE ENTRA EM UMA BARBEARIA
-         (Invisível para clientes e barbeiros!)
+         BARRA SUPERIOR DO MASTER QUANDO ELE ENTRA EM UMA BARBEARIA
+         (Mesmo padrão Ouro & Carbon, invisível para clientes e barbeiros)
     ====================================================================== -->
-    <div id="master-impersonate-bar" class="hidden bg-[#060914] border-b border-purple-500/40 px-4 py-2 text-[11px] z-50">
+    <div id="master-impersonate-bar" class="hidden bg-[#09090B]/95 backdrop-blur-xl border-b border-brand px-4 py-2 text-[11px] z-50">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="showMasterDashboard()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 text-white font-display font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow">
+                <button type="button" onclick="showMasterDashboard()" class="px-3.5 py-1.5 rounded-xl bg-brand-gradient hover:brightness-110 text-black font-display font-black uppercase tracking-wider flex items-center gap-1.5 shadow">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                    <span>Voltar ao Painel Master</span>
+                    <span>Painel Master</span>
                 </button>
-                <div class="js-sb-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 font-semibold">
+                <div class="js-sb-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-carbon-900 border border-zinc-800 text-zinc-300 font-semibold">
                     <span>Supabase</span>
                 </div>
-                <button onclick="bootstrapFromSupabase(false)" class="js-sb-reconnect-btn px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold">
+                <button type="button" onclick="bootstrapFromSupabase(false)" class="js-sb-reconnect-btn px-2.5 py-1 rounded-lg bg-brand-soft hover:brightness-110 border border-brand text-brand font-bold">
                     ↻ Reconectar
                 </button>
             </div>
 
             <div class="flex items-center gap-2">
-                <span class="text-purple-300 font-bold hidden sm:inline">👑 Configurando Unidade:</span>
-                <select onchange="enterShopAsMaster(this.value)" class="js-master-shop-select bg-[#101524] border border-purple-500/40 rounded-lg px-2.5 py-1 text-[11px] font-bold text-white outline-none cursor-pointer"></select>
+                <span class="text-brand font-bold hidden sm:inline">👑 Configurando Unidade:</span>
+                <select onchange="enterShopAsMaster(this.value)" class="js-master-shop-select bg-carbon-900 border border-brand rounded-xl px-2.5 py-1 text-[11px] font-bold text-white outline-none cursor-pointer"></select>
             </div>
         </div>
     </div>
@@ -1631,11 +1885,11 @@
         function updateSupabaseStatusBadges(online) {
             document.querySelectorAll('.js-sb-status-badge').forEach(badge => {
                 if (online) {
-                    badge.className = 'js-sb-status-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 font-bold';
-                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Supabase Realtime Ativo</span>`;
+                    badge.className = 'js-sb-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold truncate';
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span class="truncate">Supabase Ativo</span>`;
                 } else {
-                    badge.className = 'js-sb-status-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/70 border border-amber-500/40 text-amber-300 font-bold';
-                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>Modo Preview Local - Rode o SQL no Supabase</span>`;
+                    badge.className = 'js-sb-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-950/70 border border-amber-500/40 text-amber-300 text-[10px] font-bold truncate';
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span><span class="truncate">Modo Preview Local</span>`;
                 }
             });
         }
@@ -1946,7 +2200,6 @@
         }
 
         function showShopWorkspace() {
-            document.getElementById('app-body').classList.remove('bg-master-arena');
             document.getElementById('app-body').classList.add('bg-honeycomb');
             document.getElementById('view-auth').classList.add('hidden');
             document.getElementById('view-master').classList.add('hidden');
@@ -2028,11 +2281,97 @@
         // =====================================================================
         // PAINEL MASTER — MARRISON KRLOS (VISÃO GLOBAL + CLIENTES EMBAIXO)
         // =====================================================================
+        let activeMasterSection = 'overview';
+        let activeMasterShopFilter = 'all';
+        let schemaPatchRecommended = false;
+
+        function toggleMasterSidebar(open) {
+            const sbEl = document.getElementById('master-sidebar');
+            const bdEl = document.getElementById('master-sidebar-backdrop');
+            if (!sbEl || !bdEl) return;
+            if (open) {
+                sbEl.classList.remove('-translate-x-full');
+                bdEl.classList.remove('hidden');
+            } else {
+                sbEl.classList.add('-translate-x-full');
+                bdEl.classList.add('hidden');
+            }
+        }
+
+        function switchMasterSection(section) {
+            activeMasterSection = section;
+            toggleMasterSidebar(false);
+
+            ['overview', 'shops', 'db'].forEach(sec => {
+                const btn = document.getElementById(`mnav-${sec}`);
+                if (btn) btn.classList.toggle('active', sec === section);
+            });
+
+            const kpisEl = document.getElementById('master-kpis-wrapper');
+            const shopsEl = document.getElementById('master-shops-wrapper');
+            const dbEl = document.getElementById('master-db-wrapper');
+            const titleEl = document.getElementById('master-header-title');
+            const descEl = document.getElementById('master-header-desc');
+
+            if (section === 'overview') {
+                kpisEl.classList.remove('hidden');
+                shopsEl.classList.remove('hidden');
+                dbEl.classList.add('hidden');
+                titleEl.innerHTML = `VISÃO GLOBAL <span class="text-brand">DAS BARBEARIAS</span>`;
+                descEl.textContent = 'Gerencie unidades clientes, credenciais de barbeiros e acompanhe o faturamento no mesmo padrão VIP.';
+            } else if (section === 'shops') {
+                kpisEl.classList.add('hidden');
+                shopsEl.classList.remove('hidden');
+                dbEl.classList.add('hidden');
+                titleEl.innerHTML = `BARBEARIAS <span class="text-brand">CLIENTES</span>`;
+                descEl.textContent = 'Controle assinaturas, credenciais @login dos barbeiros e entre para configurar qualquer unidade.';
+            } else if (section === 'db') {
+                kpisEl.classList.add('hidden');
+                shopsEl.classList.add('hidden');
+                dbEl.classList.remove('hidden');
+                titleEl.innerHTML = `BANCO & <span class="text-brand">SINCRONIZAÇÃO</span>`;
+                descEl.textContent = 'Conexão Supabase Realtime e utilitário rápido de atualização de colunas SQL.';
+            }
+            lucide.createIcons();
+        }
+
+        function setMasterShopFilter(filter) {
+            activeMasterShopFilter = filter;
+            ['all', 'active', 'suspended'].forEach(f => {
+                const btn = document.getElementById(`mfilter-${f}`);
+                if (!btn) return;
+                if (f === filter) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-gradient text-black';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white';
+                }
+            });
+            renderMasterOverviewUI();
+        }
+
+        function copyMasterSqlPatch() {
+            const sqlEl = document.getElementById('master-sql-patch-code');
+            if (!sqlEl) return;
+            copyToClipboard(sqlEl.textContent, 'SQL de correção copiado! Cole no SQL Editor do Supabase e clique em Run.');
+        }
+
+        function notifySchemaPatchDetected() {
+            schemaPatchRecommended = true;
+            const dot = document.getElementById('sidebar-sql-alert-dot');
+            const banner = document.getElementById('master-schema-notice');
+            if (dot) dot.classList.remove('hidden');
+            if (banner) banner.classList.remove('hidden');
+        }
+
         async function showMasterDashboard() {
             if (!currentUser || currentUser.role !== 'master') return;
 
-            document.getElementById('app-body').classList.remove('bg-honeycomb');
-            document.getElementById('app-body').classList.add('bg-master-arena');
+            // Garante sempre o mesmo esquema de cores Ouro & Carbon da Barbearia
+            document.getElementById('app-body').classList.add('bg-honeycomb');
+            document.documentElement.style.setProperty('--primary', '#D4AF37');
+            document.documentElement.style.setProperty('--primary-rgb', '212, 175, 55');
+            document.documentElement.style.setProperty('--bg-dark', '#09090B');
+            document.title = 'BARBER SAAS • Painel Master';
 
             document.getElementById('view-auth').classList.add('hidden');
             document.getElementById('view-suspended').classList.add('hidden');
@@ -2043,6 +2382,7 @@
             document.getElementById('mobile-checkout-bar').classList.add('hidden');
             document.getElementById('view-master').classList.remove('hidden');
 
+            switchMasterSection(activeMasterSection || 'overview');
             await refreshMasterOverview();
             subscribeMasterRealtime();
             lucide.createIcons();
@@ -2114,93 +2454,104 @@
             document.getElementById('master-kpi-active-shops').textContent = activeCount;
             document.getElementById('master-kpi-mrr').textContent = formatBRL(masterOverviewCache.mrr || 0);
             document.getElementById('master-kpi-total-cuts').textContent = masterOverviewCache.total_appointments || 0;
-            document.getElementById('master-total-count-label').textContent = `${shops.length} ${shops.length === 1 ? 'barbearia cadastrada' : 'barbearias cadastradas'}`;
+            document.getElementById('master-total-count-label').textContent = `${shops.length} ${shops.length === 1 ? 'unidade' : 'unidades'}`;
 
-            // Atualiza datalist de usuários já registrados para facilitar vincular login de barbeiro
+            const sideBadge = document.getElementById('sidebar-shops-badge');
+            if (sideBadge) sideBadge.textContent = shops.length;
+
             const dl = document.getElementById('registered-users-datalist');
             if (dl) {
                 dl.innerHTML = (masterOverviewCache.registered_users || []).map(u => `<option value="${u}"></option>`).join('');
             }
 
+            const searchQuery = (document.getElementById('master-search-input')?.value || '').trim().toLowerCase();
+            const filteredShops = shops.filter(s => {
+                const isSusp = s.subscription_status === 'suspended';
+                if (activeMasterShopFilter === 'active' && isSusp) return false;
+                if (activeMasterShopFilter === 'suspended' && !isSusp) return false;
+                if (!searchQuery) return true;
+                const hay = `${s.name} ${s.owner_name} ${s.barber_username || ''} ${s.slug}`.toLowerCase();
+                return hay.includes(searchQuery);
+            });
+
             const baseUrl = `${window.location.origin}${window.location.pathname}`;
             const grid = document.getElementById('master-shops-grid');
 
-            if (shops.length === 0) {
+            if (filteredShops.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full master-client-card rounded-2xl p-8 text-center text-slate-400 text-sm">
-                        Nenhuma barbearia cadastrada ainda. Clique em <strong>+ CRIAR CONTA</strong> acima para adicionar seu primeiro cliente.
+                    <div class="col-span-full vip-card rounded-3xl p-8 text-center text-zinc-400 text-sm">
+                        ${shops.length === 0
+                            ? 'Nenhuma barbearia cadastrada ainda. Clique em <strong class="text-brand">+ Nova Barbearia</strong> para adicionar seu primeiro cliente.'
+                            : 'Nenhuma barbearia encontrada para esse filtro/busca.'}
                     </div>
                 `;
                 return;
             }
 
-            grid.innerHTML = shops.map(s => {
+            grid.innerHTML = filteredShops.map(s => {
                 const isSusp = s.subscription_status === 'suspended';
                 const barberHandle = normalizeUsername(s.barber_username || s.slug);
                 const shopUrl = `${baseUrl}?shop=${s.slug}`;
 
                 return `
-                    <div class="master-client-card rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all ${isSusp ? 'opacity-75 border-red-500/30' : ''}">
+                    <div class="vip-card rounded-3xl p-5 flex flex-col justify-between gap-4 hover:border-brand transition-all ${isSusp ? 'opacity-75 border-red-500/35' : ''}">
                         <div class="space-y-3">
-                            <!-- Topo do Card: Nome + Status + Botões (Editar, Suspender, Excluir, Entrar >) -->
+                            <!-- Topo do Card: Nome + Status + Botões (Editar, Suspender, Excluir, Entrar) -->
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.primary_color || '#D4AF37'}"></span>
-                                        <h4 onclick="enterShopAsMaster('${s.slug}')" class="cursor-pointer font-display font-extrabold text-base text-white hover:text-cyan-300 transition truncate">
+                                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white/10" style="background:${s.primary_color || '#D4AF37'}"></span>
+                                        <h4 onclick="enterShopAsMaster('${s.slug}')" class="cursor-pointer font-display font-extrabold text-base text-white hover:text-brand transition truncate">
                                             ${s.name}
                                         </h4>
-                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${isSusp ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}">
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${isSusp ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'}">
                                             ${isSusp ? 'Suspenso' : 'Ativo'}
                                         </span>
                                     </div>
 
                                     <!-- Dono + @usuario com acesso ao Painel do Barbeiro -->
-                                    <p class="text-xs text-slate-400 mt-1.5 flex items-center gap-1.5 truncate">
-                                        <i data-lucide="user" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
-                                        <span class="truncate">${s.owner_name} <strong class="text-purple-300 font-mono">(@${barberHandle})</strong></span>
+                                    <p class="text-xs text-zinc-400 mt-1.5 flex items-center gap-1.5 truncate">
+                                        <i data-lucide="user" class="w-3.5 h-3.5 text-zinc-500 shrink-0"></i>
+                                        <span class="truncate">${s.owner_name} <strong class="text-brand font-mono">(@${barberHandle})</strong></span>
                                     </p>
                                 </div>
 
-                                <!-- Ícones Redondos Estilo Arena SaaS -->
+                                <!-- Ações Rápidas -->
                                 <div class="flex items-center gap-1.5 shrink-0">
-                                    <button onclick="openEditTenant('${s.id}')" title="Editar Barbearia & Usuário do Barbeiro" class="w-8 h-8 rounded-full bg-[#1b2234] hover:bg-[#263049] border border-slate-700/70 text-slate-300 hover:text-white flex items-center justify-center transition">
+                                    <button type="button" onclick="openEditTenant('${s.id}')" title="Editar Barbearia & Usuário do Barbeiro" class="w-8 h-8 rounded-xl bg-carbon-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white flex items-center justify-center transition">
                                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                     </button>
-                                    <button onclick="toggleShopSubscription('${s.id}')" title="${isSusp ? 'Reativar Barbearia' : 'Suspender Barbearia'}" class="w-8 h-8 rounded-full bg-[#1b2234] hover:bg-amber-500/20 border border-slate-700/70 text-slate-300 hover:text-amber-300 flex items-center justify-center transition">
+                                    <button type="button" onclick="toggleShopSubscription('${s.id}')" title="${isSusp ? 'Reativar Barbearia' : 'Suspender Barbearia'}" class="w-8 h-8 rounded-xl bg-carbon-950 hover:bg-brand-soft border border-zinc-800 text-zinc-300 hover:text-brand flex items-center justify-center transition">
                                         <i data-lucide="${isSusp ? 'play' : 'pause'}" class="w-3.5 h-3.5"></i>
                                     </button>
-                                    <button onclick="confirmDeleteTenant('${s.id}', '${s.name.replace(/'/g, "\\'")}')" title="Excluir Barbearia" class="w-8 h-8 rounded-full bg-[#1b2234] hover:bg-red-500/20 border border-slate-700/70 text-slate-300 hover:text-red-400 flex items-center justify-center transition">
+                                    <button type="button" onclick="confirmDeleteTenant('${s.id}', '${s.name.replace(/'/g, "\'")}')" title="Excluir Barbearia" class="w-8 h-8 rounded-xl bg-carbon-950 hover:bg-red-500/20 border border-zinc-800 text-zinc-300 hover:text-red-400 flex items-center justify-center transition">
                                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                    <button onclick="enterShopAsMaster('${s.slug}')" title="Entrar e Configurar Agenda, Fila ao Vivo e Painel Barbeiro" class="w-8 h-8 rounded-full bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-300 flex items-center justify-center transition">
-                                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
                                     </button>
                                 </div>
                             </div>
 
                             <!-- Linha rápida: Link público + Senha/Plano -->
-                            <div class="flex items-center justify-between gap-2 bg-[#0a0e19] border border-slate-800/80 rounded-xl px-3 py-1.5 text-[11px]">
-                                <span class="text-slate-400 truncate">Senha Barbeiro: <strong class="font-mono text-amber-300">${s.admin_pin || '1234'}</strong> &bull; ${formatBRL(s.monthly_fee)}/mês</span>
-                                <button onclick="copyToClipboard('${shopUrl}', 'Link da barbearia copiado!')" class="text-cyan-400 hover:text-cyan-300 font-bold shrink-0">Copiar Link</button>
+                            <div class="flex items-center justify-between gap-2 bg-carbon-950 border border-zinc-800 rounded-xl px-3 py-2 text-[11px]">
+                                <span class="text-zinc-400 truncate">PIN Barbeiro: <strong class="font-mono text-brand">${s.admin_pin || '1234'}</strong> &bull; ${formatBRL(s.monthly_fee)}/mês</span>
+                                <button type="button" onclick="copyToClipboard('${shopUrl}', 'Link da barbearia copiado!')" class="text-brand hover:underline font-bold shrink-0">Copiar Link</button>
                             </div>
                         </div>
 
                         <!-- Rodapé Métricas (CAIXA HOJE & CORTES HOJE) + Botão Configurar Tudo -->
-                        <div class="pt-3 border-t border-slate-800/80 space-y-3">
+                        <div class="pt-3 border-t border-zinc-800/80 space-y-3">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">CAIXA (HOJE)</span>
+                                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">CAIXA (HOJE)</span>
                                     <span class="font-display text-base font-black text-emerald-400">${formatBRL(s.today_revenue || 0)}</span>
                                 </div>
                                 <div class="text-right">
-                                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">CORTES (HOJE)</span>
-                                    <span class="font-display text-base font-black text-cyan-400">${s.today_bookings || 0}</span>
+                                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">CORTES (HOJE)</span>
+                                    <span class="font-display text-base font-black text-brand">${s.today_bookings || 0}</span>
                                 </div>
                             </div>
 
-                            <button onclick="enterShopAsMaster('${s.slug}')" class="w-full py-2.5 px-3 rounded-xl bg-[#192136] hover:bg-purple-600/25 border border-slate-700/80 hover:border-purple-400/50 text-slate-200 hover:text-white font-display font-bold text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-2">
-                                <i data-lucide="sliders" class="w-3.5 h-3.5 text-cyan-400"></i>
+                            <button type="button" onclick="enterShopAsMaster('${s.slug}')" class="w-full py-2.5 px-3 rounded-xl bg-carbon-950 hover:bg-brand-soft border border-brand text-brand font-display font-extrabold text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-2">
+                                <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
                                 <span>Entrar & Configurar Tudo</span>
                             </button>
                         </div>
@@ -2217,11 +2568,12 @@
             const target = allShops.find(s => s.slug === slug);
             if (!target) return;
 
+            toggleMasterSidebar(false);
             masterSelectedSlug = target.slug;
             showShopWorkspace();
             await activateShop(target, '');
             switchTab('admin');
-            showToast(`Modo Master ativo em "${target.name}". Você pode configurar Agenda, Fila e Painel Barbeiro!`, 'info');
+            showToast(`Modo Master ativo em "${target.name}". Configure Agenda, Fila e Painel Barbeiro!`, 'info');
         }
 
         function openNewTenantModal() {
@@ -2469,21 +2821,167 @@
             }
         }
 
+        // Cache local seguro de contatos privados (nome completo, telefone e observação) por ticket
+        function getPrivateContactsMap() {
+            try { return JSON.parse(localStorage.getItem('bf_private_contacts_cache') || '{}') || {}; }
+            catch (e) { return {}; }
+        }
+
+        function savePrivateContactCache(ticketCode, info) {
+            if (!ticketCode) return;
+            try {
+                const map = getPrivateContactsMap();
+                map[String(ticketCode).toUpperCase()] = {
+                    client_full_name: info.client_full_name || '',
+                    client_phone: info.client_phone || '',
+                    notes: info.notes || ''
+                };
+                localStorage.setItem('bf_private_contacts_cache', JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        function normalizeAppointmentRecord(a) {
+            if (!a) return a;
+            const cacheMap = getPrivateContactsMap();
+            const cached = a.ticket_code ? cacheMap[String(a.ticket_code).toUpperCase()] : null;
+            const barberObj = shopBarbers.find(b => b.id === a.barber_id) || localStore.barbers.find(b => b.id === a.barber_id);
+
+            let parsedServices = a.services_json ?? a.services ?? [];
+            if (typeof parsedServices === 'string') {
+                try { parsedServices = JSON.parse(parsedServices); } catch (e) { parsedServices = []; }
+            }
+            if (!Array.isArray(parsedServices)) parsedServices = [];
+
+            const resolvedFullName =
+                a.client_full_name ||
+                a.client_name ||
+                a.full_name ||
+                a.customer_name ||
+                cached?.client_full_name ||
+                a.display_name ||
+                'Cliente';
+
+            return {
+                ...a,
+                client_full_name: resolvedFullName,
+                display_name: a.display_name || abbreviateLgpd(resolvedFullName),
+                client_phone: a.client_phone || a.phone || a.whatsapp || a.customer_phone || cached?.client_phone || '',
+                notes: a.notes || a.observation || a.obs || cached?.notes || '',
+                services_json: parsedServices,
+                total_price: Number(a.total_price ?? a.price ?? 0),
+                total_duration_min: Number(a.total_duration_min ?? a.duration_min ?? 35),
+                is_walkin: Boolean(a.is_walkin),
+                barber_name: a.barber_name || barberObj?.name || 'Cadeira 01'
+            };
+        }
+
+        async function fetchAppointmentsResilient(shopId, opts = {}) {
+            const applyFilters = (q) => {
+                let query = q.eq('barbershop_id', shopId);
+                if (opts.exactDate) query = query.eq('appointment_date', opts.exactDate);
+                if (opts.minDate) query = query.gte('appointment_date', opts.minDate);
+                return query.order('appointment_time');
+            };
+
+            // Tentativa 1: SELECT * (traz client_name / client_full_name / client_phone caso existam e sejam permitidos)
+            if (opts.preferAllColumns) {
+                const starRes = await applyFilters(sb.from('appointments').select('*'));
+                if (!starRes.error && Array.isArray(starRes.data)) {
+                    return starRes.data.map(normalizeAppointmentRecord);
+                }
+            }
+
+            // Tentativa 2: Colunas públicas padrão
+            const stdRes = await applyFilters(
+                sb.from('appointments').select('id, barbershop_id, barber_id, ticket_code, display_name, appointment_date, appointment_time, services_json, total_price, total_duration_min, is_walkin, status')
+            );
+            if (!stdRes.error && Array.isArray(stdRes.data)) {
+                return stdRes.data.map(normalizeAppointmentRecord);
+            }
+
+            // Tentativa 3: Colunas mínimas universais (caso is_walkin ou total_duration_min não existam)
+            const minRes = await applyFilters(
+                sb.from('appointments').select('id, barbershop_id, barber_id, ticket_code, display_name, appointment_date, appointment_time, services_json, total_price, status')
+            );
+            if (!minRes.error && Array.isArray(minRes.data)) {
+                return minRes.data.map(normalizeAppointmentRecord);
+            }
+
+            // Tentativa 4: SELECT * final caso alguma coluna pública específica tenha nome diferente
+            const fallbackStar = await applyFilters(sb.from('appointments').select('*'));
+            return (fallbackStar.data || []).map(normalizeAppointmentRecord);
+        }
+
+        async function createAppointmentFallbackInsert(shop, payload) {
+            const countBase = publicAppointments.length + 101;
+            const randSuffix = Math.floor(Math.random() * 90 + 10);
+            const ticketCode = `${shop.ticket_prefix || 'BB'}-${countBase}${publicAppointments.some(a => a.ticket_code === `${shop.ticket_prefix || 'BB'}-${countBase}`) ? randSuffix : ''}`;
+            const totalPrice = payload.services.reduce((acc, s) => acc + Number(s.price || 0), 0);
+            const totalMin = payload.services.reduce((acc, s) => acc + Number(s.duration_min || 35), 0);
+            const displayName = abbreviateLgpd(payload.client_name);
+
+            savePrivateContactCache(ticketCode, {
+                client_full_name: payload.client_name,
+                client_phone: payload.client_phone,
+                notes: payload.notes
+            });
+
+            // Tenta primeiro com client_name (caso o banco use o nome antigo da coluna)
+            const attemptWithLegacyCols = await sb.from('appointments').insert({
+                barbershop_id: shop.id,
+                barber_id: payload.barber_id,
+                ticket_code: ticketCode,
+                display_name: displayName,
+                client_name: payload.client_name,
+                client_phone: payload.client_phone,
+                notes: payload.notes || '',
+                appointment_date: payload.date,
+                appointment_time: payload.time,
+                services_json: payload.services,
+                total_price: totalPrice,
+                total_duration_min: totalMin,
+                is_walkin: Boolean(payload.is_walkin),
+                status: 'aguardando'
+            }).select('id, ticket_code, appointment_time, total_price').maybeSingle();
+
+            if (!attemptWithLegacyCols.error && attemptWithLegacyCols.data) {
+                return attemptWithLegacyCols.data;
+            }
+
+            // Tenta apenas com as colunas essenciais da tabela appointments
+            const attemptCoreCols = await sb.from('appointments').insert({
+                barbershop_id: shop.id,
+                barber_id: payload.barber_id,
+                ticket_code: ticketCode,
+                display_name: displayName,
+                appointment_date: payload.date,
+                appointment_time: payload.time,
+                services_json: payload.services,
+                total_price: totalPrice,
+                total_duration_min: totalMin,
+                is_walkin: Boolean(payload.is_walkin),
+                status: 'aguardando'
+            }).select('id, ticket_code, appointment_time, total_price').maybeSingle();
+
+            if (attemptCoreCols.error) throw attemptCoreCols.error;
+            return attemptCoreCols.data || { ticket_code: ticketCode, appointment_time: payload.time, total_price: totalPrice };
+        }
+
         async function loadActiveShopPublicData() {
             if (!activeShop) return;
             if (isSupabaseConnected) {
-                const [bRes, sRes, aRes] = await Promise.all([
+                const [bRes, sRes, appts] = await Promise.all([
                     sb.from('barbers').select('id, barbershop_id, name, specialty, active').eq('barbershop_id', activeShop.id).eq('active', true).order('created_at'),
                     sb.from('services').select('id, barbershop_id, name, category, price, duration_min, featured, requires_deposit, active').eq('barbershop_id', activeShop.id).eq('active', true).order('price'),
-                    sb.from('appointments').select('id, barbershop_id, barber_id, ticket_code, display_name, appointment_date, appointment_time, services_json, total_price, total_duration_min, is_walkin, status').eq('barbershop_id', activeShop.id).gte('appointment_date', getTodayISO()).order('appointment_time')
+                    fetchAppointmentsResilient(activeShop.id, { minDate: getTodayISO(), preferAllColumns: false })
                 ]);
                 shopBarbers = bRes.data || [];
                 shopServices = sRes.data || [];
-                publicAppointments = aRes.data || [];
+                publicAppointments = appts || [];
             } else {
                 shopBarbers = localStore.barbers.filter(b => b.barbershop_id === activeShop.id && b.active);
                 shopServices = localStore.services.filter(s => s.barbershop_id === activeShop.id && s.active);
-                publicAppointments = localStore.appointments.filter(a => a.barbershop_id === activeShop.id);
+                publicAppointments = localStore.appointments.filter(a => a.barbershop_id === activeShop.id).map(normalizeAppointmentRecord);
             }
         }
 
@@ -2888,8 +3386,30 @@
                         p_notes: notes,
                         p_is_walkin: false
                     });
-                    if (error) throw error;
-                    created = data;
+                    if (error) {
+                        if (/does not exist|client_full_name/i.test(error.message || '')) {
+                            notifySchemaPatchDetected();
+                            created = await createAppointmentFallbackInsert(activeShop, {
+                                barber_id: selectedBarberId,
+                                client_name: fullName,
+                                client_phone: phone,
+                                date: selectedDate,
+                                time: selectedTime,
+                                services: servicesPayload,
+                                notes,
+                                is_walkin: false
+                            });
+                        } else {
+                            throw error;
+                        }
+                    } else {
+                        created = data;
+                        savePrivateContactCache(created?.ticket_code, {
+                            client_full_name: fullName,
+                            client_phone: phone,
+                            notes
+                        });
+                    }
                     await loadActiveShopPublicData();
                 } else {
                     const code = `${activeShop.ticket_prefix}-${101 + localStore.appointments.filter(a => a.barbershop_id === activeShop.id).length}`;
@@ -3228,19 +3748,40 @@
                         p_pin: secret,
                         p_date: dateFilter
                     });
-                    if (error) throw error;
-                    privateBarberAppointments = data || [];
+
+                    if (!error && Array.isArray(data)) {
+                        privateBarberAppointments = data.map(normalizeAppointmentRecord);
+                    } else if (error) {
+                        const msg = error.message || '';
+                        // Se for erro de credencial/permissão explícita, repassa o erro
+                        if (/negado|incorreto|unauthorized|forbidden|pin inv/i.test(msg)) {
+                            throw error;
+                        }
+                        // Caso falte coluna client_full_name (ou divergência de schema no RPC), recupera automaticamente sem travar a agenda!
+                        console.warn('Compatibilidade ativada para get_barber_appointments:', msg);
+                        if (/does not exist|client_full_name/i.test(msg)) {
+                            notifySchemaPatchDetected();
+                        }
+                        privateBarberAppointments = await fetchAppointmentsResilient(activeShop.id, {
+                            exactDate: dateFilter,
+                            preferAllColumns: true
+                        });
+                    } else {
+                        privateBarberAppointments = [];
+                    }
                 } else {
                     privateBarberAppointments = localStore.appointments
                         .filter(a => a.barbershop_id === activeShop.id && a.appointment_date === dateFilter)
-                        .map(a => ({
-                            ...a,
-                            barber_name: localStore.barbers.find(b => b.id === a.barber_id)?.name || 'Cadeira 01'
-                        }));
+                        .map(normalizeAppointmentRecord);
                 }
                 renderBarberAppointmentsUI();
             } catch (err) {
-                showToast('Falha ao carregar agenda privada: ' + err.message, 'error');
+                // Última camada de segurança: exibe os agendamentos já carregados da data para nunca deixar a tela vazia
+                privateBarberAppointments = publicAppointments
+                    .filter(a => a.appointment_date === dateFilter)
+                    .map(normalizeAppointmentRecord);
+                renderBarberAppointmentsUI();
+                showToast('Atenção na agenda privada: ' + err.message, 'error');
             }
         }
 
@@ -3420,6 +3961,7 @@
 
             try {
                 if (isSupabaseConnected) {
+                    let createdWalkin = null;
                     const { data, error } = await sb.rpc('create_public_appointment', {
                         p_slug: activeShop.slug,
                         p_barber_id: barberId,
@@ -3431,8 +3973,31 @@
                         p_notes: 'Encaixe Presencial',
                         p_is_walkin: true
                     });
-                    if (error) throw error;
-                    showToast(`Encaixe #${data.ticket_code} inserido na fila ao vivo!`, 'success');
+                    if (error) {
+                        if (/does not exist|client_full_name/i.test(error.message || '')) {
+                            notifySchemaPatchDetected();
+                            createdWalkin = await createAppointmentFallbackInsert(activeShop, {
+                                barber_id: barberId,
+                                client_name: name,
+                                client_phone: phone,
+                                date: getTodayISO(),
+                                time: timeStr,
+                                services: servicesPayload,
+                                notes: 'Encaixe Presencial',
+                                is_walkin: true
+                            });
+                        } else {
+                            throw error;
+                        }
+                    } else {
+                        createdWalkin = data;
+                        savePrivateContactCache(createdWalkin?.ticket_code, {
+                            client_full_name: name,
+                            client_phone: phone,
+                            notes: 'Encaixe Presencial'
+                        });
+                    }
+                    showToast(`Encaixe #${createdWalkin.ticket_code} inserido na fila ao vivo!`, 'success');
                 } else {
                     const code = `${activeShop.ticket_prefix}-${101 + localStore.appointments.filter(a => a.barbershop_id === activeShop.id).length}`;
                     localStore.appointments.push({
@@ -3707,10 +4272,10 @@
             const colors = {
                 success: 'border-emerald-500/60 text-emerald-400',
                 error: 'border-red-500/60 text-red-400',
-                info: 'border-purple-400/60 text-purple-300'
+                info: 'border-amber-400/60 text-amber-300'
             };
             const icons = { success: 'check-circle-2', error: 'alert-circle', info: 'sparkles' };
-            el.className = `pointer-events-auto bg-[#111524]/95 backdrop-blur-xl border ${colors[type] || colors.info} rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3 transition-all duration-300`;
+            el.className = `pointer-events-auto bg-carbon-900/95 backdrop-blur-xl border ${colors[type] || colors.info} rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3 transition-all duration-300`;
             el.innerHTML = `<i data-lucide="${icons[type] || 'sparkles'}" class="w-5 h-5 shrink-0"></i><span class="text-xs sm:text-sm font-semibold text-white leading-snug">${msg}</span>`;
             box.appendChild(el);
             lucide.createIcons();
