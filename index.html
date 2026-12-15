@@ -2,7 +2,17 @@
 <html lang="pt-BR" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#09090B" id="meta-theme-color">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Barber VIP" id="meta-apple-title">
+    <meta name="application-name" content="Barber VIP">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="manifest" href="./manifest.json" id="pwa-manifest-link">
+    <link rel="icon" type="image/png" href="./icons/favicon-64.png" id="pwa-favicon-link">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" id="pwa-apple-icon-link">
     <title>BARBER SAAS • Multi-Barbearia & Fila VIP (Marrison Krlos)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -149,6 +159,56 @@
         ::-webkit-scrollbar-track { background: #09090B; }
         ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        /* =================================================================
+           OTIMIZAÇÕES MOBILE & MODO APLICATIVO NATIVO (PWA STANDALONE)
+        ================================================================== */
+        html {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        .min-h-dvh {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        button, a, select, label, input[type="checkbox"], input[type="date"], input[type="time"] {
+            touch-action: manipulation;
+        }
+
+        /* Evita auto-zoom indesejado do Safari/iOS ao tocar em campos de texto no celular */
+        @media (max-width: 767px) {
+            input:not([type="checkbox"]):not([type="color"]),
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Safe-Areas para celulares com Notch / Dynamic Island / Barra de Gestos Inferior */
+        .safe-top {
+            padding-top: env(safe-area-inset-top, 0px);
+        }
+
+        .safe-bottom-nav {
+            padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
+        }
+
+        .safe-mobile-checkout {
+            bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* Oculta automaticamente botões de instalar quando já estiver aberto como Aplicativo */
+        body.is-standalone-app .js-pwa-install-btn,
+        body.is-standalone-app #pwa-mobile-banner {
+            display: none !important;
+        }
     </style>
 </head>
 <body id="app-body" class="bg-honeycomb min-h-screen flex flex-col selection:bg-amber-400 selection:text-black">
@@ -173,13 +233,77 @@
         </div>
     </div>
 
+    <!-- BANNER MOBILE INTELIGENTE: INSTALAR COMO APLICATIVO -->
+    <div id="pwa-mobile-banner" class="hidden md:hidden sticky top-0 z-[60] safe-top bg-[#09090B]/95 backdrop-blur-xl border-b border-brand px-3.5 py-2.5">
+        <div class="flex items-center justify-between gap-2.5 max-w-6xl mx-auto">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-carbon-950 border border-brand p-1 flex items-center justify-center shrink-0">
+                    <img id="pwa-banner-icon" src="./icons/apple-touch-icon.png" alt="App" class="w-full h-full object-contain rounded-lg">
+                </div>
+                <div class="min-w-0">
+                    <p id="pwa-banner-title" class="font-display text-xs font-black text-white truncate">Instalar App na Tela Inicial</p>
+                    <p class="text-[10px] text-zinc-400 truncate">Abrir rápido em tela cheia como aplicativo</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="triggerPwaInstall()" class="h-8 px-3 rounded-xl bg-brand-gradient text-black font-display font-black text-[10px] uppercase tracking-wider shadow-lg flex items-center gap-1">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Instalar</span>
+                </button>
+                <button type="button" onclick="dismissPwaMobileBanner()" aria-label="Fechar aviso" class="w-8 h-8 rounded-xl bg-carbon-900 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL INTELIGENTE DE INSTALAÇÃO DO APP (ANDROID / IPHONE / INSTAGRAM / GITHUB PAGES) -->
+    <div id="pwa-install-modal" class="fixed inset-0 z-[96] hidden items-center justify-center bg-black/90 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="vip-card rounded-3xl max-w-md w-full p-6 border border-brand shadow-2xl my-auto max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 border-b border-zinc-800 pb-4 mb-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl bg-carbon-950 border border-brand p-1.5 flex items-center justify-center shrink-0 shadow-lg">
+                        <img id="pwa-modal-icon" src="./icons/apple-touch-icon.png" alt="Ícone do App" class="w-full h-full object-contain rounded-xl">
+                    </div>
+                    <div class="min-w-0">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-soft border border-brand text-brand text-[9px] font-extrabold uppercase tracking-wider">
+                            <i data-lucide="smartphone" class="w-3 h-3"></i> Modo Aplicativo
+                        </span>
+                        <h3 id="pwa-modal-app-name" class="font-display text-base font-black text-white truncate mt-0.5">Instalar na Tela Inicial</h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closePwaInstallModal()" class="w-8 h-8 rounded-full bg-carbon-950 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="pwa-modal-steps" class="space-y-3 text-xs text-zinc-300">
+                <!-- Preenchido dinamicamente conforme Android, iPhone/iOS ou Navegador do Instagram -->
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-zinc-800 flex flex-col gap-2">
+                <button type="button" id="pwa-modal-native-btn" onclick="triggerNativePromptFromModal()" class="hidden w-full h-11 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shadow-lg items-center justify-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Instalar Aplicativo Agora</span>
+                </button>
+                <button type="button" onclick="copyCurrentAppLink()" class="w-full h-10 rounded-xl bg-carbon-950 hover:bg-zinc-900 border border-zinc-800 text-zinc-200 font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5 text-brand"></i>
+                    <span>Copiar Link do App</span>
+                </button>
+                <button type="button" onclick="closePwaInstallModal()" class="w-full h-10 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 text-xs font-bold">
+                    Entendi
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- =====================================================================
          TELA DE LOGIN & CADASTRO UNIFICADA
          - Marrison Krlos -> Redireciona direto ao PAINEL MASTER
          - Usuário Barbeiro (@usuario vinculado à barbearia) -> Vê Agenda, Fila e Painel Barbeiro
          - Usuário Cliente (quem baixa e se cadastra) -> Vê APENAS Agenda e Fila ao Vivo
     ====================================================================== -->
-    <section id="view-auth" class="min-h-screen w-full flex flex-col items-center justify-center px-4 py-10 relative">
+    <section id="view-auth" class="min-h-dvh w-full flex flex-col items-center justify-center px-3.5 py-6 sm:px-4 sm:py-10 relative">
         <div class="w-full max-w-md relative">
             <div class="absolute -top-16 -left-12 w-48 h-48 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-16 -right-12 w-48 h-48 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
@@ -187,7 +311,7 @@
             <div class="relative bg-[#101320]/95 backdrop-blur-2xl border border-zinc-800 rounded-[30px] overflow-hidden shadow-2xl">
                 <div class="h-2 w-full barber-pole-bar"></div>
 
-                <div class="p-6 sm:p-8">
+                <div class="p-5 sm:p-8">
                     <!-- Identidade Neutra Profissional no Topo do Login -->
                     <div class="text-center mb-6">
                         <div id="auth-logo-box" class="w-20 h-20 mx-auto mb-3.5 flex items-center justify-center">
@@ -286,12 +410,16 @@
                             <span>CORTAR</span>
                         </button>
 
-                        <!-- Criar Conta Embaixo -->
+                        <!-- Criar Conta + Instalar como App Embaixo -->
                         <div class="pt-4 mt-2 border-t border-zinc-800/80 text-center space-y-2.5">
                             <p class="text-xs text-zinc-400">Ainda não possui uma conta?</p>
                             <button type="button" id="tab-btn-register" onclick="switchAuthMode('register')" class="w-full py-3 rounded-xl bg-[#090B13] hover:bg-zinc-900 border border-zinc-800 hover:border-amber-500/40 text-zinc-200 hover:text-amber-300 font-display font-extrabold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
                                 <i data-lucide="user-plus" class="w-4 h-4 text-amber-400"></i>
                                 <span>Criar Conta</span>
+                            </button>
+                            <button type="button" onclick="triggerPwaInstall()" class="js-pwa-install-btn w-full py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/35 text-amber-300 font-display font-extrabold text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-2">
+                                <i data-lucide="smartphone" class="w-4 h-4 text-amber-400"></i>
+                                <span>Instalar como Aplicativo</span>
                             </button>
                         </div>
                     </form>
@@ -350,10 +478,10 @@
          PAINEL MASTER EXCLUSIVO — MARRISON KRLOS
          (Mesmo esquema de cores Barbearia Ouro & Carbon + Menu Lateral)
     ====================================================================== -->
-    <section id="view-master" class="hidden min-h-screen w-full flex flex-col lg:flex-row relative">
+    <section id="view-master" class="hidden min-h-dvh w-full flex flex-col lg:flex-row relative">
 
         <!-- TOPBAR COMPACTA MOBILE (Aparece apenas em telas menores para abrir o Menu Lateral) -->
-        <div class="lg:hidden sticky top-0 z-40 bg-[#09090B]/95 backdrop-blur-xl border-b border-zinc-800/90 px-4 py-3 flex items-center justify-between gap-3">
+        <div class="lg:hidden sticky top-0 z-40 safe-top bg-[#09090B]/95 backdrop-blur-xl border-b border-zinc-800/90 px-3.5 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
                 <button type="button" onclick="toggleMasterSidebar(true)" class="p-2.5 rounded-xl bg-carbon-900 border border-zinc-800 text-brand hover:border-brand transition shrink-0" aria-label="Abrir Menu Lateral">
                     <i data-lucide="menu" class="w-5 h-5"></i>
@@ -582,6 +710,11 @@
                     </button>
                 </div>
 
+                <button type="button" onclick="triggerPwaInstall()" class="js-pwa-install-btn w-full py-2.5 px-4 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-extrabold text-[11px] uppercase tracking-wider flex items-center justify-center gap-2 transition">
+                    <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    <span>Instalar Painel como App</span>
+                </button>
+
                 <button type="button" onclick="logoutUser()" class="w-full py-2.5 px-4 rounded-xl bg-carbon-900 hover:bg-red-500/15 border border-zinc-800 hover:border-red-500/40 text-zinc-300 hover:text-red-400 text-xs font-bold flex items-center justify-center gap-2 transition">
                     <i data-lucide="log-out" class="w-4 h-4"></i>
                     <span>Sair da Conta</span>
@@ -805,6 +938,24 @@ BEGIN
   END IF;
 END $$;</pre>
                     </div>
+
+                    <div class="pt-4 border-t border-zinc-800 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                                    <i data-lucide="smartphone" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-extrabold text-white">Aplicativo Instalável (PWA via GitHub Pages)</h4>
+                                    <p class="text-xs text-zinc-400">Suba os arquivos do pacote (<code class="text-brand">index.html</code>, <code class="text-brand">manifest.json</code>, <code class="text-brand">sw.js</code> e pasta <code class="text-brand">icons/</code>) no seu repositório GitHub e ative <strong>Settings &rarr; Pages</strong>. Ao abrir o link HTTPS no celular, o botão <strong>Instalar App</strong> cria o ícone direto na tela inicial.</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="triggerPwaInstall()" class="js-pwa-install-btn py-2.5 px-4 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shrink-0 flex items-center justify-center gap-2 shadow">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Testar Instalação</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -932,24 +1083,26 @@ END $$;</pre>
          BARRA SUPERIOR DO MASTER QUANDO ELE ENTRA EM UMA BARBEARIA
          (Mesmo padrão Ouro & Carbon, invisível para clientes e barbeiros)
     ====================================================================== -->
-    <div id="master-impersonate-bar" class="hidden bg-[#09090B]/95 backdrop-blur-xl border-b border-brand px-4 py-2 text-[11px] z-50">
-        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="showMasterDashboard()" class="px-3.5 py-1.5 rounded-xl bg-brand-gradient hover:brightness-110 text-black font-display font-black uppercase tracking-wider flex items-center gap-1.5 shadow">
+    <div id="master-impersonate-bar" class="hidden safe-top bg-[#09090B]/95 backdrop-blur-xl border-b border-brand px-3.5 sm:px-4 py-2 text-[11px] z-50">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center justify-between sm:justify-start gap-2">
+                <button type="button" onclick="showMasterDashboard()" class="h-8 px-3 rounded-xl bg-brand-gradient hover:brightness-110 text-black font-display font-black uppercase tracking-wider flex items-center gap-1.5 shadow shrink-0">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                     <span>Painel Master</span>
                 </button>
-                <div class="js-sb-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-carbon-900 border border-zinc-800 text-zinc-300 font-semibold">
-                    <span>Supabase</span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <div class="js-sb-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-carbon-900 border border-zinc-800 text-zinc-300 font-semibold">
+                        <span>Supabase</span>
+                    </div>
+                    <button type="button" onclick="bootstrapFromSupabase(false)" title="Reconectar" class="js-sb-reconnect-btn h-7 px-2.5 rounded-lg bg-brand-soft hover:brightness-110 border border-brand text-brand font-bold shrink-0">
+                        ↻ <span class="hidden sm:inline">Reconectar</span>
+                    </button>
                 </div>
-                <button type="button" onclick="bootstrapFromSupabase(false)" class="js-sb-reconnect-btn px-2.5 py-1 rounded-lg bg-brand-soft hover:brightness-110 border border-brand text-brand font-bold">
-                    ↻ Reconectar
-                </button>
             </div>
 
-            <div class="flex items-center gap-2">
-                <span class="text-brand font-bold hidden sm:inline">👑 Configurando Unidade:</span>
-                <select onchange="enterShopAsMaster(this.value)" class="js-master-shop-select bg-carbon-900 border border-brand rounded-xl px-2.5 py-1 text-[11px] font-bold text-white outline-none cursor-pointer"></select>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <span class="text-brand font-bold hidden sm:inline">👑 Unidade:</span>
+                <select onchange="enterShopAsMaster(this.value)" class="js-master-shop-select w-full sm:w-auto h-8 bg-carbon-900 border border-brand rounded-xl px-2.5 text-xs font-bold text-white outline-none cursor-pointer"></select>
             </div>
         </div>
     </div>
@@ -957,26 +1110,26 @@ END $$;</pre>
     <!-- =====================================================================
          HEADER WHITE-LABEL DA BARBEARIA ATIVA (LOJA)
     ====================================================================== -->
-    <header id="tenant-header" class="hidden sticky top-0 z-40 bg-[#09090B]/95 backdrop-blur-xl border-b border-zinc-800/80">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3 min-w-0 max-w-[230px] sm:max-w-[290px] lg:max-w-[330px]">
+    <header id="tenant-header" class="hidden sticky top-0 z-40 safe-top bg-[#09090B]/95 backdrop-blur-xl border-b border-zinc-800/80">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 md:flex-initial max-w-[215px] sm:max-w-[290px] lg:max-w-[330px]">
                 <div onclick="switchTab('cliente')" class="cursor-pointer relative group shrink-0">
                     <div class="absolute -inset-1 rounded-full bg-brand-soft blur-md opacity-75 group-hover:opacity-100 transition"></div>
-                    <div id="header-logo-container" class="relative flex items-center justify-center" style="width:48px;height:48px;"></div>
+                    <div id="header-logo-container" class="relative flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12"></div>
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <h1 id="header-shop-name" class="font-royal text-base sm:text-xl font-black tracking-wider text-chrome truncate">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <h1 id="header-shop-name" class="font-royal text-sm sm:text-xl font-black tracking-wider text-chrome truncate">
                             JR <span class="text-brand">CABELOS</span>
                         </h1>
                         <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-brand-soft border border-brand text-[10px] font-extrabold text-brand uppercase tracking-wider shrink-0">
                             VIP
                         </span>
                     </div>
-                    <p class="text-[11px] text-zinc-400 font-medium flex items-center gap-1.5 truncate">
-                        <span id="header-shop-subtitle" class="truncate">Qualidade em cada detalhe!</span>
-                        <span class="text-brand shrink-0">&bull;</span>
-                        <span id="header-chair-summary" class="text-emerald-400 font-semibold shrink-0">Cadeira Livre</span>
+                    <p class="text-[10px] sm:text-[11px] text-zinc-400 font-medium flex items-center gap-1.5 truncate">
+                        <span id="header-shop-subtitle" class="truncate hidden xs:inline sm:inline">Qualidade em cada detalhe!</span>
+                        <span class="text-brand shrink-0 hidden sm:inline">&bull;</span>
+                        <span id="header-chair-summary" class="text-emerald-400 font-semibold truncate">Cadeira Livre</span>
                     </p>
                 </div>
             </div>
@@ -998,20 +1151,26 @@ END $$;</pre>
                 </button>
             </nav>
 
-            <!-- Perfil Logado + Compartilhar + Sair -->
-            <div class="flex items-center gap-2 shrink-0">
-                <select id="customer-shop-switcher" onchange="customerSwitchShop(this.value)" class="hidden h-9 bg-carbon-900 border border-zinc-800 rounded-xl px-2.5 text-xs font-semibold text-zinc-200 outline-none cursor-pointer max-w-[140px] truncate"></select>
+            <!-- Instalar App + Compartilhar + Perfil Logado + Sair -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <select id="customer-shop-switcher" onchange="customerSwitchShop(this.value)" class="hidden h-9 bg-carbon-900 border border-zinc-800 rounded-xl px-2 text-xs font-semibold text-zinc-200 outline-none cursor-pointer max-w-[115px] sm:max-w-[140px] truncate"></select>
 
-                <button onclick="copyShopShareUrl()" title="Copiar link desta barbearia" class="w-9 h-9 rounded-xl bg-carbon-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 transition flex items-center justify-center">
+                <button type="button" onclick="triggerPwaInstall()" title="Instalar Aplicativo na Tela Inicial" class="js-pwa-install-btn h-9 px-2.5 sm:px-3 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-extrabold text-[10px] sm:text-xs uppercase tracking-wider transition flex items-center gap-1.5 shrink-0">
+                    <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="hidden lg:inline">Instalar App</span>
+                    <span class="lg:hidden">App</span>
+                </button>
+
+                <button type="button" onclick="copyShopShareUrl()" title="Copiar link desta barbearia" class="w-9 h-9 rounded-xl bg-carbon-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 transition flex items-center justify-center shrink-0">
                     <i data-lucide="share-2" class="w-4 h-4 text-brand"></i>
                 </button>
 
                 <div id="header-user-chip" class="hidden sm:flex h-9 items-center gap-1.5 px-3 rounded-xl bg-carbon-900 border border-zinc-800 text-xs font-bold text-zinc-200">
                     <i data-lucide="user-check" class="w-3.5 h-3.5 text-brand shrink-0"></i>
-                    <span id="header-user-name" class="max-w-[110px] truncate">Usuário</span>
+                    <span id="header-user-name" class="max-w-[105px] truncate">Usuário</span>
                 </div>
 
-                <button onclick="logoutUser()" title="Sair / Trocar Conta" class="h-9 px-3 rounded-xl bg-carbon-900 hover:bg-red-500/15 border border-zinc-800 hover:border-red-500/40 text-zinc-300 hover:text-red-400 text-xs font-bold transition flex items-center gap-1.5">
+                <button type="button" onclick="logoutUser()" title="Sair / Trocar Conta" class="h-9 px-2.5 sm:px-3 rounded-xl bg-carbon-900 hover:bg-red-500/15 border border-zinc-800 hover:border-red-500/40 text-zinc-300 hover:text-red-400 text-xs font-bold transition flex items-center gap-1.5 shrink-0">
                     <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
                     <span class="hidden lg:inline">Sair</span>
                 </button>
@@ -1041,7 +1200,7 @@ END $$;</pre>
     <!-- =====================================================================
          CONTAINER PRINCIPAL DA BARBEARIA (AGENDAR / FILA / PAINEL BARBEIRO)
     ====================================================================== -->
-    <main id="main-container" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-8 pb-28 md:pb-12">
+    <main id="main-container" class="hidden flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-8 pb-40 md:pb-12">
 
         <!-- =================================================================
              ABA 1: AGENDAR (VISÍVEL PARA TODOS OS USUÁRIOS)
@@ -1106,15 +1265,15 @@ END $$;</pre>
 
                     <!-- PASSO 3: CARROSSEL 10 DIAS + GRADE DE HORÁRIOS -->
                     <div class="vip-card rounded-3xl p-5 sm:p-6 space-y-5">
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="flex items-center gap-3">
-                                <span class="w-7 h-7 rounded-xl bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center">3</span>
-                                <div>
-                                    <h3 class="font-display text-base sm:text-lg font-extrabold text-white uppercase">Data & Horário</h3>
+                                <span class="w-7 h-7 rounded-xl bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center shrink-0">3</span>
+                                <div class="min-w-0">
+                                    <h3 class="font-display text-base sm:text-lg font-extrabold text-white uppercase">Data &amp; Horário</h3>
                                     <p id="schedule-window-hint" class="text-xs text-zinc-400">Horários livres na agenda</p>
                                 </div>
                             </div>
-                            <input type="date" id="booking-date-picker" onchange="selectBookingDate(this.value)" class="bg-carbon-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-200 outline-none [color-scheme:dark]">
+                            <input type="date" id="booking-date-picker" onchange="selectBookingDate(this.value)" class="w-full sm:w-auto h-10 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs font-semibold text-zinc-200 outline-none [color-scheme:dark]">
                         </div>
 
                         <div id="date-carousel" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1"></div>
@@ -1221,10 +1380,10 @@ END $$;</pre>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
-                    <input type="text" id="ticket-search-input" oninput="searchTicketCode(this.value)" placeholder="Buscar #..." class="w-32 sm:w-36 bg-carbon-950 border border-zinc-700 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs font-mono uppercase text-white outline-none">
-                    <select id="live-ticket-selector" onchange="selectTrackedTicket(this.value)" class="flex-1 sm:w-64 bg-carbon-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none"></select>
-                    <button onclick="openTrackedQrModal()" title="Ver Meu QR Code" class="p-2.5 rounded-xl bg-carbon-950 border border-zinc-700 hover:border-brand text-brand shrink-0">
+                <div class="grid grid-cols-12 sm:flex items-center gap-2 w-full md:w-auto">
+                    <input type="text" id="ticket-search-input" oninput="searchTicketCode(this.value)" placeholder="Ticket #..." class="col-span-4 sm:w-32 h-11 bg-carbon-950 border border-zinc-700 focus:border-amber-400 rounded-xl px-3 text-xs font-mono uppercase text-white outline-none">
+                    <select id="live-ticket-selector" onchange="selectTrackedTicket(this.value)" class="col-span-6 sm:w-64 h-11 bg-carbon-950 border border-zinc-700 rounded-xl px-2.5 text-xs font-semibold text-white outline-none min-w-0"></select>
+                    <button type="button" onclick="openTrackedQrModal()" title="Ver Meu QR Code" class="col-span-2 sm:w-11 h-11 rounded-xl bg-carbon-950 border border-zinc-700 hover:border-brand text-brand flex items-center justify-center shrink-0">
                         <i data-lucide="qr-code" class="w-5 h-5"></i>
                     </button>
                 </div>
@@ -1295,25 +1454,25 @@ END $$;</pre>
             </div>
 
             <!-- Sub-Navegação do Painel (4 Telas Dedicadas e Organizadas) -->
-            <div class="bg-carbon-900/95 p-1.5 rounded-2xl border border-zinc-800 grid grid-cols-2 lg:grid-cols-4 gap-2">
-                <button type="button" id="adm-subtab-agenda" onclick="switchAdminSubTab('agenda')" class="h-11 px-4 rounded-xl font-display text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 whitespace-nowrap bg-brand-gradient text-black shadow-md">
-                    <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0"></i>
-                    <span>Agenda &amp; Fila</span>
-                    <span id="adm-badge-agenda" class="px-2 py-0.5 rounded-md bg-black/20 text-black text-[10px] font-extrabold">0</span>
+            <div class="bg-carbon-900/95 p-1.5 rounded-2xl border border-zinc-800 grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2">
+                <button type="button" id="adm-subtab-agenda" onclick="switchAdminSubTab('agenda')" class="h-11 px-2.5 sm:px-4 rounded-xl font-display text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap bg-brand-gradient text-black shadow-md">
+                    <i data-lucide="calendar-clock" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+                    <span class="truncate">Agenda &amp; Fila</span>
+                    <span id="adm-badge-agenda" class="px-1.5 sm:px-2 py-0.5 rounded-md bg-black/20 text-black text-[10px] font-extrabold shrink-0">0</span>
                 </button>
-                <button type="button" id="adm-subtab-servicos" onclick="switchAdminSubTab('servicos')" class="h-11 px-4 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
-                    <i data-lucide="scissors" class="w-4 h-4 shrink-0"></i>
-                    <span>Serviços &amp; Preços</span>
-                    <span id="adm-badge-servicos" class="px-2 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold">0</span>
+                <button type="button" id="adm-subtab-servicos" onclick="switchAdminSubTab('servicos')" class="h-11 px-2.5 sm:px-4 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
+                    <i data-lucide="scissors" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+                    <span class="truncate">Serviços</span>
+                    <span id="adm-badge-servicos" class="px-1.5 sm:px-2 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold shrink-0">0</span>
                 </button>
-                <button type="button" id="adm-subtab-equipe" onclick="switchAdminSubTab('equipe')" class="h-11 px-4 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
-                    <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
-                    <span>Equipe &amp; Cadeiras</span>
-                    <span id="adm-badge-equipe" class="px-2 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold">1</span>
+                <button type="button" id="adm-subtab-equipe" onclick="switchAdminSubTab('equipe')" class="h-11 px-2.5 sm:px-4 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
+                    <i data-lucide="users" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+                    <span class="truncate">Equipe</span>
+                    <span id="adm-badge-equipe" class="px-1.5 sm:px-2 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold shrink-0">1</span>
                 </button>
-                <button type="button" id="adm-subtab-config" onclick="switchAdminSubTab('config')" class="h-11 px-4 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
-                    <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
-                    <span>Configurações</span>
+                <button type="button" id="adm-subtab-config" onclick="switchAdminSubTab('config')" class="h-11 px-2.5 sm:px-4 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
+                    <i data-lucide="settings" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+                    <span class="truncate">Ajustes</span>
                 </button>
             </div>
 
@@ -1368,17 +1527,17 @@ END $$;</pre>
                             <p class="text-xs text-zinc-400 mt-0.5">Gerencie os clientes na cadeira, pausa de química e chame direto no WhatsApp</p>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2">
-                            <div class="flex items-center gap-1 bg-carbon-950 p-1 rounded-xl border border-zinc-800">
-                                <button type="button" id="adm-afilter-all" onclick="setAdminApptFilter('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-gradient text-black">Todos</button>
-                                <button type="button" id="adm-afilter-active" onclick="setAdminApptFilter('active')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white">Na Cadeira</button>
-                                <button type="button" id="adm-afilter-waiting" onclick="setAdminApptFilter('waiting')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white">Aguardando</button>
-                                <button type="button" id="adm-afilter-done" onclick="setAdminApptFilter('done')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white">Concluídos</button>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
+                            <div class="flex items-center gap-1 bg-carbon-950 p-1 rounded-xl border border-zinc-800 overflow-x-auto no-scrollbar max-w-full">
+                                <button type="button" id="adm-afilter-all" onclick="setAdminApptFilter('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap shrink-0 bg-brand-gradient text-black">Todos</button>
+                                <button type="button" id="adm-afilter-active" onclick="setAdminApptFilter('active')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white">Na Cadeira</button>
+                                <button type="button" id="adm-afilter-waiting" onclick="setAdminApptFilter('waiting')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white">Aguardando</button>
+                                <button type="button" id="adm-afilter-done" onclick="setAdminApptFilter('done')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white">Concluídos</button>
                             </div>
 
-                            <div class="flex items-center gap-1.5">
-                                <input type="date" id="admin-date-picker" onchange="loadBarberPrivateAppointments()" class="h-9 bg-carbon-950 border border-zinc-700 focus:border-amber-400 rounded-xl px-3 text-xs font-bold text-white outline-none [color-scheme:dark]">
-                                <button type="button" onclick="setAdminDateToday()" class="h-9 px-3 rounded-xl bg-carbon-950 hover:bg-zinc-800 border border-zinc-700 text-brand text-xs font-extrabold uppercase">Hoje</button>
+                            <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                                <input type="date" id="admin-date-picker" onchange="loadBarberPrivateAppointments()" class="flex-1 sm:flex-initial h-10 bg-carbon-950 border border-zinc-700 focus:border-amber-400 rounded-xl px-3 text-xs font-bold text-white outline-none [color-scheme:dark]">
+                                <button type="button" onclick="setAdminDateToday()" class="h-10 px-3.5 rounded-xl bg-carbon-950 hover:bg-zinc-800 border border-zinc-700 text-brand text-xs font-extrabold uppercase shrink-0">Hoje</button>
                             </div>
                         </div>
                     </div>
@@ -1539,7 +1698,7 @@ END $$;</pre>
                                 <p class="text-xs text-zinc-400 mt-0.5">Configure expediente diário, intervalo da grade e encaixes presenciais</p>
                             </div>
 
-                            <div class="grid grid-cols-3 gap-3">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                 <div>
                                     <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Abre às</label>
                                     <input type="time" id="cfg-open" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs text-white outline-none [color-scheme:dark]">
@@ -1548,8 +1707,8 @@ END $$;</pre>
                                     <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Fecha às</label>
                                     <input type="time" id="cfg-close" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs text-white outline-none [color-scheme:dark]">
                                 </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Slot (min)</label>
+                                <div class="col-span-2 sm:col-span-1">
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Intervalo / Slot (min)</label>
                                     <input type="number" id="cfg-interval" min="15" step="5" value="35" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs text-white outline-none">
                                 </div>
                             </div>
@@ -1631,8 +1790,8 @@ END $$;</pre>
     </div>
 
     <!-- MODAL ENCAIXE PRESENCIAL RÁPIDO -->
-    <div id="quick-fit-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-        <div class="vip-card rounded-3xl max-w-md w-full p-6 border border-brand">
+    <div id="quick-fit-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="vip-card rounded-3xl max-w-md w-full p-5 sm:p-6 border border-brand my-auto max-h-[90dvh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center">
@@ -1652,7 +1811,7 @@ END $$;</pre>
                     <label class="block text-xs text-zinc-400 mb-1">Nome Completo ou Apelido *</label>
                     <input type="text" id="qf-name" required placeholder="Ex: Bielzin Silva" class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs text-zinc-400 mb-1">WhatsApp (Opcional)</label>
                         <input type="tel" id="qf-phone" oninput="maskPhone(this)" maxlength="15" placeholder="(82) 99999-9999" class="w-full bg-carbon-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
@@ -1674,7 +1833,7 @@ END $$;</pre>
     </div>
 
     <!-- Barra Mobile Checkout -->
-    <div id="mobile-checkout-bar" class="lg:hidden fixed bottom-16 inset-x-0 z-30 px-4 pb-2 hidden">
+    <div id="mobile-checkout-bar" class="lg:hidden fixed safe-mobile-checkout inset-x-0 z-30 px-3.5 pb-1.5 hidden">
         <div class="bg-carbon-900/95 backdrop-blur-xl border border-brand rounded-2xl p-3 shadow-2xl flex items-center justify-between gap-3">
             <div>
                 <p id="mob-bar-info" class="text-[11px] text-zinc-400 font-medium">1 serviço</p>
@@ -1688,7 +1847,7 @@ END $$;</pre>
     </div>
 
     <!-- Navegação Inferior Mobile: Aba Barbeiro fica OCULTA para usuários clientes -->
-    <nav id="mobile-bottom-nav" class="hidden md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#09090B]/95 backdrop-blur-xl border-t border-zinc-800 px-2 py-1.5 flex items-center justify-around">
+    <nav id="mobile-bottom-nav" class="hidden md:hidden fixed bottom-0 inset-x-0 z-40 safe-bottom-nav bg-[#09090B]/95 backdrop-blur-xl border-t border-zinc-800 px-2 pt-2 flex items-center justify-around">
         <button onclick="switchTab('cliente')" id="mob-tab-cliente" class="flex-1 py-1.5 flex flex-col items-center gap-0.5 text-brand font-bold">
             <i data-lucide="scissors" class="w-5 h-5"></i>
             <span class="text-[10px] uppercase tracking-wider">Agendar</span>
@@ -2030,8 +2189,17 @@ END $$;</pre>
 
             await bootstrapFromSupabase(true);
 
+            initPwaEngine();
+
             const params = new URLSearchParams(window.location.search);
-            const requestedSlug = (params.get('shop') || '').toLowerCase();
+            const urlShopSlug = (params.get('shop') || '').toLowerCase();
+            if (urlShopSlug) {
+                try { localStorage.setItem('bf_last_shop_slug', urlShopSlug); } catch (e) {}
+            }
+            const rememberedSlug = (() => {
+                try { return (localStorage.getItem('bf_last_shop_slug') || '').toLowerCase(); } catch (e) { return ''; }
+            })();
+            const requestedSlug = urlShopSlug || rememberedSlug;
             const requestedTicket = (params.get('ticket') || '').toUpperCase();
 
             // Recupera sessão salva se existir
@@ -2981,6 +3149,8 @@ END $$;</pre>
             document.documentElement.style.setProperty('--primary-rgb', hexToRgbString(primary));
             document.documentElement.style.setProperty('--bg-dark', bgDark);
             document.title = `${shop.name} • Agendamento & Fila VIP`;
+            try { localStorage.setItem('bf_last_shop_slug', shop.slug); } catch (e) {}
+            syncPwaShopBranding(shop);
 
             try {
                 const u = new URL(window.location.href);
@@ -3283,8 +3453,8 @@ END $$;</pre>
                 if (panel) panel.classList.toggle('hidden', !isActive);
                 if (btn) {
                     btn.className = isActive
-                        ? 'h-11 px-4 rounded-xl font-display text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 whitespace-nowrap bg-brand-gradient text-black shadow-md'
-                        : 'h-11 px-4 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5';
+                        ? 'h-11 px-2.5 sm:px-4 rounded-xl font-display text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap bg-brand-gradient text-black shadow-md'
+                        : 'h-11 px-2.5 sm:px-4 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5';
                 }
                 if (badge) {
                     badge.className = isActive
@@ -3301,8 +3471,8 @@ END $$;</pre>
                 const btn = document.getElementById(`adm-afilter-${f}`);
                 if (!btn) return;
                 btn.className = (f === filter)
-                    ? 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-gradient text-black'
-                    : 'px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white';
+                    ? 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap shrink-0 bg-brand-gradient text-black'
+                    : 'px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white';
             });
             renderBarberAppointmentsUI();
         }
@@ -3603,14 +3773,14 @@ END $$;</pre>
             if (selectedTime && occupiedSet.has(selectedTime)) selectedTime = '';
 
             document.getElementById('slots-grid-container').innerHTML = `
-                <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
                     ${slots.map(t => {
                         const busy = occupiedSet.has(t);
                         const isSel = selectedTime === t;
                         if (busy) {
-                            return `<button type="button" disabled class="py-2.5 px-2 rounded-xl bg-carbon-950/40 border border-zinc-900 text-zinc-600 text-xs font-semibold line-through cursor-not-allowed">${t}</button>`;
+                            return `<button type="button" disabled class="min-h-[44px] py-2.5 px-2 rounded-xl bg-carbon-950/40 border border-zinc-900 text-zinc-600 text-xs font-semibold line-through cursor-not-allowed">${t}</button>`;
                         }
-                        return `<button type="button" onclick="pickTimeSlot('${t}')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition-all ${isSel ? 'bg-brand-gradient border-transparent text-black shadow-md' : 'bg-carbon-950 border-zinc-800 text-zinc-200 hover:border-zinc-600'}">${t}</button>`;
+                        return `<button type="button" onclick="pickTimeSlot('${t}')" class="min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-extrabold border transition-all ${isSel ? 'bg-brand-gradient border-transparent text-black shadow-md' : 'bg-carbon-950 border-zinc-800 text-zinc-200 hover:border-zinc-600'}">${t}</button>`;
                     }).join('')}
                 </div>
             `;
@@ -4691,6 +4861,302 @@ END $$;</pre>
             document.getElementById('confirm-cancel').onclick = close;
             m.classList.remove('hidden');
             m.classList.add('flex');
+        }
+
+        // =====================================================================
+        // MOTOR PWA — INSTALAR COMO APLICATIVO (GITHUB PAGES / ANDROID / IPHONE)
+        // =====================================================================
+        const EMBEDDED_APP_ICON_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAxCklEQVR42u2deZwdVZn3n+dU1V369pLudLqzkZAEEkggbIEAYRkBlxlQRIVZxBn14zLM6CiM2yCviiMu44zC6ziiogjOOA4ugwpBRYwQgbAHYkhCyA5Juju93r571XneP24vt6rOVnXvbcLM2x803ffWfr7n9yznOacwnekCAABEhOovMPkvTv3u+7vmQ0TfDtN/YOBA4d9qj4Oi3cUHA/83KPgw/IMo/aqeHyKSfVOzjeDD6U+o9lOq+TdwaKr5snYPqtmTao5BNb8SBHYg3+n8F0G1t8ZkTy9IhuiRSzaIRQZKkEAUkoFYe34UXiFO/kBzfuTHx1p8g71O0N+C3TKIvfAxBnuRoHeJmwkVF4G1v9j+3VEEA9ZcFIKgCwdbHc1uSXSxKD6SVDAwlk7Ew4XUyhQSEpzaq3pFRBg6DgISTnddnPgWAQjR1+sRJrer/Q0Iaw7o+x1BoGw1W0z/On1A387IxM83RJdQNoSijuomQDCyJhIyQoIh6MpyIFCmMYZKoT6CiYqILjuKfoBUhlH6hPXiIWss20g2ggohOxmi2Z0E5EhHBmrdCwkTaEBnFMUg4a5kpiIKCUFAwOl95PpR81dYPxCAYPr/fMLi2zH4pV88pvewNXbQ0KCEf8cmkRELC4wNxtSmE80gB0WLiM/KEAWsQHUfCrSgiA+FfavZogYBkewTqe0MTDukBjZA7OAIH70ZGdAkMjDAAOKUMajHsuCke4wodpTRzMxpTAyiUMD9koxa44K60E7imfp/mFw2RH4oSt3jyGRg6MqDz1tFhuS5o48JrBMIA1AwcNUmiKDff0K5v4f+zSPyoYxcUGNocTqUVfqhqNMTjPhkhfkMsfspfOJ6LOTxrci7nEKp5r/ABsrjVCnRIiKXEJRvG1U/xA2EmoYQiwdTB3to1MaRDIrIHxDhJxRehVAbYFGLgq7pg3hoQQlrnwnTcj6U3cksSkd15KIVDyblzSR8BVmWxNQJ1fkZUQRDikUIiHDT6/7z74OKE2HwKuLygdoQwMS4qKlCNW+2NEgRha+hTDnqrI3KCa2DDNQGU9KuEzNg8YcpGPiYQr2FfHFizTahQKY22PRntKbzY7LgRZYZE8c20rDWF+FOn5Vpn6k6hNElQ5XaWCcZOMW0MDONAZGoLxU2vZdATgQHFDoiBqyLx7OU20iedv3iwYw0DFF9doN8l9YJjUwGikEUuh4GQBg6oCFK/IioLbHmvkS3j6oBSpU1V3ZmpecxhSRTH0vNGBoojTSBZuhSy8kQBYEyLLT+ZvQNxIig2LWsjw+Vv95M8bCFEWw02dCMu6Ik0YXa4E1OBso0C80S54bev288XZwx93kfNHVrBP4xMACkmi1qE+IY8D8E+VOxQyHwHcIb1qZLo3oeLIps6FLSskdv4GpEIUNsR1B2SRju3Wjod6A4/BUnMoIqopIQzZkFWoHCuhm1m2iUtVJcD4uS4FA5LyYGz9zVUGoGKgUDRaGuj4k6M6NyRDDkahnxYe6cGoxlRPE8NCwhQ3UCVJPbUAErlw3hsWJYE7kpCVXb6P0O4/Sof6RGiIiODwOZFPvmqrSYtC2kngdqyiuYcdzfFNkQ+DNxyEBJFYPQXZoed5ECEE6PigyRHJEa11Q0ZoRopB+otR0oDzeM9QLkuSumtSny3FE02UDVgTVBprCIEYUPB6fcECEW4vtB8+gEdYjIk4AR9UMs3Kh+YlrxMIppJT4Him9BhYsppyg7vNKgoMhNQUWFBqIsxEWTUZaAXMgUA8WllAo+ImdopTlfBJ3EKBoFjVVEVM+hTlmgFlIwKB43qP2MQUbYjiD46yMEcYdxblQ0OB8eZwvrU41qIsZwTlEa3KGhzOoCUZRZKSY9LGK0CLZu2ZBApkwXSnsPBjoPRkqIocKhD9e9I2iymDL9MOFDkcn0OQoq8ZDEtNpCUmbWdQxcUbl6yJ1O5RNBkEetOjIw7NlLkh8oH4tFgT3yDZ2oYgIU34x2tBI02VB5MtnAS4wWtvuLfYwokfgdermLclkGA9ZKMmQuqGlxhjDAUfqVssk4Ys1FtdcaRTwifCvt5RLLwhQRsNammMqGuqRB6KULc2WipyzL/IuxAEE1jlExR4ASoYT4TUxospY0eaHLnCJoK3e1MW2U9LbArGAUoYq4BUb7UJs8FkcGcrsjGkNFI0IkNglRFtcBGoid0PnQdZho+XI08Qg1KXdm3OpRT2yat8VQwIzSbArK8zEoTwsJm1lHSGgz1JRqISpQQY1xAVPxiJoSr8f1kMx4i3cOA1dUHaRI99NNkVD5qhIsotSQSlNgcj5AMQ8AMXK3Me23WstiMNVt+mqZPjGKutwXRL4HnWxoDYqOjED+OuyhYpRYFhVVGwETgyj2M/XGxcTzMHA8jTu1wTgLM0+MRvVNEMyG//Q3oHA1JJkPwXCfMH0ZrPzT1BRKh+RN+NB2OL14GLilhhGNEVYsInW66W5KqxEMLTRBCprjqRx+EA+MQSSrIigXUTSFarECM/GIb+IbuMQAi38VdVJlnGfTyoZmGQiQYhEMSH2j9qFwR9IVDOeBKKcWG6fGY1kWjDyKM3GxDAy9oxgOB0Z0RRUWA6TlC8ZkhCacSFAAybeSSh/xeiRmxkW9foKpZZGjo0uVyt0OiXJEzMzGFhdE9Rwe4R0ianRFujaE3K8yulZAlJssKR86xwJNoj6Di1MERnW1JdNcIxppgySIjZ6VNyUNxTM9xSlDDAaSaOZmaKJwgzJYw/vB+H2sqT/sKLkOjSuKOoik6wqhMMUAvpA3XBsoGdYPToyXLFyDaqBE1sewtwuzYdHcjgheL4vStTFqa4dsSD0JN3VeWqbtMjJCAyGhWBZl1WNSPsCktDZGEiL6mnfYEB1isXp5vedGeYGJkU0xlWXponqSgRPRVGsxiqYVTKAZm2xMaIiNQCF8SNbAY8WM1c2iHjQ/qSBOQLHvgDJXQ4gGmlyf0r7NSNNG8EnDCw0J1ueI5RE1bXlPTadU3bx+uaPAKqcGF1M7K1e7QG+MBCXGfbSx9DvKtkwSFmHka8T4VxGl6hHNdkJdvCFMpMsmw2lXYm2i4Rcb4hkJEViToGvSMzJWGnmhJMqUAQOlxPoBdUR94sEg+RQj24HY2KY5akLZaL53BIcV9cki4TIQsln24untEKFMCaOIDDZbCSL7hQyb1Zkb3PJGj9uorlq2DJVow9qlH0FX49dIHcWZb4wYytEQe1nn3WDdJ5YM/wqDWOHk12D3w4beQgMsLzah4ZjxWY+GtG59D1EaTQhrRXHmFP9o/WHRnzA2s9VnbGfp8homeWmckft69cExU9owo2dEHx362e2vUFz2vx2OV5A4bAyi+GrtJf9L4aCoW1HTTzZTh/kfBQe9Imes+R8JroFeRQ36isJBTXkENOM7k5gRAiLfm/iEW5Ppwel/OBx0FN1n/Q9daDum16iWvavx/4eyzZJKojqVgOo+MYnACLwyk0S/h/Yjo0uKeAsNUJpm8MuoqT3cZDuK9RhVfxIZKAYJjGRIO6jGyAi5oKjCQrHu8xVR2VfCISWK/DDN+CG9jJCEDzFNROIzUMwLpVfSlQ1QTg2Gg14xhI3CDUMRCb7qeZIOmqSECIgE74SWyIaJFSUTxsgcxNA56m2aaHBQ5PwAxUcpihKQ2U7KZgvhRDWRiiicrTVB5vfZyF5BNNMREE3CQXEsKMEMKgGZaTXpxCPABxlcDE39H4TeI0/BvqTOpAkbmOI+2li4RNmWNbBF64v8KLrbITlpWDykfIAk8VXzIWmFlEQRP5nZhyYkC0iZolFbX7+5Yg1ioj6RjGZB1W4EiU1ziI9QRpSCTJCcDCIwjVejOLVxn2oTclFkCgcF74uiYkMU7+pJYVlIaoxIkusKHI3EYATxICUZEtmIaiuU3ihR7OdWFy4zE8pSRC0koRyQQZ8RqjmpvHwK+KGB0CWIhZQMIgWPJAkqDUIbSYQdbZiQYtl9pvH7KYq1pFjRjrLR1TdLapkx4iPsZxCALtZROZWky7ypXfCjKFXPDKJ0wzaLdnsUyiMYBLSkEw9ptw7yES0RR1IySGHRSOsSRY/GdSmPCN6o/jsmzu5ElKkoN2E8ykDqayKBtyjkQ+hkQK09UTJB4WE52elkTUxKfdW0ZqAXya/XoEXUebbQoU19jjhiF0Et1VaIggY3Eh8UePihNNcUBIH//PbG9ysJySCRgJDkDtW6YpwANNAGihf+kSkcpA0jycS2ktKyaN1Sw6yR0Ekl6Rg9GTkgJLxVkriZ0svSygZF7n9Ru7H5GZjoLiiuq0jaTGcs3ZNFjpImESmmyBpTrQKQ2COVEaIiw8CgaN0RU5vSiBStGg6120FRmzTCBYWHDMJuKsmiObVx8Se6ptuWhAUbsv/ChAR8F1/pmJwM0qatCAxGfSPYlPgOB9XAETPBQprcn2Sw1CiZTAYuiY6P0PMW+w2kTIuH0mQkFYzQJclDCIolGya4kK6ZDNIq01drXgkWZ+gr4iOQioc+ryLrpgThFpbaC4FqBE0PmJBBioEVefWhTjYo8qOtM6ggVndIHMmymH1IoYYnqZfpjzwlfIgQIb1NEdaWhk2JLD1qalDEeVLSGRe1M2rUgTX+LFNYINJnRM0sC2nuWhe2SLIXgu5ENRaD1IggAmPILGQMEYEAOAEnIP9XNbOLSIIFCb0RUZkZ6SoNY8gGKSIhbWZR3aftyW1MZljVbBbYgwBw6iPh0ch4EhcBIBBQYBLixMfhD4l88/in96w+Md8yD1RteCCCUpkXy9z1iCE6NiYSzGIAgK5H5QpVXCIi28JkApMOIgLngrJBWRiqGmsmvR+qkw2IJhu+85Ayx+DbxDZvLWHjShrR909oVyKqTkid/mbqIwlw06cKXo2Sj5qrB4aIDIslnstXbJsduzC9ekXb6hMyJyxr6e50ujos2yLiVC57gyPlgcHy9t2FLS/kt75Y2H+o4nqQSWPSQT459KaI2kmSxyahxTTJJJI6YWTkYsYIOzDTNgem+lbglbboX4s4sJQzhl+OLVwXRfhiRMHr2hvxXtnAz+T+CBbDfMErFL3FCzJvfn3vmy7uOWlFhiEc7i/s2pc7NFDqGyiN512GlEqyOZ3WvDnO4nl29yzL8/jWnfn7fp+996HsS31uOomp5BQiyvFjsTqQ1qAQkQgOEplh8huwgG0lkTUj0TAyhaI+Hxy1zx3FcATbAINroPgWVgotMB1am7xpb6T2/VgWq7h8bNw9YVnrh9697Mo/med53u8ePXLvhr5Nz4y8dLiUL3jlPAcLLId5RQ4OYwy4R12z7AU9zppV6YvXZtadmgKgn2/IfuunYy8eqLRnmM3A41osFJpR62ZHIWN6P6HvJUrhk3BoMFz9FYQ1CAcEl6hA4WqKISoaIx4N58O2cDTrtmbsj/718R9855K+geLX79j94/UHd+3N2wnW3ua0ZexikZ+6snVopHJooHz26pbndxWLZVrQ6+zcW8zmeS7vOTYummdfdkHrO9/YOrsDv3P32Dd+lCsUeWsGPc+MDIEpIEkBSCiwJ5CMR5IyJSgcbCLReGAYjolPrEQyo2oJgWWpQzwgtCpoeHkdFL/VBiWvEZMtkI+IjOHQSHndmtk/ve3si9d1f/bm7X/9D5t/vXGAMTzphHbPgzNXd/R2J/YfLLZm7JExN1fgFQ+HxzxEXNib6B/yVixJnr4yPTjijWT5Q08V7t4wPp7j739Ly6XrEn/YXdn1Mk8nkUSBti7nSZJSNeF2FCHOILOsorpEaUp0a+BQWxafEggkI7RQayPFQ7wyG4oXD55cLXJkrPLety/5z2+e/cyW4be8b9NPf3mordXu7kzOnZM6dmHLvoPFlw4V971ctC12cKBcKHGLscER1+NQLtPuAyUAGM/zXJ7yJX7hmnR7hr3U7218uvTLTcU1J9rX/Xm6f9h7aruXSoAsnSHJFUdyNfQpcKojA6nOQltOsgUFb7gxdkvrFo+G81E94shY5bMfWXXTZ0754leff+/Hnz4yWJ7TnbzkvJ5SmXbuze3eX2CIiGhbDBATDrMs9DxiDG0LETGRYIjoepDNcQAYyfJ8gXo6celC54X97t0PlRiDG96ZJqKHNrtJB82wiEGGMFdGooyqtGCAooyn1P4agkNlWczEQ+l5CD1Tcz5k/kftR4yx0Wzlcx9Z9bG/X/m31z7xpW/s6O5MXnh298iYu33XeP9gOZmwHBsnV5IEBGAMiXBWRyqddkoljyFWnxsiWhYiQrFEuSK3LFzUa43luMfhgSfK/UP8k+9ME9HGZ91UEom0g0umZIh/J1WCAkSMxE+1AxCQ5SRags0ggiNiTKsVD1nkYsiHaKFRBABwLBwcKX/gr5bd+KnV13zo8W98f3dba6K3O5VO2y/uzVmWZVtIBIRT7+RBZmGxDOP5yl1fXXTBqux/3FdktuNYQDT9BBDBtrFUhh17S20Zdu7JTjZHj25xDw3y6/8qdWSEP7HdbUkiV9WiaDOhijYX+qGgRSfS2E34G8tJtPgft4FbKolphXxI35tULx8CE2NZOJKtXLyu585/W/uPX9ry5W+8sGRx6/lru5/fOXawr9w1qyU7nk84icmEGwIgY1Ao0cIeuP6Dq88/++TOzt7ejsKuvUOjeduxgSZfywIIjFmlYnF+b3u+SKWyxzkQ4ZPbXE7w93+eemq7u+cwTyWQuBoL9WiCxKCQbkSGpBuSTDZIN5ZLVTjCbRBVPDSeh8i4mDkf5nwgQsXlbRnn57ev2/jIwN/csDmVtObMThaKvO9IqSXFPnfjR/fs2X/g5cMtLWkiAkTGsFLBxfPZXd9512vf9IksrqPW805bs+6UYw4/+tSesULCniixRduyRseyq1ct/8h177//Nw/2D5Pj4NpV1sg4Pfysu2IRXnGhc+/DbqVCjEGDyRBP9iddWYduFqBONqCmEkw59CUe9hEKGUnjOFKOrUsfjcQk185gnXA1MDvufvrDJ7ZlrA99enPCYReeM2ds3N36wlg65YyOFW6/467Pf+76ub1d+UKRWRYAWAzHcu7lF82Zv/ji57cfOfLytpd3b35i8yFoPWftiU6hxBkiAFoWy+eLC+Z1f/5z/3Dbd384niu1tdj5Ihzop6rv8sV/L2WS8N43Obki+dcLj0aGztWQtCJF9zYMZGPSrAgMuS6mBdWLEaVhrYFxiaYfkydjDPMFb/WJHbd+4fSP/ONzv/pd37ze9Lye9O79+WSCcQ4tLelt23c5Drv+Ex/+77vv5YSOZZcrNLcn+ZkPL0+5j2P+AShutEq/T5U2JMYfndPBN23DYhkci5UrruPAf9z59Tu+f9c963/b1TXLdT2LwaFBmteF82azbfu8Qgnec5mz8TnvyAg4NpAiQyEng0xqFWCGZMM3ZG8iHqqKRVCpi3QInmLrh7+/IJTL/OPXLN/24uj3f7K/pyedTlkbHhlAnDia67o9PXNuv+NHW7Y8/61vfLlYyHEitBj3+MBgrrVrfjvM6szh7IHcrMFSWyYzkq0AB8bQIyqXCrd/++bHn3jmzn//SU/PHNd1qxeZTkCuSB2t0NaC6ze5ew56f/l6u+ISYFgwfLFJfDIk+dBmyAb4ygS1s5kls4d1bpFsmaU6+Zh+6Awwn/dOOK7tsovn3vztnWMj5dNXdSye31K1NVMK43re7O7uGz7zT+l0+l++9KmR0ZF00jpwqLThUbflqfnO+nnOTYc6Hj+le8lNnSd/bPO+1r4RTDhsbGz067fcBACf/uw/d3fPcT1vShkthiPj8NwuPrsdx/P0g/sr605mi+disQRoJBgKMrSWXkFGY2QDNIu3GK+LQAaXC9IyQFDWEAcfbvj5IoNCwfuLyxceGSr+/IHDLe3O1heyz2wdTSasiW0n6kyIITqJ9DUf+Nj5553z0WvfNzQ4lEgnMpZLu/fC4sUd/3RT+9du2bn03Nt+xS2GyQQbGhy68YZrTz/91Gs+8LFkKhMYZyIAi4HF8NTjsLMNH3rWG8nSJWtYsVx9UwnFJyNsOEynwUlTIyayEci/2P4aDH9xhr80I/ix4gPT6pDaf0TlQxNlGhTwMwLFH57HW1qsN17Se88Dhw4fLKw7p7tQ4C/syaVTFvmzb5zzVCrZf2TsAx/6+Pe/d2t/X983b/sZOcfjlVd1LDpj+zDc+b3xO+8bmI2F85NsZHDoI9e+/eq3/+mVf/au4ZF8a1vGc93w/VRc2vwiAMBQFjY+6607id35S9fjYYGNQoZkvoWhQSGDXJlkqQLF+hwUmqpF4rCF6hIPQVegcGl30MCKJYQxLJa8lce3LlmYXr+hj9nYkrbyBY9ZSCBwbD3Pm9XR9vCmzZ//4r985tPXn3/eGdlScWTequ/dX3rjdYdvvruQSuBVF7bksiNvecvr/+Hj133ikzc+/ez29rZWr2pQwtk3hFwBjpmDFoNHt3rzuuDYuViuTL/mSORkTNyakAxBeGLqaoiH5pUuACjWZp2MVnz5CGXYIs+JqSIXVeZDHMOI4pdw4gssC7Pj7hWvm7f21FmfvnkHMhwYLI+Ne46NVE1tTmXJJ9QGOVEmk9n0+DOLj5l79dVvL+V2Pbh79WM704eHyh94c9un3tN1cudOKA6++29vuvOOO7713f+a1dHpTYzNkxAOADhuIRwZpeEs/PFadvAIbd1LyQRwrh0NJU0mNIJmyCYJi+uMtLIh8jnCYYtqoTR9dG7unBr4p2JDTkSnrmzfcyB3uK+4bHHm7NM6y2U+aXckhQucZzJtn73pq0ODAxdc+EfjudyVF6TW3zz3k3+aWvDUrw9+/ivnnnXmpsefuOVr32ltbePcU1tKTvTEdiKC0TwdHKDj5ot9Iw0ZREQGRdTR1jrRrneoWtLZrim/VBUGk9/m1/Rlnw9B6nd2BSuUa52cQNGpv3oUJkY6wpfKOSUctmJpy9YXxjyXxnPuzr0520FEfwl+qIrVsa18ofypG7/8nVuuuPYvenrasLLh/tEf/Gj0kSeSbWPPb9/xpW/e4xGzGXKPT3eZkF1kDEplWDgH0gl4egfs7eML54BtiZtUPqeLZLNoZWuQGEYoZJbGFI7NMGF+grRjNvoqFJKswhSyqGQ0o8Fvp6c7IueQSlqzZ9kHDhaAYanMB0fKFsNC0atWmYcexsQvnudlMi1bnt+z/p71PUf2jH79u2PXfpSefhrWnNn5wb/d8PDje/cdTqeTvMa39E17ACAii2GxxAGgXAEiAIT+YWpPQ8IGTmaCAQREJJn1RMZ6TGYRinbWSe1OTJapkKBBuoiW9HyoEsJaPnw6i0ic89YWK5Nm/YMlcPn5a2Zl0jYnOmt12/AYR5TdEAEAcc9OJfNDo3TXD2nfPlxz5qz/+8893/jqkeNOzxc827GIk/xiABEGhitnndyeSloHj9CBAXBsGByFZALSSSBOWPOgSby4JYkXMJNPyZFZav2IjMqKiCvQbFFsCKGwNjwDQWRcaqNQmJw7Mj2LpGY+SY3VmLYvIJzUQCE/dCLKrTYPJ0gm0GIwmq1YSev3T494Hvz9O3vfcJb10a/kt+wGxqZOTjAxWE9ASEhASJyQOC08JvPmS50Vy/ZkrX+9s+/pxwcWelAt0KCaUKr2/6qi9YbzO7/wd90/vOfQD3/lLu6B32+FQpkYgGNTvgSAQFyVVayLDNDHgKZ+qCCIIRDNW6lt1mDaY3riSA0f0zuEEhig4AMCzk5g94ksU3XUPDT3ZXKD6SkCvNo9Uw7aaWvZXJ7g+cVzcctuTlQNU6aSJlTLB3kepVLs7e84ON5927+P3fVgafv+wvnzwULiRARYIxwUTDMDLF/spGF0YZfX1gIJp2ogJqp+BGtFGWERWTOEZJjPhBAalAmHVJRY8jW3yDM14qNGWGp1wi9IIOPDd0YgwElMAohUR+pd10ulmFeh01e1bnhs7Lp/7vuj050fbeBd7Ui+w1d/meYDkVyi3zxV+vlj+W/el1vaa3/4ivSlq2b/4BYgIqTg+kRU47owRrd8v7/vkLPxWS9bIJsBADgWuR5OZssk0l4nGUKJ0IzFUSSDEoBDHK0IjYt0YqJAfaZntNXoREA/IIidjw+QRzEABBaDbM7N5d3uThss/O2jw2WXgNj6TV5XBxKvwlArGtN8AJGFMDRS+eUTRUS47i0t731bR6+d23v3c4VsCdAJTO4IMkIwp9O691HPscix4KUBQISODBTLVCgTQ3VBVx1kqJY9JZXXEY5QlGvL2RIvQigeEoRqstzo2zHgXIj48Lsg07NbfVNcpRJCAIxBocSHRkrzuh3weO9sp+LBgUPlZAI5nz7QpDASAFoWICABcCBAOHFpYtlJ9llntMxNc3rkob3f+o/RnRsXHesBOpzAYtUrJ48HpmITEHhESYeKZVg6D9IJeux56GqDbJ7KLiRtIFWySBNUKMlQLIoXL0IRb2eHsvpB4yIwBBLnQ6QbkfkwlZBJRBjDUonv3l9YvjiFDG0bZ7Vbe14qJsgKWBMisix0XT486nGChI0e2de8reWqP8LetS1s17ahW/6VPfEYK7m544+99IL9h3LuDzcwCzyXI2OQSYPFppKeNNXvOAFjNJyFEQAnQQtmw8FBqriQSsBEyaAiXaHDQpYI0CynaTLpUhzmkFQ5ZJkrv2eq4kMkOCE+IOSfqvkQSsgUIgBE8OyO7Hve2tvV5bywr2AzTCYYJ6pm/gmIATIGyDBf8FozzoeuWrzyuNZNm0dzw4NvXFt64MHBK/f/wH1+kB7eiGetbb388u5utvFn17/9Eq9/yJ23oHPVosrWXeX7NrnFMiQd4ATEgU/lOgAsBgg0koP2NMzthGdeVLyDQ7DekzEZEJMMoatBGuGqjq2kBcMF4bEM0ZgLgGLYBcSlX4rBl8DYS+AQ/rqw2gO5nGwL3vGm7gc2je49UHrN2W3ZcZ4v8oliDsRCicYLPDvOF81P/uJbp563piObLb/xNV3vurz9E18bGDjsXpHJlOafnLnq8sx1H36x4/hf/Gb7+p+tPzye+e4Xli9ZwMbH8utOhvNP4g9tdg8NUsUDIrCsicfJiVqScOIxtPswLJsHrz2NfvYoDY6BzeQLLEsnL6jJMFuCV1d4ISeDwj6H2q1QRbaylRlkwa0ve14T30KNmAAIJSTshUz84XFKJ9mzO/JHhkoXndX68OPZgSEXq+EkEhByj1YvT56xMn1owH3Plb379g1d/fFd+TxvzVh3fH7R6y7oee6ZQXzrm9tXvvalAvv+Xdnv/mKAjeWXJuiSi5c/9Fzpz6/dUyixlhR85i/hhne1PfCslWa5Z3ZU9vcDm8zPFEq0dT9UXDhlKY3maM/h2gypNG5Ur6ugKohR+C9EUQZZNGM2TPiFNrumSrkICwqVS7pKekkg/yxcTpQAwLZxeMzd8PjoG85rb+2wtr5Y4ES2DcSBEzk2/OklyeMXwJ+c6xw3J3vj1/aWK9DT7RTK8OXbDp68MNc7N3l40bl3PsguuGbsH//Ldu2ui05rX7Kw5dzTO754675iibpnYanM73zA+ePXr/jjc1PL5sNrT/UsRlXLYiEtmUv5ImRScOZy2rwbsgWwrNAwoS+NToJ1pHx/GJJB6teGiF0NA4NSW+wjCovDaQ9D51TmfwiC0YDX4XdBQhIyrR5+R4SIHBv+c/3QVa/rOOfUlt/8Prv6rMyBPnfnvnIywVxO/+fWkfExWLTQ+tFNbRUXbAuAc8eGfInyuUpPT8dTG+8ZHJx/0dKx2W3w+lNpVvmp9UNIRIUSty0AItvCYqH80K82ffyb2D9itbdaFiME8DxKp8mxaLyAZxxP87vg2/eBbUlHC4TjWAAaU2JkTeoiQxzJ1Poc2HDnA8KznFHkWQQdD5UXEi4lIYKEg/sOlS48I3PSstR//3ZsOMuLZSqUqokptG3MtLJCCdatwgXdcP+TvFRBz4N3vwHmznZOO3PZca2/OzH1iwvm/vKUzD3Q//Px/ieTNpvV3Tl3tv3TXw8Wylhx4X2XgYVw/2arrQUQq0+ZGIJjwcuDSEDvfh2N5einD0MqEcimymuxSIVJXWRAvWSEHdIZ40Plogb/EFQABU/HGBZLNDDsXnf17Ce3FbbsKC7stZcvcg70e7YFRIgApQps38ffdj6cv4rmz6Z3XMKPWwDX3pI7ceXSNRf9zTieBm1rvbazoe2c7mPWPvjIjhtv7fvk+3rfcDY7ptt9z2XWsXP4v/wEBsfAYkQcEKnswnHzeGsaDgzA6cvobevotl/BoWFI2PLFwkwEQzEWak4GgeqNI2Y/luOkARVwGE5Yla2yIopfFHwoeFEhAkSQSuD2PaXTTkj+ybqWHz8wXqpA9yx2eJB7BJYFRJCwsW+YNm7hHRm+sIvvOki3rsc9h9CC/BWXXUrtlxZgedk+gadW5od23f5fDz62pfLrh0d6u/DYubB1t/uVH3sHBiidgOpQrcfBQnI59o2AZcGH30x7DsNPfg/pZGgNlGhYaN1PQzIUeVkj2QACTLd0CoJHrXgEoamLDx0SekSqRTfFEi2Zn7jvX+d/88ejn//uSDrNTjzWGc1S/wh3bKymO8suFsuAiNWJJ8kE5PLeFa9JXf3W82YvOHl8LLtr25N33/fUg1vsdMoqlHiuMBESt6QwYYFHhAiuRx1pWDKXP7cXs3m4+iJ+6Zl0/e14eAQSNnHZiu+ksSsGi72bk6GZxW+ymKhlO2lxciGycQHlajsodBckDa7jQwQVESQTeKDPHc16N7xn1tZdlW27Kl2zrLmz2b7DHgBYDDihzSCVgKQDSQcYA87BcdjmF9yf3b/t/ZePFvsffdenXtjVl04lkXOyLcikMJXAdAIZEidAAJcTEWRSNFbA/hE49wR67+vp9l/D07shnQRO0bEA2SpAhgvPKcmA6GRM/mHZTlqafDLQD5l9EbWw3gVRIyKnZLJkkCCdxMe3lnq7rOv+on3js6XndlaOjPITFtttLTg4SrZVDf5wInikiRH5dBIrXvKlg/mNz1R29zktSeLTb3sjmli8loCg7MKcdlqxkPYN4JFRWrEAPnEV/+2z8KOHIZOSpioMsYglGKB8mXJkJ7T2EifgCHVeYSVoY+yLUDokXkgkRCa+cWz87ZPFU5Y717y19dEtpQOHeEsK53SywTFOHIijxXwPo1rrYVv0h13lPYd4OkGcB9sJAYiDbUEmRdVM+ZExWLEAbvgzvu0A3LoeHNsfhZtiIfEwYpIBcckQX+U0HPH5ENoXWepbuL9GQowRmRzE5wT3PVw8fYXzwStbt++vPP18pW+Y93axNSc6fcNergicg80QcYKMauokmUDHIc6nV2KujuNyDh4BAa1YQOkE7O+H4XFYuwI+cRXf8RLcfDcAgMXI1AUF3ftXVOvfmi4IQ7o30YBmxEcIh46PCKv9yYdGdCZGIiGiKwojQgS2BZ5H9z5SnN9tfezqNpfouRfdoTEqlKlcgRMWs0wKhrLkehNH4Byq5RecQ3Ula06EiK5HhJBJwepjabwA/SNw4Ag4FrxlHf31pbDxD/Rv91bJMMhjmGABykmupJsyqSOD1O9GCpHpg8OQj1j+h5QPLSImKhL4lAhshkDwy03FbI7/3ZWZc05K7DrobtvnlStgW+BYWHZpzXIrVySXQ3sLlN3qQsfAObSkIZOCUhlWL6GkDeMFGC/CwCgUy3DiIvrQ5bBuJd35AP3wd2BbAjJI+oYr/dvGYpkSczLInIwqHClB/lEyBBrb/4jMh0ZFpEIyBUq1DiiZwE1bKg9tLp1zkvP+y9NLF7C+Yb7zgNd3hAOCx6FUgUwKVi7C/mHq7cTlC+HQEC3ugbYWHMpSoQR9IzCao3wJjl8A77wE3nER9I3QV35Cj+2A1hQgitYO1g2MKt+6IXjNRNPJkDgtmGqZJc5P6/hQrqaCsl4t8h1QwYVORaRCMrWxxTBXJES4+Izkuy5NL+plW3a59z9RfnKHt6/Pq7gTgzWOMzG7lQDKLoAHlg22BQu64aRjcd1KOH4+vDTAf/oIPLadACCVAM6VL140wSKaHWksGaB8vToBwBQc2nZADR5aPhQS0hBE5ELCEAhgPE+pBJ55onPZuYlTjrMthJePeLte5rsPekdGaShLpTIBQMKGzlbsaodj5sCiHujpgEqFtu6nB57hf9hLpQq0JCcGdMyZ0GFhJBggr98g+cuGTcgA0MMBDbQvBnyYWBkNIpJrEh/eYuBxyBeJCOZ0spOWWKuXWkvnWT2dkHDQYQREnIBzKpWpUKLDw3zvIdq6n3Yc4INZQIR0YiJvFh0IkC+QoMUikmDUT8b0Xzo4GsxHBAkxQETvOYdBqa72V3GhWCaPg2NBSwozKcykwLYmvsoVKV+CQglcDywGCQccayLJJrMFep0AxTxCAyzikKERN4VmCOHQ8iEz7xITI0yVaiXEBBH5VSnXkZleV7ea5OAAnAPn4PHJF7gjMATGgE0uYxt6PzXogFBjIRmW0wtGszUj+EEYjkbzoTMxKn8hGiJRQRGeR50S0AKhZyIaFqaCYZgDjUDGVCgLEfkwsS/RTIwhIipKdKBEJcaAA5VrIe7QegBJu9ZbXYJhTIYCjibw0SxENF5pI8CIYED0TICqRldvR+TRcWPJUMMRm4+4EqJ1REQGAA3bviFUGCmJ0j2RO4n1CEYzyAAAy7aTyjxSE/gwQ0SXBDUxIQ0nwgiT+pgwwcJQMOoiA2haOUz5qMNFBVFNYH2ICJ1JbVjbBNEgXdPHMCL1CUa9ZABQjVlRreYlamTTsCCGhIB8MC4aJc0TEOXb3TUvzNLmO4wFo4lkhHyOqHzENDHNRER/I5GhMYpqyWhKmYkRAfUCjnrBAFBNeTAlI+yQou6BxXZB6kEElKO2Zk2MDZUPokgSIw0+IqpFIwTDlAwAsCwnZVIt0Qj9MOAjPiKNsB5TCdEG2RwyDmJM1CKqYNRJBk0pB0brZybDG81DRKoajQQlLhPqxq0PCzPBaBAZMLU+h3bt+9CRMHAgBMnST0JRpsCi1aElA6vyKkVkcnvyoVHbcWYEFDKLXhQpETIJfaIKRjT3U276fD5HpDoaMxOjkRDzhIXOGzJKhkXJkZFBD42W7NBJRX1YxBMMpVMUzJDWyUd0LyQaIiY+80zkwyKSo2MiBhaGghHBlICohjSpa8loIUwsCRE6IhoFQOMx1zhbUXxGZhQLUL9vKcJxBO+yt52kQU+PywdEHUJHiJ7zxDiygA3RigYyYYZFU0yJ7AhTcNTPRwMRkQmJkduAr0yooqVBzUQDsaifDN0itcL4QRfiCoIeSSCjRaRa5BZGhKSU1JZSzxQopLT2eieFDDXJrBrVhDBjMiC8DqkmpK1ZKNKQDwguEBkHEZGtIZWWBGruY8mglIO6nRJjqYiERWQytGxZtp3Ueo4NMTGgGseN5lpixABqhvNgctIjuS9NxMJQdWwjvQi/DpK0fIglBOKrSE3SiRSU0MyyYvBWrWhMSJWeYl9DDDKo1qzIvQWVC6I3MaBBBI0thZgSRYCjeHDYJA5CQEQNcxqNRR1k+H0OubdQt4TIERHzQFGakGopAaPxV2qKhlDs45PSbWoYFpHIgOAKxjH5MPFCDFQEYgtJWE5EATQ2g4N6UIvBhDkWcZyMwAd2sMXN+IA4EgKy0TglIlGFRHqvky1aDyONkpx4WDRTMEQ72YJmI6PmaayE+IRCZWuOngZuMBMNwMLUw9CSoU6CSXuwdmDfXEKkbawTkhgW56gMbg3zZ3GxiJAloxhJsPgmxjAXompjgZBILQ4cZawYOQyNYSICFkamJOxzROUDGoqIkZD4tES/7QyzEq2hG4pFowRDlAQTt2uADwMTo7Iyps2kcTzFlBjt0ShiKPa21NjjR8AiJhkkLRMUJb3iSwiAmSNi6k8EwYjmqtJMKgg1nDmQrqveEFNS+7et6fdxJURqZSJ0XSOvM2hIGi4WERuUmqRDkd2L+IIh9jlIOhAeWUJURyOM2GAUWxawyWJBM7OTYSFzZK9DQ4ptVmphKCFglgaPh0icCFbRDthcAhoLEkU5XL2CUQNH+DXP8SUEoqTBp8aU6qEkvtlofi6M6t47ah1zHCxAvij31JA9GXd6rYSowJFW5sQRkqMt20GNO0YzsIhGBviG7IGE5VYNlBDQVvlFSI1EaiQ8SlEwkwqIMQ5HsTSkhoxQEowovLiCvLsbSkjEL+LENUeBDWmOVDQJC5XUkCRaiW5ioCGIKIWk4aC8CoCAeINw8bEA4VINtlTf4klIPLHQJEfrcV3/JzERNbtSFxkSOOqXkPoQMaUEXl2DsrEmL8Q0L/VioYNDwocm6IiGSDwhgdArto4yUKLUCxLUsQnVoSE6MiCcBDM3MdAARMBw1N4YFNHmOAMQRHN76x1wobo/1WFR3cY27qhNRQTMh2TNmjtcN2GyJLp5G1K9IDXSE42IhbGi2XpzYWBlGo0ImA+2YRMf+kwG0PFcjqgBMEUydLaRO6GTEOWeMRAB82GUo60UjBq+R6OwiO4C2ebJCkMrE1lFoJH2hKLYjRkkoIFu6ExgAbpiH9QfDaNOJYjzTQw5mSm70YRLoIbyYmRHQFZhbE9hQNGlv2bamvkwG5gso/BqMyZNdUPjfUfx1gGoDcPtWgzieQc1VgYizlkzoCSmMcGjlwPTPepIrseKqcN/1OQ5pBJibGWUKmKUq1AuthGreKzh0MyAvzHTWIAkb+efDlnzbxwJUYYzkQxVA0PYo8L3oCYrSUOwCDFiB1ulpnViSogZIvGF5FXhdVDDNtVHunWcS70o+/8Dj8AH9V2vsP4AAAAASUVORK5CYII=';
+        let deferredPwaPrompt = null;
+        let isPwaInstalled = false;
+
+        function isRunningStandalone() {
+            return (
+                window.matchMedia('(display-mode: standalone)').matches ||
+                window.matchMedia('(display-mode: fullscreen)').matches ||
+                window.navigator.standalone === true
+            );
+        }
+
+        function isIosDevice() {
+            const ua = window.navigator.userAgent || '';
+            return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        }
+
+        function isInAppWebView() {
+            const ua = window.navigator.userAgent || '';
+            return /Instagram|FBAN|FBAV|Line\/|Musical\.ly|TikTok/i.test(ua);
+        }
+
+        function isMobileDevice() {
+            return /Android|iPhone|iPad|iPod|Mobile/i.test(window.navigator.userAgent || '') || window.innerWidth < 768;
+        }
+
+        function applyStandaloneBodyState() {
+            if (isRunningStandalone() || isPwaInstalled) {
+                document.body.classList.add('is-standalone-app');
+                const banner = document.getElementById('pwa-mobile-banner');
+                if (banner) banner.classList.add('hidden');
+            } else {
+                document.body.classList.remove('is-standalone-app');
+                maybeShowPwaMobileBanner();
+            }
+        }
+
+        function maybeShowPwaMobileBanner() {
+            if (isRunningStandalone() || isPwaInstalled || !isMobileDevice()) return;
+            try {
+                if (sessionStorage.getItem('bf_pwa_banner_dismissed') === '1') return;
+            } catch (e) {}
+            const banner = document.getElementById('pwa-mobile-banner');
+            if (banner) banner.classList.remove('hidden');
+        }
+
+        function dismissPwaMobileBanner() {
+            try { sessionStorage.setItem('bf_pwa_banner_dismissed', '1'); } catch (e) {}
+            const banner = document.getElementById('pwa-mobile-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function syncPwaShopBranding(shop) {
+            const appName = shop?.name ? shop.name : 'Barber VIP';
+            const appleTitle = document.getElementById('meta-apple-title');
+            if (appleTitle) appleTitle.setAttribute('content', appName);
+
+            const bannerTitle = document.getElementById('pwa-banner-title');
+            if (bannerTitle) bannerTitle.textContent = shop?.name ? `Instalar App • ${shop.name}` : 'Instalar App na Tela Inicial';
+
+            const modalTitle = document.getElementById('pwa-modal-app-name');
+            if (modalTitle) modalTitle.textContent = shop?.name ? `Instalar ${shop.name}` : 'Instalar Aplicativo no Celular';
+
+            if (shop?.logo_url && shop.logo_url.trim() !== '') {
+                ['pwa-banner-icon', 'pwa-modal-icon'].forEach(id => {
+                    const img = document.getElementById(id);
+                    if (img) img.src = shop.logo_url;
+                });
+            }
+        }
+
+        function applyEmbeddedIconFallbacks() {
+            ['pwa-banner-icon', 'pwa-modal-icon'].forEach(id => {
+                const img = document.getElementById(id);
+                if (img) {
+                    img.onerror = () => { img.onerror = null; img.src = EMBEDDED_APP_ICON_PNG; };
+                }
+            });
+
+            // Caso o usuário suba apenas o arquivo HTML sem a pasta ./icons/ ou ./manifest.json, ativa fallback embutido automaticamente
+            if (location.protocol === 'file:') {
+                const appleLink = document.getElementById('pwa-apple-icon-link');
+                const favLink = document.getElementById('pwa-favicon-link');
+                if (appleLink) appleLink.href = EMBEDDED_APP_ICON_PNG;
+                if (favLink) favLink.href = EMBEDDED_APP_ICON_PNG;
+                ['pwa-banner-icon', 'pwa-modal-icon'].forEach(id => {
+                    const img = document.getElementById(id);
+                    if (img) img.src = EMBEDDED_APP_ICON_PNG;
+                });
+                return;
+            }
+
+            fetch('./manifest.json', { method: 'HEAD' }).then(res => {
+                if (!res.ok) throw new Error('manifest ausente');
+            }).catch(() => {
+                const appleLink = document.getElementById('pwa-apple-icon-link');
+                const favLink = document.getElementById('pwa-favicon-link');
+                if (appleLink) appleLink.href = EMBEDDED_APP_ICON_PNG;
+                if (favLink) favLink.href = EMBEDDED_APP_ICON_PNG;
+                ['pwa-banner-icon', 'pwa-modal-icon'].forEach(id => {
+                    const img = document.getElementById(id);
+                    if (img) img.src = EMBEDDED_APP_ICON_PNG;
+                });
+
+                const dynManifest = {
+                    name: activeShop?.name ? `${activeShop.name} • Fila & Agendamento` : 'Barber SaaS • Agendamento & Fila VIP',
+                    short_name: activeShop?.name ? activeShop.name.slice(0, 14) : 'Barber VIP',
+                    description: 'Agendamento online e fila digital ao vivo para barbearias.',
+                    start_url: window.location.href.split('#')[0],
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#09090B',
+                    theme_color: '#09090B',
+                    icons: [
+                        { src: EMBEDDED_APP_ICON_PNG, sizes: '180x180', type: 'image/png', purpose: 'any' },
+                        { src: EMBEDDED_APP_ICON_PNG, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: EMBEDDED_APP_ICON_PNG, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const mLink = document.getElementById('pwa-manifest-link');
+                if (mLink) {
+                    mLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(dynManifest));
+                }
+            });
+        }
+
+        function initPwaEngine() {
+            applyEmbeddedIconFallbacks();
+            applyStandaloneBodyState();
+
+            if (window.matchMedia) {
+                try {
+                    window.matchMedia('(display-mode: standalone)').addEventListener('change', applyStandaloneBodyState);
+                } catch (e) {}
+            }
+
+            // Registra o Service Worker (sw.js) no GitHub Pages / HTTPS para liberar instalação 1-clique no Android/Chrome
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {
+                    // Silencioso caso o usuário esteja testando apenas o HTML avulso sem sw.js
+                });
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPwaPrompt = e;
+                applyStandaloneBodyState();
+            });
+
+            window.addEventListener('appinstalled', () => {
+                isPwaInstalled = true;
+                deferredPwaPrompt = null;
+                closePwaInstallModal();
+                applyStandaloneBodyState();
+                showToast('Aplicativo instalado! O ícone já está na sua tela inicial.', 'success');
+            });
+        }
+
+        async function triggerPwaInstall() {
+            if (isRunningStandalone()) {
+                showToast('Você já está usando a versão Aplicativo!', 'success');
+                return;
+            }
+
+            // Se o navegador (Chrome / Edge / Samsung Internet no Android ou PC via HTTPS/GitHub) já liberou o instalador nativo:
+            if (deferredPwaPrompt) {
+                try {
+                    deferredPwaPrompt.prompt();
+                    const choice = await deferredPwaPrompt.userChoice;
+                    if (choice && choice.outcome === 'accepted') {
+                        deferredPwaPrompt = null;
+                    }
+                    return;
+                } catch (err) {
+                    console.warn('Prompt nativo indisponível, abrindo guia visual:', err);
+                }
+            }
+
+            openPwaInstallModal();
+        }
+
+        async function triggerNativePromptFromModal() {
+            if (!deferredPwaPrompt) return;
+            closePwaInstallModal();
+            await triggerPwaInstall();
+        }
+
+        function openPwaInstallModal() {
+            const modal = document.getElementById('pwa-install-modal');
+            const stepsBox = document.getElementById('pwa-modal-steps');
+            const nativeBtn = document.getElementById('pwa-modal-native-btn');
+            if (!modal || !stepsBox) return;
+
+            const appLabel = activeShop?.name || 'Barber VIP';
+            document.getElementById('pwa-modal-app-name').textContent = `Instalar ${appLabel}`;
+
+            if (nativeBtn) {
+                nativeBtn.classList.toggle('hidden', !deferredPwaPrompt);
+                nativeBtn.classList.toggle('flex', !!deferredPwaPrompt);
+            }
+
+            if (isInAppWebView()) {
+                stepsBox.innerHTML = `
+                    <div class="bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3.5 text-amber-200 space-y-1">
+                        <p class="font-extrabold text-amber-300 uppercase text-[11px]">Atenção • Navegador Interno Detectado</p>
+                        <p class="leading-relaxed">Você abriu o link por dentro do Instagram ou Facebook. Para criar o ícone do aplicativo no celular:</p>
+                    </div>
+                    <div class="bg-carbon-950 border border-zinc-800 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center shrink-0">1</span>
+                            <p>Toque nos <strong>3 pontinhos (⋮ ou •••)</strong> no canto superior da tela.</p>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center shrink-0">2</span>
+                            <p>Escolha <strong>"Abrir no navegador"</strong> (Chrome ou Safari) e toque em <strong>Instalar App</strong>.</p>
+                        </div>
+                    </div>
+                `;
+            } else if (isIosDevice()) {
+                stepsBox.innerHTML = `
+                    <p class="text-zinc-300 leading-relaxed">Instale o <strong>${appLabel}</strong> no seu iPhone para abrir direto da tela inicial em tela cheia:</p>
+                    <div class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center shrink-0">1</span>
+                            <p class="flex-1">Toque no botão <strong>Compartilhar</strong> <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-zinc-800 text-brand font-bold">↑</span> na barra do Safari.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center shrink-0">2</span>
+                            <p class="flex-1">Role a lista e toque em <strong>"Adicionar à Tela de Início"</strong>.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center shrink-0">3</span>
+                            <p class="flex-1">Toque em <strong>"Adicionar"</strong> no canto superior direito.</p>
+                        </div>
+                    </div>
+                `;
+            } else if (location.protocol === 'file:') {
+                stepsBox.innerHTML = `
+                    <div class="bg-brand-soft border border-brand rounded-2xl p-3.5 text-zinc-200 space-y-1.5">
+                        <p class="font-extrabold text-brand uppercase text-[11px]">Modo Arquivo Local Detectado</p>
+                        <p class="leading-relaxed">Para o celular liberar o botão de instalação de aplicativo com ícone na tela inicial, hospede os arquivos gratuitamente no <strong>GitHub Pages</strong> (HTTPS):</p>
+                    </div>
+                    <div class="bg-carbon-950 border border-zinc-800 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center shrink-0">1</span>
+                            <p>Suba os arquivos do pacote ZIP (<code class="text-brand">index.html</code>, <code class="text-brand">manifest.json</code>, <code class="text-brand">sw.js</code> e <code class="text-brand">icons/</code>) em um repositório no GitHub.</p>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center shrink-0">2</span>
+                            <p>Ative em <strong>Settings &rarr; Pages &rarr; Deploy from branch (main)</strong>.</p>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center shrink-0">3</span>
+                            <p>Abra o link gerado (<code class="text-zinc-200">https://seu-usuario.github.io/seu-repo/</code>) no celular e toque em <strong>Instalar App</strong>!</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                stepsBox.innerHTML = `
+                    <p class="text-zinc-300 leading-relaxed">Coloque o ícone do <strong>${appLabel}</strong> na tela inicial para abrir em tela cheia sem barra de navegador:</p>
+                    <div class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center shrink-0">1</span>
+                            <p class="flex-1">Toque no menu <strong>⋮ (3 pontinhos)</strong> no canto superior direito do navegador.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center shrink-0">2</span>
+                            <p class="flex-1">Selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-brand-gradient text-black font-display font-black text-xs flex items-center justify-center shrink-0">3</span>
+                            <p class="flex-1">Confirme em <strong>"Instalar"</strong> — o ícone aparecerá junto aos seus aplicativos!</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closePwaInstallModal() {
+            const modal = document.getElementById('pwa-install-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyCurrentAppLink() {
+            copyToClipboard(window.location.href, 'Link do aplicativo copiado! Abra no Chrome ou Safari para instalar.');
         }
 
         window.onload = initApp;
