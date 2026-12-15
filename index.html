@@ -200,31 +200,75 @@
                 <div class="h-2 w-full barber-pole-bar"></div>
 
                 <div class="p-6 sm:p-8">
-                    <!-- Identidade no Topo do Login -->
+                    <!-- Identidade Neutra Profissional no Topo do Login -->
                     <div class="text-center mb-6">
-                        <div id="auth-logo-box" class="w-16 h-16 mx-auto mb-3 flex items-center justify-center"></div>
+                        <div id="auth-logo-box" class="w-20 h-20 mx-auto mb-3.5 flex items-center justify-center">
+                            <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-[0_6px_16px_rgba(212,175,55,0.35)]" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="nbGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FEF08A"/>
+                    <stop offset="45%" stop-color="#D4AF37"/>
+                    <stop offset="100%" stop-color="#8A6212"/>
+                </linearGradient>
+                <linearGradient id="nbChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFFFF"/>
+                    <stop offset="50%" stop-color="#D4D4D8"/>
+                    <stop offset="100%" stop-color="#71717A"/>
+                </linearGradient>
+                <radialGradient id="nbDark" cx="50%" cy="35%" r="70%">
+                    <stop offset="0%" stop-color="#1A1F33"/>
+                    <stop offset="100%" stop-color="#070911"/>
+                </radialGradient>
+                <clipPath id="nbPoleClip">
+                    <rect x="61.5" y="42" width="17" height="54" rx="2"/>
+                </clipPath>
+            </defs>
+            <circle cx="70" cy="70" r="62" fill="url(#nbDark)" stroke="url(#nbGold)" stroke-width="3.2"/>
+            <circle cx="70" cy="70" r="54" fill="none" stroke="url(#nbGold)" stroke-width="1.2" stroke-dasharray="4 3.5" opacity="0.65"/>
+            <path d="M23 65 L24.6 68.4 L28 70 L24.6 71.6 L23 75 L21.4 71.6 L18 70 L21.4 68.4 Z" fill="url(#nbGold)"/>
+            <path d="M117 65 L118.6 68.4 L122 70 L118.6 71.6 L117 75 L115.4 71.6 L112 70 L115.4 68.4 Z" fill="url(#nbGold)"/>
+            <g transform="rotate(-40 70 70)">
+                <path d="M67 70 L68.8 22 C69.1 19.8 70.9 19.8 71.2 22 L73 70 Z" fill="url(#nbChrome)" stroke="#18181B" stroke-width="0.7"/>
+                <rect x="68.3" y="70" width="3.4" height="23" rx="1.5" fill="url(#nbGold)"/>
+                <circle cx="70" cy="101" r="8" fill="none" stroke="url(#nbGold)" stroke-width="3.2"/>
+                <path d="M76.8 104.5 Q82 106.5 83.5 110" fill="none" stroke="url(#nbGold)" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <g transform="rotate(40 70 70)">
+                <path d="M67 70 L68.8 22 C69.1 19.8 70.9 19.8 71.2 22 L73 70 Z" fill="url(#nbChrome)" stroke="#18181B" stroke-width="0.7"/>
+                <rect x="68.3" y="70" width="3.4" height="23" rx="1.5" fill="url(#nbGold)"/>
+                <circle cx="70" cy="101" r="8" fill="none" stroke="url(#nbGold)" stroke-width="3.2"/>
+                <path d="M63.2 104.5 Q58 106.5 56.5 110" fill="none" stroke="url(#nbGold)" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <g>
+                <circle cx="70" cy="29.5" r="2.6" fill="url(#nbGold)"/>
+                <path d="M61 38.5 A9 7.5 0 0 1 79 38.5 Z" fill="url(#nbChrome)" stroke="url(#nbGold)" stroke-width="1.4"/>
+                <rect x="59" y="38.5" width="22" height="4" rx="2" fill="url(#nbGold)"/>
+                <g clip-path="url(#nbPoleClip)">
+                    <rect x="61.5" y="42" width="17" height="54" fill="#F8FAFC"/>
+                    <path d="M56 50 L84 36 M56 70 L84 56 M56 90 L84 76 M56 110 L84 96" stroke="#EF4444" stroke-width="5.2"/>
+                    <path d="M56 60 L84 46 M56 80 L84 66 M56 100 L84 86" stroke="#2563EB" stroke-width="5.2"/>
+                    <rect x="63" y="42" width="3.5" height="54" fill="#FFFFFF" opacity="0.42"/>
+                    <rect x="74.5" y="42" width="4" height="54" fill="#09090B" opacity="0.18"/>
+                </g>
+                <rect x="61.5" y="42" width="17" height="54" rx="2" fill="none" stroke="url(#nbGold)" stroke-width="1.5"/>
+                <rect x="59" y="95.5" width="22" height="4" rx="2" fill="url(#nbGold)"/>
+                <path d="M61 99.5 A9 7 0 0 0 79 99.5 Z" fill="url(#nbChrome)" stroke="url(#nbGold)" stroke-width="1.4"/>
+                <circle cx="70" cy="108.5" r="2.4" fill="url(#nbGold)"/>
+            </g>
+        </svg>
+                        </div>
                         <span id="auth-badge-subtitle" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[10px] font-extrabold uppercase tracking-widest">
-                            <i data-lucide="scissors" class="w-3 h-3"></i> Barber SaaS & Fila Digital
+                            <i data-lucide="scissors" class="w-3 h-3"></i> Barbearia &bull; Fila Digital
                         </span>
-                        <h1 id="auth-main-title" class="font-display text-2xl font-black text-white mt-2 tracking-tight">
-                            ACESSAR PLATAFORMA
+                        <h1 id="auth-main-title" class="font-display text-2xl font-black text-white mt-2.5 tracking-tight">
+                            ACESSO À BARBEARIA
                         </h1>
                         <p id="auth-helper-text" class="text-xs text-zinc-400 mt-1">
-                            Entre com sua conta ou cadastre-se para agendar e acompanhar a fila ao vivo.
+                            Entre com seu usuário e senha para agendar ou acompanhar a fila ao vivo.
                         </p>
                     </div>
 
-                    <!-- Seletor de Abas: Entrar | Criar Conta -->
-                    <div class="grid grid-cols-2 bg-[#090B13] p-1.5 rounded-2xl border border-zinc-800/90 mb-6">
-                        <button type="button" id="tab-btn-login" onclick="switchAuthMode('login')" class="py-2.5 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow">
-                            Entrar
-                        </button>
-                        <button type="button" id="tab-btn-register" onclick="switchAuthMode('register')" class="py-2.5 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all text-zinc-400 hover:text-white">
-                            Criar Conta
-                        </button>
-                    </div>
-
-                    <!-- FORMULÁRIO 1: ENTRAR (MASTER / BARBEIRO / CLIENTE) -->
+                    <!-- FORMULÁRIO 1: LOGIN (MASTER / BARBEIRO / CLIENTE) -->
                     <form id="form-auth-login" onsubmit="handleAuthLogin(event)" class="space-y-4">
                         <div>
                             <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Usuário ou E-mail</label>
@@ -249,10 +293,19 @@
                             </div>
                         </div>
 
-                        <button type="submit" id="btn-submit-login" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:brightness-110 text-black font-display font-black text-xs uppercase tracking-wider shadow-xl transition flex items-center justify-center gap-2">
-                            <i data-lucide="log-in" class="w-4 h-4"></i>
-                            <span>Entrar Agora</span>
+                        <button type="submit" id="btn-submit-login" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:brightness-110 text-black font-display font-black text-sm uppercase tracking-widest shadow-xl transition flex items-center justify-center gap-2">
+                            <i data-lucide="scissors" class="w-4 h-4"></i>
+                            <span>CORTAR</span>
                         </button>
+
+                        <!-- Criar Conta Embaixo -->
+                        <div class="pt-4 mt-2 border-t border-zinc-800/80 text-center space-y-2.5">
+                            <p class="text-xs text-zinc-400">Ainda não possui uma conta?</p>
+                            <button type="button" id="tab-btn-register" onclick="switchAuthMode('register')" class="w-full py-3 rounded-xl bg-[#090B13] hover:bg-zinc-900 border border-zinc-800 hover:border-amber-500/40 text-zinc-200 hover:text-amber-300 font-display font-extrabold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+                                <i data-lucide="user-plus" class="w-4 h-4 text-amber-400"></i>
+                                <span>Criar Conta</span>
+                            </button>
+                        </div>
                     </form>
 
                     <!-- FORMULÁRIO 2: CRIAR CONTA (USUÁRIO FINAL -> VÊ SÓ AGENDA E FILA AO VIVO) -->
@@ -290,6 +343,15 @@
                             <i data-lucide="user-plus" class="w-4 h-4"></i>
                             <span>Cadastrar & Ver Agenda</span>
                         </button>
+
+                        <!-- Voltar para Login Embaixo -->
+                        <div class="pt-3.5 mt-1 border-t border-zinc-800/80 text-center space-y-2.5">
+                            <p class="text-xs text-zinc-400">Já possui cadastro?</p>
+                            <button type="button" id="tab-btn-login" onclick="switchAuthMode('login')" class="w-full py-3 rounded-xl bg-[#090B13] hover:bg-zinc-900 border border-zinc-800 hover:border-amber-500/40 text-zinc-200 hover:text-amber-300 font-display font-extrabold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+                                <i data-lucide="arrow-left" class="w-4 h-4 text-amber-400"></i>
+                                <span>Voltar para Login</span>
+                            </button>
+                        </div>
                     </form>
                 </div>
             </div>
@@ -1234,6 +1296,61 @@
 
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
+        // Emblema Neutro Profissional da Tela de Login (Símbolos Clássicos de Barbearia)
+        const AUTH_BARBER_EMBLEM_SVG = `<svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-[0_6px_16px_rgba(212,175,55,0.35)]" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="nbGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FEF08A"/>
+                    <stop offset="45%" stop-color="#D4AF37"/>
+                    <stop offset="100%" stop-color="#8A6212"/>
+                </linearGradient>
+                <linearGradient id="nbChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFFFF"/>
+                    <stop offset="50%" stop-color="#D4D4D8"/>
+                    <stop offset="100%" stop-color="#71717A"/>
+                </linearGradient>
+                <radialGradient id="nbDark" cx="50%" cy="35%" r="70%">
+                    <stop offset="0%" stop-color="#1A1F33"/>
+                    <stop offset="100%" stop-color="#070911"/>
+                </radialGradient>
+                <clipPath id="nbPoleClip">
+                    <rect x="61.5" y="42" width="17" height="54" rx="2"/>
+                </clipPath>
+            </defs>
+            <circle cx="70" cy="70" r="62" fill="url(#nbDark)" stroke="url(#nbGold)" stroke-width="3.2"/>
+            <circle cx="70" cy="70" r="54" fill="none" stroke="url(#nbGold)" stroke-width="1.2" stroke-dasharray="4 3.5" opacity="0.65"/>
+            <path d="M23 65 L24.6 68.4 L28 70 L24.6 71.6 L23 75 L21.4 71.6 L18 70 L21.4 68.4 Z" fill="url(#nbGold)"/>
+            <path d="M117 65 L118.6 68.4 L122 70 L118.6 71.6 L117 75 L115.4 71.6 L112 70 L115.4 68.4 Z" fill="url(#nbGold)"/>
+            <g transform="rotate(-40 70 70)">
+                <path d="M67 70 L68.8 22 C69.1 19.8 70.9 19.8 71.2 22 L73 70 Z" fill="url(#nbChrome)" stroke="#18181B" stroke-width="0.7"/>
+                <rect x="68.3" y="70" width="3.4" height="23" rx="1.5" fill="url(#nbGold)"/>
+                <circle cx="70" cy="101" r="8" fill="none" stroke="url(#nbGold)" stroke-width="3.2"/>
+                <path d="M76.8 104.5 Q82 106.5 83.5 110" fill="none" stroke="url(#nbGold)" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <g transform="rotate(40 70 70)">
+                <path d="M67 70 L68.8 22 C69.1 19.8 70.9 19.8 71.2 22 L73 70 Z" fill="url(#nbChrome)" stroke="#18181B" stroke-width="0.7"/>
+                <rect x="68.3" y="70" width="3.4" height="23" rx="1.5" fill="url(#nbGold)"/>
+                <circle cx="70" cy="101" r="8" fill="none" stroke="url(#nbGold)" stroke-width="3.2"/>
+                <path d="M63.2 104.5 Q58 106.5 56.5 110" fill="none" stroke="url(#nbGold)" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <g>
+                <circle cx="70" cy="29.5" r="2.6" fill="url(#nbGold)"/>
+                <path d="M61 38.5 A9 7.5 0 0 1 79 38.5 Z" fill="url(#nbChrome)" stroke="url(#nbGold)" stroke-width="1.4"/>
+                <rect x="59" y="38.5" width="22" height="4" rx="2" fill="url(#nbGold)"/>
+                <g clip-path="url(#nbPoleClip)">
+                    <rect x="61.5" y="42" width="17" height="54" fill="#F8FAFC"/>
+                    <path d="M56 50 L84 36 M56 70 L84 56 M56 90 L84 76 M56 110 L84 96" stroke="#EF4444" stroke-width="5.2"/>
+                    <path d="M56 60 L84 46 M56 80 L84 66 M56 100 L84 86" stroke="#2563EB" stroke-width="5.2"/>
+                    <rect x="63" y="42" width="3.5" height="54" fill="#FFFFFF" opacity="0.42"/>
+                    <rect x="74.5" y="42" width="4" height="54" fill="#09090B" opacity="0.18"/>
+                </g>
+                <rect x="61.5" y="42" width="17" height="54" rx="2" fill="none" stroke="url(#nbGold)" stroke-width="1.5"/>
+                <rect x="59" y="95.5" width="22" height="4" rx="2" fill="url(#nbGold)"/>
+                <path d="M61 99.5 A9 7 0 0 0 79 99.5 Z" fill="url(#nbChrome)" stroke="url(#nbGold)" stroke-width="1.4"/>
+                <circle cx="70" cy="108.5" r="2.4" fill="url(#nbGold)"/>
+            </g>
+        </svg>`;
+
         // Brasão Vetorial JR CABELOS
         const JR_CREST_SVG = `
         <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-[0_4px_12px_rgba(212,175,55,0.45)]" xmlns="http://www.w3.org/2000/svg">
@@ -1560,25 +1677,23 @@
             document.getElementById('mobile-bottom-nav').classList.add('hidden');
             document.getElementById('mobile-checkout-bar').classList.add('hidden');
 
+            // Mantém cores e identidade neutras na tela de login
+            document.documentElement.style.setProperty('--primary', '#D4AF37');
+            document.documentElement.style.setProperty('--primary-rgb', '212, 175, 55');
+            document.documentElement.style.setProperty('--bg-dark', '#09090B');
+            document.title = 'Barbearia • Acesso & Fila Digital';
+
             const authSec = document.getElementById('view-auth');
             authSec.classList.remove('hidden');
 
-            // Personaliza cabeçalho do login caso venha com ?shop=slug
-            const shopFromUrl = requestedSlug ? allShops.find(s => s.slug.toLowerCase() === requestedSlug.toLowerCase()) : null;
+            // Mantém sempre o emblema neutro profissional com símbolos da barbearia
             const logoBox = document.getElementById('auth-logo-box');
-            if (shopFromUrl) {
-                logoBox.innerHTML = shopFromUrl.logo_url
-                    ? `<img src="${shopFromUrl.logo_url}" class="w-full h-full object-contain rounded-2xl"/>`
-                    : (shopFromUrl.slug === 'jrcabelos' ? JR_CREST_SVG : buildMonogramSVG(shopFromUrl.ticket_prefix || 'BB', shopFromUrl.primary_color || '#D4AF37'));
-                document.getElementById('auth-main-title').textContent = shopFromUrl.name.toUpperCase();
-                document.getElementById('auth-helper-text').textContent = 'Faça login ou crie sua conta para agendar seu horário e ver a fila ao vivo.';
-            } else {
-                logoBox.innerHTML = JR_CREST_SVG;
-                document.getElementById('auth-main-title').textContent = 'BARBER SAAS • ACESSO';
-                document.getElementById('auth-helper-text').textContent = 'Entre com seu usuário ou crie sua conta para agendar e acompanhar a fila.';
-            }
+            if (logoBox) logoBox.innerHTML = AUTH_BARBER_EMBLEM_SVG;
 
-            // Popula seletor de barbearias ativas no cadastro
+            switchAuthMode('login');
+
+            // Pré-seleciona barbearia no cadastro caso haja ?shop= na URL, sem alterar o visual neutro do login
+            const shopFromUrl = requestedSlug ? allShops.find(s => s.slug.toLowerCase() === requestedSlug.toLowerCase()) : null;
             const activeShops = allShops.filter(s => s.subscription_status !== 'suspended');
             const regSelect = document.getElementById('reg-shop-select');
             const listToUse = activeShops.length > 0 ? activeShops : allShops;
@@ -1588,7 +1703,6 @@
                 </option>
             `).join('');
 
-            // Se veio por link específico ?shop=, mantém pré-selecionado
             document.getElementById('reg-shop-wrapper').classList.toggle('hidden', !!shopFromUrl || listToUse.length <= 1);
             lucide.createIcons();
         }
@@ -1596,20 +1710,21 @@
         function switchAuthMode(mode) {
             const loginForm = document.getElementById('form-auth-login');
             const regForm = document.getElementById('form-auth-register');
-            const btnLogin = document.getElementById('tab-btn-login');
-            const btnReg = document.getElementById('tab-btn-register');
+            const titleEl = document.getElementById('auth-main-title');
+            const helperEl = document.getElementById('auth-helper-text');
 
             if (mode === 'login') {
                 loginForm.classList.remove('hidden');
                 regForm.classList.add('hidden');
-                btnLogin.className = 'py-2.5 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow';
-                btnReg.className = 'py-2.5 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all text-zinc-400 hover:text-white';
+                if (titleEl) titleEl.textContent = 'ACESSO À BARBEARIA';
+                if (helperEl) helperEl.textContent = 'Entre com seu usuário e senha para agendar ou acompanhar a fila ao vivo.';
             } else {
                 loginForm.classList.add('hidden');
                 regForm.classList.remove('hidden');
-                btnReg.className = 'py-2.5 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow';
-                btnLogin.className = 'py-2.5 rounded-xl font-display text-xs font-extrabold uppercase tracking-wider transition-all text-zinc-400 hover:text-white';
+                if (titleEl) titleEl.textContent = 'CRIAR NOVA CONTA';
+                if (helperEl) helperEl.textContent = 'Preencha seus dados abaixo para agendar seu horário e acompanhar a fila.';
             }
+            lucide.createIcons();
         }
 
         function togglePasswordVisibility(inputId) {
