@@ -875,9 +875,9 @@
                 </div>
             </div>
 
-            <!-- BLOCO 3: BANCO SUPABASE & REPARO SQL (Acessível pelo Menu Lateral) -->
+            <!-- BLOCO 3: BANCO SUPABASE & DIAGNÓSTICO (Acessível pelo Menu Lateral) -->
             <div id="master-db-wrapper" class="hidden space-y-5">
-                <div class="vip-card rounded-3xl p-6 space-y-4">
+                <div class="vip-card rounded-3xl p-6 space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-4">
                         <div class="flex items-center gap-3">
                             <div class="w-11 h-11 rounded-2xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
@@ -885,7 +885,7 @@
                             </div>
                             <div>
                                 <h3 class="font-display text-base font-black text-white uppercase">Status do Banco Supabase Realtime</h3>
-                                <p class="text-xs text-zinc-400">Verifique a conexão em tempo real e mantenha a estrutura de tabelas atualizada.</p>
+                                <p class="text-xs text-zinc-400">Monitoramento da sincronização em tempo real entre clientes, barbeiros e caixa.</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
@@ -898,228 +898,36 @@
                         </div>
                     </div>
 
-                    <div class="space-y-3">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div>
-                                <h4 class="text-sm font-extrabold text-white">Script de Reparo da Agenda Privada (<code class="text-brand">client_full_name</code>)</h4>
-                                <p class="text-xs text-zinc-400">Caso sua tabela <code class="text-zinc-200">public.appointments</code> tenha sido criada em uma versão anterior sem a coluna <code class="text-brand">client_full_name</code>, rode este comando uma única vez no <strong>SQL Editor</strong> do Supabase:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 space-y-2">
+                            <div class="flex items-center gap-2 text-emerald-400">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                <h4 class="text-xs font-extrabold uppercase tracking-wider">Segurança &amp; Privacidade Ativas</h4>
                             </div>
-                            <button type="button" onclick="copyMasterSqlPatch()" class="py-2.5 px-4 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-extrabold text-xs uppercase tracking-wider shrink-0 flex items-center gap-2">
-                                <i data-lucide="copy" class="w-4 h-4"></i>
-                                <span>Copiar SQL de Correção</span>
-                            </button>
+                            <p class="text-xs text-zinc-400 leading-relaxed">
+                                Autenticação validada diretamente no servidor via RPC, isolamento por barbearia (<code class="text-brand">?shop=</code>) e controle exclusivo do Master para reinicialização do caixa e do sistema.
+                            </p>
                         </div>
 
-                        <pre id="master-sql-patch-code" class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 text-[11px] font-mono text-zinc-300 overflow-x-auto leading-relaxed">ALTER TABLE public.appointments
-  ADD COLUMN IF NOT EXISTS client_full_name TEXT,
-  ADD COLUMN IF NOT EXISTS client_phone TEXT DEFAULT '',
-  ADD COLUMN IF NOT EXISTS notes TEXT DEFAULT '',
-  ADD COLUMN IF NOT EXISTS total_duration_min INTEGER DEFAULT 35,
-  ADD COLUMN IF NOT EXISTS is_walkin BOOLEAN DEFAULT FALSE;
-
-DO $$
-BEGIN
-  IF EXISTS (
-    SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'public' AND table_name = 'appointments' AND column_name = 'client_name'
-  ) THEN
-    EXECUTE 'UPDATE public.appointments SET client_full_name = COALESCE(client_full_name, client_name) WHERE client_full_name IS NULL';
-  END IF;
-
-  UPDATE public.appointments
-  SET client_full_name = COALESCE(client_full_name, display_name, 'Cliente')
-  WHERE client_full_name IS NULL;
-END $$;</pre>
+                        <div class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 space-y-2">
+                            <div class="flex items-center gap-2 text-brand">
+                                <i data-lucide="smartphone" class="w-4 h-4"></i>
+                                <h4 class="text-xs font-extrabold uppercase tracking-wider">Aplicativo Instalável (PWA White-Label)</h4>
+                            </div>
+                            <p class="text-xs text-zinc-400 leading-relaxed">
+                                Cada barbearia recebe seu próprio link exclusivo (<code class="text-zinc-200">?shop=slug</code>). Ao instalar no celular, o ícone na tela inicial assume automaticamente o nome e a logo daquela barbearia.
+                            </p>
+                        </div>
                     </div>
 
-                    <div class="pt-4 border-t border-zinc-800 space-y-3">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div>
-                                <h4 class="text-sm font-extrabold text-white">Tabela Oficial de Serviços &amp; Valores — <span class="text-brand">JR CABELOS</span></h4>
-                                <p class="text-xs text-zinc-400">Atualiza no Supabase os 11 serviços oficiais e o slogan <em>"Qualidade em cada detalhe!"</em> da JR CABELOS:</p>
-                            </div>
-                            <button type="button" onclick="copyJrOfficialSql()" class="py-2.5 px-4 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-extrabold text-xs uppercase tracking-wider shrink-0 flex items-center gap-2">
-                                <i data-lucide="copy" class="w-4 h-4"></i>
-                                <span>Copiar SQL JR Cabelos</span>
-                            </button>
-                        </div>
-
-                        <pre id="master-jr-sql-code" class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 text-[11px] font-mono text-zinc-300 overflow-x-auto leading-relaxed">DO $$
-DECLARE
-  v_jr_id UUID;
-BEGIN
-  SELECT id INTO v_jr_id FROM public.barbershops WHERE slug = 'jrcabelos' LIMIT 1;
-
-  IF v_jr_id IS NOT NULL THEN
-    UPDATE public.barbershops
-    SET subtitle = 'Qualidade em cada detalhe!',
-        primary_color = '#D4AF37'
-    WHERE id = v_jr_id;
-
-    DELETE FROM public.services WHERE barbershop_id = v_jr_id;
-
-    INSERT INTO public.services (barbershop_id, name, category, price, duration_min, featured, requires_deposit, active)
-    VALUES
-      (v_jr_id, 'Social', 'Cortes &amp; Fade', 28.00, 30, false, false, true),
-      (v_jr_id, 'Degradê', 'Cortes &amp; Fade', 30.00, 35, true, false, true),
-      (v_jr_id, 'Degradê + Sobrancelha + Bigode', 'Combos &amp; Barba', 30.00, 40, true, false, true),
-      (v_jr_id, 'Tesoura', 'Cortes &amp; Fade', 35.00, 35, false, false, true),
-      (v_jr_id, 'Barba', 'Combos &amp; Barba', 20.00, 20, false, false, true),
-      (v_jr_id, 'Corte + Barba', 'Combos &amp; Barba', 40.00, 50, true, false, true),
-      (v_jr_id, 'Corte + Barba + Pigmentação', 'Combos &amp; Barba', 50.00, 60, true, false, true),
-      (v_jr_id, 'Corte + Pigmentação', 'Combos &amp; Barba', 45.00, 45, false, false, true),
-      (v_jr_id, 'Corte + Luzes', 'Química / Fim de Ano', 80.00, 75, true, true, true),
-      (v_jr_id, 'Platinado', 'Química / Fim de Ano', 100.00, 90, true, true, true),
-      (v_jr_id, 'Reflexo', 'Química / Fim de Ano', 90.00, 80, false, true, true);
-  END IF;
-END $$;</pre>
-                    </div>
-
-                    <div class="pt-4 border-t border-zinc-800 space-y-3">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div>
-                                <h4 class="text-sm font-extrabold text-white">SQL Fluxo de Caixa + Reset Exclusivo Master</h4>
-                                <p class="text-xs text-zinc-400">Cria a tabela <code class="text-brand">cash_transactions</code>, o campo <code class="text-brand">payment_method</code> (Pix/Dinheiro/Cartão) e as funções seguras do Master:</p>
-                            </div>
-                            <button type="button" onclick="copyCashFlowSql()" class="py-2.5 px-4 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-extrabold text-xs uppercase tracking-wider shrink-0 flex items-center gap-2">
-                                <i data-lucide="copy" class="w-4 h-4"></i>
-                                <span>Copiar SQL Caixa &amp; Reset</span>
-                            </button>
-                        </div>
-
-                        <pre id="master-cashflow-sql-code" class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 text-[11px] font-mono text-zinc-300 overflow-x-auto leading-relaxed">ALTER TABLE public.appointments
-  ADD COLUMN IF NOT EXISTS payment_method TEXT DEFAULT 'pix';
-
-CREATE TABLE IF NOT EXISTS public.cash_transactions (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  barbershop_id UUID NOT NULL REFERENCES public.barbershops(id) ON DELETE CASCADE,
-  appointment_id UUID NULL REFERENCES public.appointments(id) ON DELETE SET NULL,
-  tx_type TEXT NOT NULL CHECK (tx_type IN ('entrada', 'saida')),
-  category TEXT NOT NULL DEFAULT 'Serviços',
-  description TEXT NOT NULL,
-  payment_method TEXT NOT NULL DEFAULT 'pix',
-  amount NUMERIC(10,2) NOT NULL DEFAULT 0,
-  tx_date DATE NOT NULL DEFAULT CURRENT_DATE,
-  created_by TEXT DEFAULT 'barbeiro',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-ALTER TABLE public.cash_transactions ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "cash_public_read" ON public.cash_transactions;
-CREATE POLICY "cash_public_read" ON public.cash_transactions FOR SELECT USING (true);
-
-CREATE OR REPLACE FUNCTION public.barber_manage_cash(
-  p_slug TEXT,
-  p_pin TEXT,
-  p_action TEXT,
-  p_payload JSONB DEFAULT '{}'::jsonb
-)
-RETURNS JSONB
-LANGUAGE plpgsql
-SECURITY DEFINER
-AS $$
-DECLARE
-  v_shop RECORD;
-  v_is_master BOOLEAN := FALSE;
-  v_new_id UUID;
-BEGIN
-  SELECT * INTO v_shop FROM public.barbershops WHERE LOWER(slug) = LOWER(TRIM(p_slug)) LIMIT 1;
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'Barbearia não encontrada.';
-  END IF;
-
-  IF TRIM(p_pin) = '2026' THEN
-    v_is_master := TRUE;
-  ELSIF TRIM(COALESCE(v_shop.admin_pin, '1234')) <> TRIM(p_pin) THEN
-    RAISE EXCEPTION 'Acesso negado.';
-  END IF;
-
-  IF p_action = 'list' THEN
-    RETURN COALESCE((
-      SELECT jsonb_agg(row_to_json(t) ORDER BY t.tx_date DESC, t.created_at DESC)
-      FROM public.cash_transactions t
-      WHERE t.barbershop_id = v_shop.id
-    ), '[]'::jsonb);
-  ELSIF p_action = 'add' THEN
-    INSERT INTO public.cash_transactions (
-      barbershop_id, appointment_id, tx_type, category, description, payment_method, amount, tx_date, created_by
-    ) VALUES (
-      v_shop.id,
-      NULLIF(p_payload-&gt;&gt;'appointment_id', '')::uuid,
-      COALESCE(p_payload-&gt;&gt;'tx_type', 'saida'),
-      COALESCE(p_payload-&gt;&gt;'category', 'Outros'),
-      COALESCE(p_payload-&gt;&gt;'description', 'Lançamento'),
-      COALESCE(p_payload-&gt;&gt;'payment_method', 'pix'),
-      COALESCE((p_payload-&gt;&gt;'amount')::numeric, 0),
-      COALESCE(NULLIF(p_payload-&gt;&gt;'tx_date', '')::date, CURRENT_DATE),
-      COALESCE(p_payload-&gt;&gt;'created_by', 'barbeiro')
-    )
-    RETURNING id INTO v_new_id;
-    RETURN jsonb_build_object('ok', true, 'id', v_new_id);
-  ELSIF p_action = 'delete' THEN
-    DELETE FROM public.cash_transactions
-    WHERE id = (p_payload-&gt;&gt;'id')::uuid AND barbershop_id = v_shop.id;
-    RETURN jsonb_build_object('ok', true);
-  END IF;
-
-  RETURN jsonb_build_object('ok', false);
-END;
-$$;
-
-CREATE OR REPLACE FUNCTION public.master_reset_system(
-  p_email TEXT,
-  p_pin TEXT,
-  p_mode TEXT,
-  p_shop_id UUID DEFAULT NULL
-)
-RETURNS JSONB
-LANGUAGE plpgsql
-SECURITY DEFINER
-AS $$
-BEGIN
-  IF LOWER(TRIM(COALESCE(p_email, ''))) NOT IN ('marrison krlos', 'marrisonkrlos', 'marrison', 'marrison.krlos', 'marrison.krlos@master.dev')
-     OR TRIM(COALESCE(p_pin, '')) <> '2026' THEN
-    RAISE EXCEPTION 'Apenas Marrison Krlos (Master) pode deletar ou reiniciar o caixa/sistema.';
-  END IF;
-
-  IF p_mode = 'reset_cash_shop' AND p_shop_id IS NOT NULL THEN
-    DELETE FROM public.cash_transactions WHERE barbershop_id = p_shop_id;
-    DELETE FROM public.appointments WHERE barbershop_id = p_shop_id AND status = 'concluido';
-  ELSIF p_mode = 'reset_cash_all' THEN
-    DELETE FROM public.cash_transactions;
-    DELETE FROM public.appointments WHERE status = 'concluido';
-  ELSIF p_mode = 'reset_queue_shop' AND p_shop_id IS NOT NULL THEN
-    DELETE FROM public.appointments WHERE barbershop_id = p_shop_id;
-  ELSIF p_mode = 'reset_queue_all' THEN
-    DELETE FROM public.appointments;
-  ELSIF p_mode = 'factory_reset' THEN
-    DELETE FROM public.cash_transactions;
-    DELETE FROM public.appointments;
-    DELETE FROM public.barbershops WHERE LOWER(slug) <> 'jrcabelos';
-  END IF;
-
-  RETURN jsonb_build_object('ok', true, 'mode', p_mode);
-END;
-$$;</pre>
-                    </div>
-
-                    <div class="pt-4 border-t border-zinc-800 space-y-3">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="flex items-start gap-3">
-                                <div class="w-10 h-10 rounded-2xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
-                                    <i data-lucide="smartphone" class="w-5 h-5"></i>
-                                </div>
-                                <div>
-                                    <h4 class="text-sm font-extrabold text-white">Aplicativo Instalável (PWA via GitHub Pages)</h4>
-                                    <p class="text-xs text-zinc-400">Suba os arquivos do pacote (<code class="text-brand">index.html</code>, <code class="text-brand">manifest.json</code>, <code class="text-brand">sw.js</code> e pasta <code class="text-brand">icons/</code>) no seu repositório GitHub e ative <strong>Settings &rarr; Pages</strong>. Ao abrir o link HTTPS no celular, o botão <strong>Instalar App</strong> cria o ícone direto na tela inicial.</p>
-                                </div>
-                            </div>
-                            <button type="button" onclick="triggerPwaInstall()" class="js-pwa-install-btn py-2.5 px-4 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shrink-0 flex items-center justify-center gap-2 shadow">
-                                <i data-lucide="download" class="w-4 h-4"></i>
-                                <span>Testar Instalação</span>
-                            </button>
-                        </div>
+                    <div class="pt-4 border-t border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="text-xs text-zinc-400">
+                            Dica comercial: compartilhe o link individual de cada barbearia no WhatsApp ou imprima a <strong>Placa QR Code</strong> dentro do painel da unidade.
+                        </p>
+                        <button type="button" onclick="triggerPwaInstall()" class="js-pwa-install-btn py-2.5 px-4 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shrink-0 flex items-center justify-center gap-2 shadow">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Instalar Painel como App</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1691,12 +1499,16 @@ $$;</pre>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full lg:w-auto shrink-0">
-                    <button type="button" onclick="openQuickFitModal()" class="flex-1 lg:flex-initial h-11 px-4 rounded-xl bg-carbon-950 hover:bg-zinc-900 border border-brand text-brand font-display font-extrabold text-xs uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-2 transition">
-                        <i data-lucide="user-plus" class="w-4 h-4 shrink-0"></i>
-                        <span>+ Encaixe Rápido</span>
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto shrink-0">
+                    <button type="button" onclick="openShopQrPlateModal()" title="Gerar Placa QR Code para imprimir e colar no espelho ou balcão" class="h-11 px-3.5 rounded-xl bg-carbon-950 hover:bg-zinc-900 border border-zinc-700 hover:border-brand text-zinc-200 hover:text-brand font-display font-extrabold text-xs uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-1.5 transition shrink-0">
+                        <i data-lucide="qr-code" class="w-4 h-4 text-brand shrink-0"></i>
+                        <span class="hidden sm:inline">Placa QR</span>
                     </button>
-                    <button type="button" onclick="callNextInChair()" class="flex-1 lg:flex-initial h-11 px-5 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shadow-lg hover:brightness-110 whitespace-nowrap flex items-center justify-center gap-2 transition">
+                    <button type="button" onclick="openQuickFitModal()" class="flex-1 lg:flex-initial h-11 px-3.5 rounded-xl bg-carbon-950 hover:bg-zinc-900 border border-brand text-brand font-display font-extrabold text-xs uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="user-plus" class="w-4 h-4 shrink-0"></i>
+                        <span>+ Encaixe</span>
+                    </button>
+                    <button type="button" onclick="callNextInChair()" class="flex-1 lg:flex-initial h-11 px-4 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shadow-lg hover:brightness-110 whitespace-nowrap flex items-center justify-center gap-1.5 transition">
                         <i data-lucide="zap" class="w-4 h-4 fill-current shrink-0"></i>
                         <span>Chamar Próximo</span>
                     </button>
@@ -2090,8 +1902,8 @@ $$;</pre>
                     <div class="vip-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
                         <div class="space-y-4">
                             <div class="border-b border-zinc-800 pb-3.5">
-                                <h3 class="font-display text-base font-black text-white uppercase">Identidade Visual &amp; Recebimento</h3>
-                                <p class="text-xs text-zinc-400 mt-0.5">Personalize a logo, chave Pix para sinal e cor principal da marca</p>
+                                <h3 class="font-display text-base font-black text-white uppercase">Identidade Visual &amp; Divulgação</h3>
+                                <p class="text-xs text-zinc-400 mt-0.5">Personalize a logo, chave Pix, cor principal e placa QR Code do balcão</p>
                             </div>
 
                             <div>
@@ -2116,18 +1928,29 @@ $$;</pre>
                                     <input type="color" id="cfg-color" value="#D4AF37" class="w-full h-11 rounded-xl bg-carbon-950 border border-zinc-800 p-1.5 cursor-pointer">
                                 </div>
                             </div>
+
+                            <div class="bg-carbon-950 border border-brand rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <span class="block text-xs font-extrabold text-white">Placa QR Code para Balcão / Espelho</span>
+                                    <span class="block text-[11px] text-zinc-400 mt-0.5">Imprima para seus clientes escanearem e entrarem direto na sua fila</span>
+                                </div>
+                                <button type="button" onclick="openShopQrPlateModal()" class="h-10 px-4 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-extrabold text-xs uppercase tracking-wider shrink-0 flex items-center justify-center gap-1.5">
+                                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                                    <span>Abrir Placa QR</span>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="bg-carbon-950 border border-zinc-800/80 rounded-2xl p-3.5 text-[11px] text-zinc-400">
-                            A cor escolhida e a logo são aplicadas automaticamente no cabeçalho, botões e no QR Code VIP Pass dos seus clientes.
+                            A cor escolhida e a logo são aplicadas automaticamente no cabeçalho, botões, ícone do aplicativo instalado e no QR Code VIP Pass.
                         </div>
                     </div>
 
                     <div class="vip-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
                         <div class="space-y-4">
                             <div class="border-b border-zinc-800 pb-3.5">
-                                <h3 class="font-display text-base font-black text-white uppercase">Horários &amp; Regras de Atendimento</h3>
-                                <p class="text-xs text-zinc-400 mt-0.5">Configure expediente diário, intervalo da grade e encaixes presenciais</p>
+                                <h3 class="font-display text-base font-black text-white uppercase">Horários, Almoço &amp; Folgas</h3>
+                                <p class="text-xs text-zinc-400 mt-0.5">Configure expediente diário, pausa para almoço e dias em que a loja fecha</p>
                             </div>
 
                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -2140,8 +1963,55 @@ $$;</pre>
                                     <input type="time" id="cfg-close" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs text-white outline-none [color-scheme:dark]">
                                 </div>
                                 <div class="col-span-2 sm:col-span-1">
-                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Intervalo / Slot (min)</label>
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Slot Base (min)</label>
                                     <input type="number" id="cfg-interval" min="15" step="5" value="35" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs text-white outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Intervalo de Almoço -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Almoço Início (Opcional)</label>
+                                    <input type="time" id="cfg-lunch-start" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs text-white outline-none [color-scheme:dark]">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Almoço Fim (Opcional)</label>
+                                    <input type="time" id="cfg-lunch-end" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs text-white outline-none [color-scheme:dark]">
+                                </div>
+                            </div>
+
+                            <!-- Dias de Folga na Semana -->
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Dias de Folga / Fechado (Marque para bloquear)</label>
+                                <div id="cfg-closed-days-group" class="grid grid-cols-7 gap-1.5">
+                                    <label class="cursor-pointer text-center">
+                                        <input type="checkbox" value="0" class="peer sr-only js-closed-day-cb">
+                                        <div class="h-10 rounded-xl bg-carbon-950 border border-zinc-800 peer-checked:border-red-500 peer-checked:bg-red-500/20 peer-checked:text-red-300 text-zinc-400 font-display font-extrabold text-[11px] flex items-center justify-center transition">Dom</div>
+                                    </label>
+                                    <label class="cursor-pointer text-center">
+                                        <input type="checkbox" value="1" class="peer sr-only js-closed-day-cb">
+                                        <div class="h-10 rounded-xl bg-carbon-950 border border-zinc-800 peer-checked:border-red-500 peer-checked:bg-red-500/20 peer-checked:text-red-300 text-zinc-400 font-display font-extrabold text-[11px] flex items-center justify-center transition">Seg</div>
+                                    </label>
+                                    <label class="cursor-pointer text-center">
+                                        <input type="checkbox" value="2" class="peer sr-only js-closed-day-cb">
+                                        <div class="h-10 rounded-xl bg-carbon-950 border border-zinc-800 peer-checked:border-red-500 peer-checked:bg-red-500/20 peer-checked:text-red-300 text-zinc-400 font-display font-extrabold text-[11px] flex items-center justify-center transition">Ter</div>
+                                    </label>
+                                    <label class="cursor-pointer text-center">
+                                        <input type="checkbox" value="3" class="peer sr-only js-closed-day-cb">
+                                        <div class="h-10 rounded-xl bg-carbon-950 border border-zinc-800 peer-checked:border-red-500 peer-checked:bg-red-500/20 peer-checked:text-red-300 text-zinc-400 font-display font-extrabold text-[11px] flex items-center justify-center transition">Qua</div>
+                                    </label>
+                                    <label class="cursor-pointer text-center">
+                                        <input type="checkbox" value="4" class="peer sr-only js-closed-day-cb">
+                                        <div class="h-10 rounded-xl bg-carbon-950 border border-zinc-800 peer-checked:border-red-500 peer-checked:bg-red-500/20 peer-checked:text-red-300 text-zinc-400 font-display font-extrabold text-[11px] flex items-center justify-center transition">Qui</div>
+                                    </label>
+                                    <label class="cursor-pointer text-center">
+                                        <input type="checkbox" value="5" class="peer sr-only js-closed-day-cb">
+                                        <div class="h-10 rounded-xl bg-carbon-950 border border-zinc-800 peer-checked:border-red-500 peer-checked:bg-red-500/20 peer-checked:text-red-300 text-zinc-400 font-display font-extrabold text-[11px] flex items-center justify-center transition">Sex</div>
+                                    </label>
+                                    <label class="cursor-pointer text-center">
+                                        <input type="checkbox" value="6" class="peer sr-only js-closed-day-cb">
+                                        <div class="h-10 rounded-xl bg-carbon-950 border border-zinc-800 peer-checked:border-red-500 peer-checked:bg-red-500/20 peer-checked:text-red-300 text-zinc-400 font-display font-extrabold text-[11px] flex items-center justify-center transition">Sáb</div>
+                                    </label>
                                 </div>
                             </div>
 
@@ -2265,6 +2135,49 @@ $$;</pre>
                     </span>
                     <span class="text-[10px] font-bold uppercase opacity-80">Confirmar &rarr;</span>
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PLACA QR CODE DE BALCÃO / ESPELHO DA BARBEARIA -->
+    <div id="shop-qr-plate-modal" class="fixed inset-0 z-[89] hidden items-center justify-center bg-black/90 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="relative max-w-sm w-full my-auto">
+            <div id="printable-shop-qr-plate" class="relative bg-carbon-950 border-2 border-brand rounded-[30px] overflow-hidden shadow-2xl">
+                <div class="h-2.5 w-full barber-pole-bar"></div>
+                <button type="button" onclick="closeShopQrPlateModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+
+                <div class="p-6 text-center space-y-3">
+                    <div id="plate-logo-slot" class="w-16 h-16 mx-auto flex items-center justify-center"></div>
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-soft border border-brand text-brand text-[10px] font-extrabold uppercase tracking-widest">
+                            <i data-lucide="scissors" class="w-3 h-3"></i> Agendamento &amp; Fila Digital
+                        </span>
+                        <h3 id="plate-shop-name" class="font-royal text-xl font-black text-white mt-2 uppercase tracking-wider">BARBEARIA</h3>
+                        <p id="plate-shop-subtitle" class="text-xs text-zinc-400">Qualidade em cada detalhe!</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl w-48 h-48 mx-auto flex items-center justify-center shadow-xl ring-4 ring-white/10">
+                        <div id="plate-qrcode-canvas"></div>
+                    </div>
+
+                    <div class="bg-carbon-900/90 border border-zinc-800 rounded-2xl p-3 text-xs text-zinc-200 space-y-1">
+                        <p class="font-extrabold text-brand uppercase text-[11px]">Aponte a câmera do celular</p>
+                        <p class="text-[11px] text-zinc-300 leading-relaxed">Agende seu horário, acompanhe quantos faltam na fila ao vivo e instale nosso aplicativo na tela inicial!</p>
+                    </div>
+
+                    <div class="pt-2 grid grid-cols-1 gap-2">
+                        <button type="button" onclick="printShopQrPlate()" class="w-full h-11 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 hover:brightness-110 transition">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>Imprimir Placa / Salvar PDF</span>
+                        </button>
+                        <button type="button" onclick="copyShopShareUrl()" class="w-full h-10 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-semibold text-xs flex items-center justify-center gap-2 transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5 text-brand"></i>
+                            <span>Copiar Link Direto da Loja</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -2808,18 +2721,17 @@ $$;</pre>
 
             switchAuthMode('login');
 
-            // Pré-seleciona barbearia no cadastro caso haja ?shop= na URL, sem alterar o visual neutro do login
-            const shopFromUrl = requestedSlug ? allShops.find(s => s.slug.toLowerCase() === requestedSlug.toLowerCase()) : null;
-            const activeShops = allShops.filter(s => s.subscription_status !== 'suspended');
+            // Isolamento comercial: trava o cadastro na barbearia do link (?shop= ou última visitada) sem listar concorrentes
+            const rememberedSlug = (() => {
+                try { return (localStorage.getItem('bf_last_shop_slug') || '').toLowerCase(); } catch (e) { return ''; }
+            })();
+            const targetSlug = (requestedSlug || rememberedSlug || allShops[0]?.slug || '').toLowerCase();
+            const lockedShop = allShops.find(s => s.slug.toLowerCase() === targetSlug) || allShops.find(s => s.subscription_status !== 'suspended') || allShops[0];
             const regSelect = document.getElementById('reg-shop-select');
-            const listToUse = activeShops.length > 0 ? activeShops : allShops;
-            regSelect.innerHTML = listToUse.map(s => `
-                <option value="${s.slug}" ${shopFromUrl && s.slug === shopFromUrl.slug ? 'selected' : ''}>
-                    ${s.name}
-                </option>
-            `).join('');
-
-            document.getElementById('reg-shop-wrapper').classList.toggle('hidden', !!shopFromUrl || listToUse.length <= 1);
+            if (lockedShop) {
+                regSelect.innerHTML = `<option value="${lockedShop.slug}" selected>${lockedShop.name}</option>`;
+            }
+            document.getElementById('reg-shop-wrapper').classList.add('hidden');
             lucide.createIcons();
         }
 
@@ -2869,15 +2781,12 @@ $$;</pre>
                     if (error) throw error;
                     authResult = data;
                 } else {
-                    // Validação Local Preview
+                    // Modo Offline Local (sem conexão Supabase): valida apenas contas locais criadas na sessão
                     const cleanUser = normalizeUsername(rawLogin);
-                    if (isMasterLoginMatch(rawLogin) && rawPass === '2026') {
+                    if (isMasterLoginMatch(rawLogin)) {
                         authResult = {
-                            authorized: true,
-                            role: 'master',
-                            full_name: 'Marrison Krlos',
-                            username: 'marrison.krlos',
-                            email: 'marrison.krlos@master.dev'
+                            authorized: false,
+                            error: 'Conexão com o banco Supabase necessária para autenticar o Painel Master.'
                         };
                     } else {
                         const barberShop = localStore.shops.find(s => normalizeUsername(s.barber_username || s.slug) === cleanUser);
@@ -3116,17 +3025,9 @@ $$;</pre>
                 }
             }
 
-            // Seletor de loja p/ cliente comum (caso não seja barbeiro fixo nem Master)
+            // Isolamento comercial: mantém seletor de concorrentes sempre oculto para clientes
             const custSwitcher = document.getElementById('customer-shop-switcher');
-            const activeList = allShops.filter(s => s.subscription_status !== 'suspended');
-            if (currentUser?.role === 'customer' && activeList.length > 1) {
-                custSwitcher.classList.remove('hidden');
-                custSwitcher.innerHTML = activeList.map(s => `
-                    <option value="${s.slug}" ${activeShop && s.id === activeShop.id ? 'selected' : ''}>${s.name}</option>
-                `).join('');
-            } else {
-                custSwitcher.classList.add('hidden');
-            }
+            if (custSwitcher) custSwitcher.classList.add('hidden');
         }
 
         async function customerSwitchShop(slug) {
@@ -3203,11 +3104,7 @@ $$;</pre>
             lucide.createIcons();
         }
 
-        function copyCashFlowSql() {
-            const sqlEl = document.getElementById('master-cashflow-sql-code');
-            if (!sqlEl) return;
-            copyToClipboard(sqlEl.textContent, 'SQL do Fluxo de Caixa e Reset Master copiado! Cole no SQL Editor do Supabase.');
-        }
+
 
         function populateMasterResetTargetSelector() {
             const sel = document.getElementById('master-reset-target-shop');
@@ -3349,17 +3246,7 @@ $$;</pre>
             renderMasterOverviewUI();
         }
 
-        function copyMasterSqlPatch() {
-            const sqlEl = document.getElementById('master-sql-patch-code');
-            if (!sqlEl) return;
-            copyToClipboard(sqlEl.textContent, 'SQL de correção copiado! Cole no SQL Editor do Supabase e clique em Run.');
-        }
 
-        function copyJrOfficialSql() {
-            const sqlEl = document.getElementById('master-jr-sql-code');
-            if (!sqlEl) return;
-            copyToClipboard(sqlEl.textContent, 'SQL oficial da JR CABELOS copiado! Cole no SQL Editor do Supabase e clique em Run.');
-        }
 
         function notifySchemaPatchDetected() {
             schemaPatchRecommended = true;
@@ -4320,7 +4207,111 @@ $$;</pre>
             if (selectedServiceIds.has(id)) selectedServiceIds.delete(id);
             else selectedServiceIds.add(id);
             renderClientServices();
+            renderTimeSlots();
             updateBookingSummary();
+        }
+
+        function timeStrToMinutes(hhmm) {
+            if (!hhmm || typeof hhmm !== 'string' || !hhmm.includes(':')) return null;
+            const [h, m] = hhmm.split(':').map(Number);
+            if (isNaN(h) || isNaN(m)) return null;
+            return h * 60 + m;
+        }
+
+        function getShopExtraScheduleMap() {
+            try { return JSON.parse(localStorage.getItem('bf_shop_schedule_extra') || '{}') || {}; }
+            catch (e) { return {}; }
+        }
+
+        function saveShopExtraSchedule(shopSlug, extra) {
+            if (!shopSlug) return;
+            try {
+                const map = getShopExtraScheduleMap();
+                map[String(shopSlug).toLowerCase()] = extra;
+                localStorage.setItem('bf_shop_schedule_extra', JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        function getEffectiveShopSchedule(shop) {
+            if (!shop) return { lunch_start: '', lunch_end: '', closed_days: [0] };
+            const cached = getShopExtraScheduleMap()[String(shop.slug || '').toLowerCase()] || {};
+            const lunchStart = (shop.lunch_start !== undefined && shop.lunch_start !== null) ? shop.lunch_start : (cached.lunch_start || '');
+            const lunchEnd = (shop.lunch_end !== undefined && shop.lunch_end !== null) ? shop.lunch_end : (cached.lunch_end || '');
+            let closedDays = Array.isArray(shop.closed_days) ? shop.closed_days : (Array.isArray(cached.closed_days) ? cached.closed_days : [0]);
+            closedDays = closedDays.map(Number).filter(n => !isNaN(n));
+            return { lunch_start: lunchStart, lunch_end: lunchEnd, closed_days: closedDays };
+        }
+
+        function isShopClosedOnDate(isoDate, shop = activeShop) {
+            if (!isoDate || !shop) return false;
+            const d = new Date(`${isoDate}T12:00:00`);
+            if (isNaN(d.getTime())) return false;
+            const { closed_days } = getEffectiveShopSchedule(shop);
+            return closed_days.includes(d.getDay());
+        }
+
+        function getRequestedBookingDurationMin() {
+            const step = Math.max(Number(activeShop?.slot_interval_min) || 35, 15);
+            const chosen = shopServices.filter(s => selectedServiceIds.has(s.id));
+            if (chosen.length === 0) return step;
+            return Math.max(chosen.reduce((acc, s) => acc + Number(s.duration_min || step), 0), 15);
+        }
+
+        function checkSlotAvailability(slotTimeStr, durationMin = getRequestedBookingDurationMin()) {
+            if (!activeShop) return { available: false, reason: 'Indisponível' };
+            const slotStart = timeStrToMinutes(slotTimeStr);
+            if (slotStart === null) return { available: false, reason: 'Inválido' };
+
+            const step = Math.max(Number(activeShop.slot_interval_min) || 35, 15);
+            const closeMin = timeStrToMinutes(activeShop.close_time || '20:00') ?? (20 * 60);
+            const slotEnd = slotStart + Math.max(durationMin, 15);
+
+            // 1. Verifica se o horário de hoje já passou
+            if (selectedDate === getTodayISO()) {
+                const now = new Date();
+                const nowMin = now.getHours() * 60 + now.getMinutes();
+                if (slotStart <= nowMin) {
+                    return { available: false, reason: 'Horário já passou' };
+                }
+            }
+
+            // 2. Verifica se o serviço escolhido ultrapassa o horário de fechamento
+            if (slotEnd > closeMin + 15) {
+                return { available: false, reason: 'Ultrapassa fechamento' };
+            }
+
+            // 3. Verifica colisão com horário de almoço configurado
+            const sched = getEffectiveShopSchedule(activeShop);
+            const lunchStart = timeStrToMinutes(sched.lunch_start);
+            const lunchEnd = timeStrToMinutes(sched.lunch_end);
+            if (lunchStart !== null && lunchEnd !== null && lunchEnd > lunchStart) {
+                if (slotStart < lunchEnd && slotEnd > lunchStart) {
+                    return { available: false, reason: 'Almoço' };
+                }
+            }
+
+            // 4. Verifica sobreposição real de intervalo [apptStart, apptEnd) com agendamentos existentes da cadeira
+            const dayAppts = publicAppointments.filter(a =>
+                a.appointment_date === selectedDate &&
+                a.barber_id === selectedBarberId &&
+                a.status !== 'cancelado' &&
+                !a.is_walkin
+            );
+
+            for (const a of dayAppts) {
+                const apptStart = timeStrToMinutes(a.appointment_time);
+                if (apptStart === null) continue;
+                const apptDur = Number(a.total_duration_min) ||
+                    (a.services_json || []).reduce((sum, item) => sum + Number(item.duration_min || step), 0) ||
+                    step;
+                const apptEnd = apptStart + Math.max(apptDur, 15);
+
+                if (slotStart < apptEnd && slotEnd > apptStart) {
+                    return { available: false, reason: 'Ocupado' };
+                }
+            }
+
+            return { available: true, reason: '' };
         }
 
         function renderDateCarousel() {
@@ -4333,21 +4324,28 @@ $$;</pre>
                 const d = new Date(base);
                 d.setDate(base.getDate() + i);
                 const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const closed = isShopClosedOnDate(iso);
                 items.push({
                     iso,
+                    closed,
                     week: i === 0 ? 'HOJE' : weekNames[d.getDay()],
                     day: String(d.getDate()).padStart(2, '0'),
-                    month: monthNames[d.getMonth()]
+                    month: closed ? 'FOLGA' : monthNames[d.getMonth()]
                 });
             }
 
             document.getElementById('date-carousel').innerHTML = items.map(it => {
                 const isSel = it.iso === selectedDate;
+                const baseCls = isSel
+                    ? 'bg-brand-gradient border-transparent text-black shadow-lg scale-[1.03]'
+                    : (it.closed
+                        ? 'bg-carbon-950/50 border-zinc-900 text-zinc-500 opacity-75'
+                        : 'bg-carbon-950 border-zinc-800 text-zinc-300 hover:border-zinc-600');
                 return `
-                    <button type="button" onclick="selectBookingDate('${it.iso}')" class="shrink-0 w-16 py-2.5 rounded-2xl border text-center transition-all ${isSel ? 'bg-brand-gradient border-transparent text-black shadow-lg scale-[1.03]' : 'bg-carbon-950 border-zinc-800 text-zinc-300 hover:border-zinc-600'}">
+                    <button type="button" onclick="selectBookingDate('${it.iso}')" class="shrink-0 w-16 py-2.5 rounded-2xl border text-center transition-all ${baseCls}">
                         <span class="block text-[10px] font-extrabold uppercase ${isSel ? 'text-black/80' : 'text-zinc-500'}">${it.week}</span>
                         <span class="block font-display text-lg font-black leading-tight mt-0.5">${it.day}</span>
-                        <span class="block text-[10px] font-semibold ${isSel ? 'text-black/80' : 'text-zinc-500'}">${it.month}</span>
+                        <span class="block text-[9px] font-extrabold uppercase ${isSel ? 'text-black/80' : (it.closed ? 'text-red-400/80' : 'text-zinc-500')}">${it.month}</span>
                     </button>
                 `;
             }).join('');
@@ -4383,30 +4381,37 @@ $$;</pre>
 
         function renderTimeSlots() {
             if (!activeShop) return;
-            const slots = generateShopSlots();
+            const sched = getEffectiveShopSchedule(activeShop);
+            const lunchInfo = (sched.lunch_start && sched.lunch_end) ? ` • Almoço: ${sched.lunch_start} às ${sched.lunch_end}` : '';
             document.getElementById('schedule-window-hint').textContent =
-                `Funcionamento: ${activeShop.open_time} às ${activeShop.close_time} (intervalos de ${activeShop.slot_interval_min} min)`;
+                `Funcionamento: ${activeShop.open_time} às ${activeShop.close_time}${lunchInfo}`;
 
-            const occupiedSet = new Set(
-                publicAppointments
-                    .filter(a =>
-                        a.appointment_date === selectedDate &&
-                        a.barber_id === selectedBarberId &&
-                        a.status !== 'cancelado' &&
-                        !a.is_walkin
-                    )
-                    .map(a => a.appointment_time)
-            );
+            const container = document.getElementById('slots-grid-container');
+            if (isShopClosedOnDate(selectedDate)) {
+                selectedTime = '';
+                container.innerHTML = `
+                    <div class="bg-carbon-950 border border-red-500/35 rounded-2xl p-5 text-center space-y-1.5">
+                        <p class="font-display text-sm font-black text-red-400 uppercase">Barbearia Fechada neste Dia (Folga Semanal)</p>
+                        <p class="text-xs text-zinc-400">Escolha outra data disponível acima para ver os horários livres.</p>
+                    </div>
+                `;
+                return;
+            }
 
-            if (selectedTime && occupiedSet.has(selectedTime)) selectedTime = '';
+            const slots = generateShopSlots();
+            const reqDur = getRequestedBookingDurationMin();
 
-            document.getElementById('slots-grid-container').innerHTML = `
+            if (selectedTime && !checkSlotAvailability(selectedTime, reqDur).available) {
+                selectedTime = '';
+            }
+
+            container.innerHTML = `
                 <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
                     ${slots.map(t => {
-                        const busy = occupiedSet.has(t);
+                        const status = checkSlotAvailability(t, reqDur);
                         const isSel = selectedTime === t;
-                        if (busy) {
-                            return `<button type="button" disabled class="min-h-[44px] py-2.5 px-2 rounded-xl bg-carbon-950/40 border border-zinc-900 text-zinc-600 text-xs font-semibold line-through cursor-not-allowed">${t}</button>`;
+                        if (!status.available) {
+                            return `<button type="button" disabled title="${status.reason}" class="min-h-[44px] py-2 px-2 rounded-xl bg-carbon-950/40 border border-zinc-900 text-zinc-600 text-xs font-semibold line-through cursor-not-allowed">${t}</button>`;
                         }
                         return `<button type="button" onclick="pickTimeSlot('${t}')" class="min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-extrabold border transition-all ${isSel ? 'bg-brand-gradient border-transparent text-black shadow-md' : 'bg-carbon-950 border-zinc-800 text-zinc-200 hover:border-zinc-600'}">${t}</button>`;
                     }).join('')}
@@ -4477,9 +4482,21 @@ $$;</pre>
 
             if (!selectedBarberId) { showToast('Selecione o profissional!', 'error'); return; }
             if (chosen.length === 0) { showToast('Escolha pelo menos um corte ou serviço!', 'error'); return; }
+            if (isShopClosedOnDate(selectedDate)) {
+                showToast('A barbearia está fechada neste dia. Escolha outra data!', 'error');
+                return;
+            }
             if (!selectedDate || !selectedTime) {
                 showToast('Selecione um horário disponível na grade!', 'error');
                 document.getElementById('slots-grid-container').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            const slotCheck = checkSlotAvailability(selectedTime, getRequestedBookingDurationMin());
+            if (!slotCheck.available) {
+                showToast(`Horário indisponível (${slotCheck.reason}) para a duração selecionada. Escolha outro horário!`, 'error');
+                selectedTime = '';
+                renderTimeSlots();
+                updateBookingSummary();
                 return;
             }
             if (fullName.length < 2 || phone.length < 14) {
@@ -5290,12 +5307,18 @@ $$;</pre>
                 `;
             }).join('');
 
+            const schedExtra = getEffectiveShopSchedule(activeShop);
             document.getElementById('cfg-logo-url').value = activeShop.logo_url || '';
             document.getElementById('cfg-pix').value = activeShop.pix_key || '';
             document.getElementById('cfg-color').value = activeShop.primary_color || '#D4AF37';
             document.getElementById('cfg-open').value = activeShop.open_time || '09:00';
             document.getElementById('cfg-close').value = activeShop.close_time || '20:00';
             document.getElementById('cfg-interval').value = activeShop.slot_interval_min || 35;
+            document.getElementById('cfg-lunch-start').value = schedExtra.lunch_start || '';
+            document.getElementById('cfg-lunch-end').value = schedExtra.lunch_end || '';
+            document.querySelectorAll('.js-closed-day-cb').forEach(cb => {
+                cb.checked = schedExtra.closed_days.includes(Number(cb.value));
+            });
             document.getElementById('cfg-walkins').checked = activeShop.accepting_walkins !== false;
             lucide.createIcons();
         }
@@ -5468,6 +5491,7 @@ $$;</pre>
             const secret = getActiveShopSecret();
             if (!secret) return;
 
+            const closedDays = Array.from(document.querySelectorAll('.js-closed-day-cb:checked')).map(cb => Number(cb.value));
             const settings = {
                 logo_url: document.getElementById('cfg-logo-url').value.trim(),
                 pix_key: document.getElementById('cfg-pix').value.trim(),
@@ -5475,8 +5499,17 @@ $$;</pre>
                 open_time: document.getElementById('cfg-open').value,
                 close_time: document.getElementById('cfg-close').value,
                 slot_interval_min: parseInt(document.getElementById('cfg-interval').value, 10) || 35,
+                lunch_start: document.getElementById('cfg-lunch-start').value || '',
+                lunch_end: document.getElementById('cfg-lunch-end').value || '',
+                closed_days: closedDays,
                 accepting_walkins: document.getElementById('cfg-walkins').checked
             };
+
+            saveShopExtraSchedule(activeShop.slug, {
+                lunch_start: settings.lunch_start,
+                lunch_end: settings.lunch_end,
+                closed_days: settings.closed_days
+            });
 
             try {
                 if (isSupabaseConnected) {
@@ -5498,6 +5531,95 @@ $$;</pre>
             } catch (err) {
                 showToast(err.message || 'Erro ao salvar configurações.', 'error');
             }
+        }
+
+        // --- PLACA QR CODE DE BALCÃO DA BARBEARIA ---
+        function openShopQrPlateModal() {
+            if (!activeShop) return;
+            const shopUrl = `${window.location.origin}${window.location.pathname}?shop=${activeShop.slug}`;
+            document.getElementById('plate-shop-name').textContent = activeShop.name;
+            document.getElementById('plate-shop-subtitle').textContent = activeShop.subtitle || 'Qualidade em cada detalhe!';
+
+            const logoSlot = document.getElementById('plate-logo-slot');
+            if (activeShop.logo_url && activeShop.logo_url.trim() !== '') {
+                logoSlot.innerHTML = `<img src="${activeShop.logo_url}" alt="${activeShop.name}" class="w-full h-full object-contain rounded-xl"/>`;
+            } else if (activeShop.slug === 'jrcabelos') {
+                logoSlot.innerHTML = JR_CREST_SVG;
+            } else {
+                logoSlot.innerHTML = buildMonogramSVG(activeShop.ticket_prefix || 'BB', activeShop.primary_color || '#D4AF37');
+            }
+
+            const qrBox = document.getElementById('plate-qrcode-canvas');
+            qrBox.innerHTML = '';
+            new QRCode(qrBox, {
+                text: shopUrl,
+                width: 164,
+                height: 164,
+                colorDark: '#09090B',
+                colorLight: '#FFFFFF',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            const m = document.getElementById('shop-qr-plate-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeShopQrPlateModal() {
+            const m = document.getElementById('shop-qr-plate-modal');
+            if (!m) return;
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function printShopQrPlate() {
+            if (!activeShop) return;
+            const qrImg = document.querySelector('#plate-qrcode-canvas img');
+            const qrCanvas = document.querySelector('#plate-qrcode-canvas canvas');
+            const qrSrc = qrImg?.src || (qrCanvas ? qrCanvas.toDataURL('image/png') : '');
+            const primary = activeShop.primary_color || '#D4AF37';
+            const shopUrl = `${window.location.origin}${window.location.pathname}?shop=${activeShop.slug}`;
+
+            const win = window.open('', '_blank', 'width=520,height=720');
+            if (!win) {
+                showToast('Permita pop-ups no navegador para imprimir a Placa QR Code.', 'info');
+                return;
+            }
+            win.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Placa QR Code • ${activeShop.name}</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #09090B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; }
+  .plate { width: 340px; border: 4px solid ${primary}; border-radius: 28px; padding: 28px 22px; text-align: center; background: #101320; }
+  .badge { display: inline-block; padding: 5px 14px; border-radius: 999px; border: 1px solid ${primary}; color: ${primary}; font-size: 11px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; }
+  h1 { font-size: 26px; margin: 12px 0 4px; text-transform: uppercase; letter-spacing: 1px; }
+  p.sub { color: #A1A1AA; font-size: 13px; margin: 0 0 20px; }
+  .qr-wrap { background: #FFFFFF; padding: 16px; border-radius: 20px; display: inline-block; margin-bottom: 18px; }
+  .qr-wrap img { width: 200px; height: 200px; display: block; }
+  .cta { font-size: 14px; font-weight: bold; color: ${primary}; text-transform: uppercase; margin-bottom: 6px; }
+  .desc { font-size: 12px; color: #D4D4D8; line-height: 1.45; margin: 0 0 14px; }
+  .url { font-size: 10px; color: #71717A; word-break: break-all; }
+  @media print { body { background: #FFFFFF; } .plate { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+  <div class="plate">
+    <span class="badge">Agendamento &amp; Fila VIP</span>
+    <h1>${activeShop.name}</h1>
+    <p class="sub">${activeShop.subtitle || 'Qualidade em cada detalhe!'}</p>
+    <div class="qr-wrap"><img src="${qrSrc}" alt="QR Code"></div>
+    <div class="cta">Aponte a câmera do celular</div>
+    <p class="desc">Escolha seu barbeiro, marque seu horário e acompanhe sua vez na fila ao vivo sem espera!</p>
+    <div class="url">${shopUrl}</div>
+  </div>
+</body>
+</html>`);
+            win.document.close();
+            setTimeout(() => { try { win.focus(); win.print(); } catch (e) {} }, 400);
+        }
         }
 
         // --- UI HELPERS ---
@@ -5970,12 +6092,47 @@ $$;</pre>
             const modalTitle = document.getElementById('pwa-modal-app-name');
             if (modalTitle) modalTitle.textContent = shop?.name ? `Instalar ${shop.name}` : 'Instalar Aplicativo no Celular';
 
-            if (shop?.logo_url && shop.logo_url.trim() !== '') {
+            const customIcon = (shop?.logo_url && shop.logo_url.trim() !== '') ? shop.logo_url.trim() : '';
+            if (customIcon) {
                 ['pwa-banner-icon', 'pwa-modal-icon'].forEach(id => {
                     const img = document.getElementById(id);
-                    if (img) img.src = shop.logo_url;
+                    if (img) img.src = customIcon;
                 });
+                const appleLink = document.getElementById('pwa-apple-icon-link');
+                const favLink = document.getElementById('pwa-favicon-link');
+                if (appleLink) appleLink.href = customIcon;
+                if (favLink) favLink.href = customIcon;
             }
+
+            // Atualiza dinamicamente o manifest do PWA com o nome e o link (?shop=slug) da barbearia ativa
+            try {
+                const startUrl = new URL(window.location.href.split('#')[0]);
+                if (shop?.slug) startUrl.searchParams.set('shop', shop.slug);
+                startUrl.searchParams.delete('ticket');
+
+                const iconUrl = customIcon || new URL('./icons/icon-512.png', window.location.href).href;
+                const dynManifest = {
+                    id: shop?.slug ? `./?shop=${shop.slug}` : './',
+                    name: shop?.name ? `${shop.name} • Agendamento & Fila VIP` : 'Barber VIP • Agendamento & Fila Digital',
+                    short_name: appName.slice(0, 15),
+                    description: shop?.subtitle || 'Agende seu corte online e acompanhe a fila ao vivo.',
+                    lang: 'pt-BR',
+                    start_url: startUrl.toString(),
+                    scope: './',
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#09090B',
+                    theme_color: '#09090B',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const mLink = document.getElementById('pwa-manifest-link');
+                if (mLink && location.protocol !== 'file:') {
+                    mLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(dynManifest));
+                }
+            } catch (e) {}
         }
 
         function applyEmbeddedIconFallbacks() {

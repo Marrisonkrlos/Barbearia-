@@ -1,5 +1,5 @@
-// Service Worker Oficial — Barber VIP PWA (Compatível com GitHub Pages & Supabase Realtime)
-const CACHE_NAME = 'barber-vip-pwa-v5';
+// Service Worker Oficial — Barber VIP PWA Comercial (GitHub Pages & Supabase Realtime)
+const CACHE_NAME = 'barber-vip-pwa-v6';
 const APP_SHELL = [
   './',
   './index.html',
