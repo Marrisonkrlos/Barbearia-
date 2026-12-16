@@ -709,6 +709,13 @@
                         </span>
                         <span id="sidebar-sql-alert-dot" class="hidden w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
                     </button>
+
+                    <button type="button" id="mnav-reset" onclick="switchMasterSection('reset')" class="master-nav-link">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4 text-red-400 shrink-0"></i>
+                            <span>Reiniciar Caixa / Sistema</span>
+                        </span>
+                    </button>
                 </div>
 
                 <!-- Atalho Rápido: Entrar e Configurar Unidade -->
@@ -969,6 +976,135 @@ END $$;</pre>
                     </div>
 
                     <div class="pt-4 border-t border-zinc-800 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-white">SQL Fluxo de Caixa + Reset Exclusivo Master</h4>
+                                <p class="text-xs text-zinc-400">Cria a tabela <code class="text-brand">cash_transactions</code>, o campo <code class="text-brand">payment_method</code> (Pix/Dinheiro/Cartão) e as funções seguras do Master:</p>
+                            </div>
+                            <button type="button" onclick="copyCashFlowSql()" class="py-2.5 px-4 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-extrabold text-xs uppercase tracking-wider shrink-0 flex items-center gap-2">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                <span>Copiar SQL Caixa &amp; Reset</span>
+                            </button>
+                        </div>
+
+                        <pre id="master-cashflow-sql-code" class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 text-[11px] font-mono text-zinc-300 overflow-x-auto leading-relaxed">ALTER TABLE public.appointments
+  ADD COLUMN IF NOT EXISTS payment_method TEXT DEFAULT 'pix';
+
+CREATE TABLE IF NOT EXISTS public.cash_transactions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  barbershop_id UUID NOT NULL REFERENCES public.barbershops(id) ON DELETE CASCADE,
+  appointment_id UUID NULL REFERENCES public.appointments(id) ON DELETE SET NULL,
+  tx_type TEXT NOT NULL CHECK (tx_type IN ('entrada', 'saida')),
+  category TEXT NOT NULL DEFAULT 'Serviços',
+  description TEXT NOT NULL,
+  payment_method TEXT NOT NULL DEFAULT 'pix',
+  amount NUMERIC(10,2) NOT NULL DEFAULT 0,
+  tx_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  created_by TEXT DEFAULT 'barbeiro',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.cash_transactions ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "cash_public_read" ON public.cash_transactions;
+CREATE POLICY "cash_public_read" ON public.cash_transactions FOR SELECT USING (true);
+
+CREATE OR REPLACE FUNCTION public.barber_manage_cash(
+  p_slug TEXT,
+  p_pin TEXT,
+  p_action TEXT,
+  p_payload JSONB DEFAULT '{}'::jsonb
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+  v_shop RECORD;
+  v_is_master BOOLEAN := FALSE;
+  v_new_id UUID;
+BEGIN
+  SELECT * INTO v_shop FROM public.barbershops WHERE LOWER(slug) = LOWER(TRIM(p_slug)) LIMIT 1;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Barbearia não encontrada.';
+  END IF;
+
+  IF TRIM(p_pin) = '2026' THEN
+    v_is_master := TRUE;
+  ELSIF TRIM(COALESCE(v_shop.admin_pin, '1234')) <> TRIM(p_pin) THEN
+    RAISE EXCEPTION 'Acesso negado.';
+  END IF;
+
+  IF p_action = 'list' THEN
+    RETURN COALESCE((
+      SELECT jsonb_agg(row_to_json(t) ORDER BY t.tx_date DESC, t.created_at DESC)
+      FROM public.cash_transactions t
+      WHERE t.barbershop_id = v_shop.id
+    ), '[]'::jsonb);
+  ELSIF p_action = 'add' THEN
+    INSERT INTO public.cash_transactions (
+      barbershop_id, appointment_id, tx_type, category, description, payment_method, amount, tx_date, created_by
+    ) VALUES (
+      v_shop.id,
+      NULLIF(p_payload-&gt;&gt;'appointment_id', '')::uuid,
+      COALESCE(p_payload-&gt;&gt;'tx_type', 'saida'),
+      COALESCE(p_payload-&gt;&gt;'category', 'Outros'),
+      COALESCE(p_payload-&gt;&gt;'description', 'Lançamento'),
+      COALESCE(p_payload-&gt;&gt;'payment_method', 'pix'),
+      COALESCE((p_payload-&gt;&gt;'amount')::numeric, 0),
+      COALESCE(NULLIF(p_payload-&gt;&gt;'tx_date', '')::date, CURRENT_DATE),
+      COALESCE(p_payload-&gt;&gt;'created_by', 'barbeiro')
+    )
+    RETURNING id INTO v_new_id;
+    RETURN jsonb_build_object('ok', true, 'id', v_new_id);
+  ELSIF p_action = 'delete' THEN
+    DELETE FROM public.cash_transactions
+    WHERE id = (p_payload-&gt;&gt;'id')::uuid AND barbershop_id = v_shop.id;
+    RETURN jsonb_build_object('ok', true);
+  END IF;
+
+  RETURN jsonb_build_object('ok', false);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.master_reset_system(
+  p_email TEXT,
+  p_pin TEXT,
+  p_mode TEXT,
+  p_shop_id UUID DEFAULT NULL
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+BEGIN
+  IF LOWER(TRIM(COALESCE(p_email, ''))) NOT IN ('marrison krlos', 'marrisonkrlos', 'marrison', 'marrison.krlos', 'marrison.krlos@master.dev')
+     OR TRIM(COALESCE(p_pin, '')) <> '2026' THEN
+    RAISE EXCEPTION 'Apenas Marrison Krlos (Master) pode deletar ou reiniciar o caixa/sistema.';
+  END IF;
+
+  IF p_mode = 'reset_cash_shop' AND p_shop_id IS NOT NULL THEN
+    DELETE FROM public.cash_transactions WHERE barbershop_id = p_shop_id;
+    DELETE FROM public.appointments WHERE barbershop_id = p_shop_id AND status = 'concluido';
+  ELSIF p_mode = 'reset_cash_all' THEN
+    DELETE FROM public.cash_transactions;
+    DELETE FROM public.appointments WHERE status = 'concluido';
+  ELSIF p_mode = 'reset_queue_shop' AND p_shop_id IS NOT NULL THEN
+    DELETE FROM public.appointments WHERE barbershop_id = p_shop_id;
+  ELSIF p_mode = 'reset_queue_all' THEN
+    DELETE FROM public.appointments;
+  ELSIF p_mode = 'factory_reset' THEN
+    DELETE FROM public.cash_transactions;
+    DELETE FROM public.appointments;
+    DELETE FROM public.barbershops WHERE LOWER(slug) <> 'jrcabelos';
+  END IF;
+
+  RETURN jsonb_build_object('ok', true, 'mode', p_mode);
+END;
+$$;</pre>
+                    </div>
+
+                    <div class="pt-4 border-t border-zinc-800 space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="flex items-start gap-3">
                                 <div class="w-10 h-10 rounded-2xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
@@ -982,6 +1118,91 @@ END $$;</pre>
                             <button type="button" onclick="triggerPwaInstall()" class="js-pwa-install-btn py-2.5 px-4 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shrink-0 flex items-center justify-center gap-2 shadow">
                                 <i data-lucide="download" class="w-4 h-4"></i>
                                 <span>Testar Instalação</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLOCO 4: REINICIAR CAIXA & SISTEMA (EXCLUSIVO PERFIL MASTER MARRISON KRLOS) -->
+            <div id="master-reset-wrapper" class="hidden space-y-5">
+                <div class="vip-card rounded-3xl p-5 sm:p-6 border border-red-500/40 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-red-500/15 border border-red-500/40 text-red-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="font-display text-base font-black text-white uppercase">Controle de Reinicialização Master</h3>
+                                    <span class="px-2 py-0.5 rounded-md bg-brand-soft border border-brand text-brand text-[10px] font-extrabold uppercase">Exclusivo Marrison Krlos</span>
+                                </div>
+                                <p class="text-xs text-zinc-400 mt-0.5">Apenas o seu perfil Master possui permissão para deletar registros e reiniciar o caixa ou o sistema.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Seletor de Alvo (Barbearia Específica ou Todo o SaaS) -->
+                    <div class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <label for="master-reset-target-shop" class="block text-xs font-extrabold text-white uppercase">Unidade Alvo da Operação</label>
+                            <p class="text-[11px] text-zinc-400">Escolha uma barbearia específica ou aplique em todas as barbearias da plataforma.</p>
+                        </div>
+                        <select id="master-reset-target-shop" class="w-full sm:w-72 h-11 bg-carbon-900 border border-brand rounded-xl px-3.5 text-xs font-bold text-white outline-none cursor-pointer">
+                            <option value="all">🌐 Todas as Barbearias (Global)</option>
+                        </select>
+                    </div>
+
+                    <!-- 3 Cards de Ação Segura -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Opção 1: Zerar / Reiniciar Fluxo de Caixa -->
+                        <div class="bg-carbon-950 border border-amber-500/35 rounded-2xl p-5 flex flex-col justify-between gap-4">
+                            <div class="space-y-2">
+                                <div class="w-10 h-10 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center">
+                                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-display text-sm font-black text-white uppercase">1. Zerar / Reiniciar Caixa</h4>
+                                <p class="text-xs text-zinc-400 leading-relaxed">
+                                    Apaga todas as despesas, entradas manuais e atendimentos concluídos do histórico financeiro, zerando o saldo do caixa para um novo ciclo.
+                                </p>
+                            </div>
+                            <button type="button" onclick="confirmMasterSystemReset('cash')" class="w-full h-11 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                <span>Reiniciar Caixa</span>
+                            </button>
+                        </div>
+
+                        <!-- Opção 2: Limpar Agenda & Fila -->
+                        <div class="bg-carbon-950 border border-amber-500/35 rounded-2xl p-5 flex flex-col justify-between gap-4">
+                            <div class="space-y-2">
+                                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center">
+                                    <i data-lucide="calendar-x" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-display text-sm font-black text-white uppercase">2. Reiniciar Agenda &amp; Fila</h4>
+                                <p class="text-xs text-zinc-400 leading-relaxed">
+                                    Remove todos os agendamentos (aguardando, na cadeira, química e concluídos) e reinicia a contagem de tickets (#101), mantendo serviços e equipe.
+                                </p>
+                            </div>
+                            <button type="button" onclick="confirmMasterSystemReset('queue')" class="w-full h-11 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                <span>Limpar Agenda &amp; Fila</span>
+                            </button>
+                        </div>
+
+                        <!-- Opção 3: Reset Total do Sistema -->
+                        <div class="bg-carbon-950 border border-red-500/45 rounded-2xl p-5 flex flex-col justify-between gap-4">
+                            <div class="space-y-2">
+                                <div class="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/40 text-red-400 flex items-center justify-center">
+                                    <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-display text-sm font-black text-red-400 uppercase">3. Reset Geral do Sistema</h4>
+                                <p class="text-xs text-zinc-400 leading-relaxed">
+                                    Deleta todo o caixa, toda a agenda, clientes cadastrados e lojas extras, restaurando o sistema limpo apenas com a unidade <strong>JR CABELOS</strong>.
+                                </p>
+                            </div>
+                            <button type="button" onclick="confirmMasterSystemReset('factory')" class="w-full h-11 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-300 font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition">
+                                <i data-lucide="power" class="w-4 h-4"></i>
+                                <span>Resetar Sistema</span>
                             </button>
                         </div>
                     </div>
@@ -1482,24 +1703,29 @@ END $$;</pre>
                 </div>
             </div>
 
-            <!-- Sub-Navegação do Painel (4 Telas Dedicadas e Organizadas) -->
-            <div class="bg-carbon-900/95 p-1.5 rounded-2xl border border-zinc-800 grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2">
-                <button type="button" id="adm-subtab-agenda" onclick="switchAdminSubTab('agenda')" class="h-11 px-2.5 sm:px-4 rounded-xl font-display text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap bg-brand-gradient text-black shadow-md">
+            <!-- Sub-Navegação do Painel (5 Telas Dedicadas e Organizadas) -->
+            <div class="bg-carbon-900/95 p-1.5 rounded-2xl border border-zinc-800 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 sm:gap-2">
+                <button type="button" id="adm-subtab-agenda" onclick="switchAdminSubTab('agenda')" class="h-11 px-2.5 sm:px-3.5 rounded-xl font-display text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap bg-brand-gradient text-black shadow-md">
                     <i data-lucide="calendar-clock" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
                     <span class="truncate">Agenda &amp; Fila</span>
-                    <span id="adm-badge-agenda" class="px-1.5 sm:px-2 py-0.5 rounded-md bg-black/20 text-black text-[10px] font-extrabold shrink-0">0</span>
+                    <span id="adm-badge-agenda" class="px-1.5 py-0.5 rounded-md bg-black/20 text-black text-[10px] font-extrabold shrink-0">0</span>
                 </button>
-                <button type="button" id="adm-subtab-servicos" onclick="switchAdminSubTab('servicos')" class="h-11 px-2.5 sm:px-4 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
+                <button type="button" id="adm-subtab-caixa" onclick="switchAdminSubTab('caixa')" class="h-11 px-2.5 sm:px-3.5 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
+                    <i data-lucide="wallet" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+                    <span class="truncate">Fluxo de Caixa</span>
+                    <span id="adm-badge-caixa" class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold shrink-0">R$ 0</span>
+                </button>
+                <button type="button" id="adm-subtab-servicos" onclick="switchAdminSubTab('servicos')" class="h-11 px-2.5 sm:px-3.5 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
                     <i data-lucide="scissors" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
                     <span class="truncate">Serviços</span>
-                    <span id="adm-badge-servicos" class="px-1.5 sm:px-2 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold shrink-0">0</span>
+                    <span id="adm-badge-servicos" class="px-1.5 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold shrink-0">0</span>
                 </button>
-                <button type="button" id="adm-subtab-equipe" onclick="switchAdminSubTab('equipe')" class="h-11 px-2.5 sm:px-4 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
+                <button type="button" id="adm-subtab-equipe" onclick="switchAdminSubTab('equipe')" class="h-11 px-2.5 sm:px-3.5 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
                     <i data-lucide="users" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
                     <span class="truncate">Equipe</span>
-                    <span id="adm-badge-equipe" class="px-1.5 sm:px-2 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold shrink-0">1</span>
+                    <span id="adm-badge-equipe" class="px-1.5 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold shrink-0">1</span>
                 </button>
-                <button type="button" id="adm-subtab-config" onclick="switchAdminSubTab('config')" class="h-11 px-2.5 sm:px-4 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
+                <button type="button" id="adm-subtab-config" onclick="switchAdminSubTab('config')" class="col-span-2 sm:col-span-1 h-11 px-2.5 sm:px-3.5 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5">
                     <i data-lucide="settings" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
                     <span class="truncate">Ajustes</span>
                 </button>
@@ -1581,6 +1807,183 @@ END $$;</pre>
                     </div>
 
                     <div id="admin-appointments-list" class="p-4 sm:p-5 space-y-2.5"></div>
+                </div>
+            </div>
+
+            <!-- TELA DE FLUXO DE CAIXA COMPLETO (ABA DEDICADA) -->
+            <div id="admin-panel-caixa" class="hidden space-y-5">
+                <!-- Barra Superior do Fluxo de Caixa: Período + Botão Exclusivo Master -->
+                <div class="vip-card rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="font-display text-base sm:text-lg font-black text-white uppercase">Fluxo de Caixa &amp; Fechamento</h3>
+                            <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold uppercase">Sincronizado</span>
+                        </div>
+                        <p class="text-xs text-zinc-400 mt-0.5">Entradas automáticas dos cortes concluídos + controle de despesas e formas de pagamento.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1 bg-carbon-950 p-1 rounded-xl border border-zinc-800 overflow-x-auto no-scrollbar max-w-full">
+                            <button type="button" id="cf-period-today" onclick="setCashPeriod('today')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap shrink-0 bg-brand-gradient text-black">Hoje</button>
+                            <button type="button" id="cf-period-week" onclick="setCashPeriod('week')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white">7 Dias</button>
+                            <button type="button" id="cf-period-month" onclick="setCashPeriod('month')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white">Este Mês</button>
+                            <button type="button" id="cf-period-all" onclick="setCashPeriod('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white">Tudo</button>
+                        </div>
+
+                        <!-- BOTÃO VISÍVEL APENAS PARA O MASTER MARRISON KRLOS -->
+                        <button type="button" id="btn-master-reset-shop-caixa" onclick="confirmMasterResetCurrentShopCash()" class="hidden h-9 px-3.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/45 text-red-300 font-display font-extrabold text-[11px] uppercase tracking-wider whitespace-nowrap items-center gap-1.5 transition">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>👑 Zerar Caixa</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 KPIs Financeiros do Fluxo de Caixa -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="vip-card rounded-2xl p-4 h-24 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Entradas (Receitas)</p>
+                            <p id="cf-kpi-in" class="font-display text-xl font-black text-emerald-400 mt-0.5 truncate">R$ 0,00</p>
+                        </div>
+                    </div>
+
+                    <div class="vip-card rounded-2xl p-4 h-24 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Saídas (Despesas)</p>
+                            <p id="cf-kpi-out" class="font-display text-xl font-black text-red-400 mt-0.5 truncate">R$ 0,00</p>
+                        </div>
+                    </div>
+
+                    <div class="vip-card rounded-2xl p-4 h-24 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                            <i data-lucide="wallet" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Saldo Líquido</p>
+                            <p id="cf-kpi-net" class="font-display text-xl font-black text-brand mt-0.5 truncate">R$ 0,00</p>
+                        </div>
+                    </div>
+
+                    <div class="vip-card rounded-2xl p-4 flex flex-col justify-center gap-1.5">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Entradas por Pagamento</p>
+                        <div class="grid grid-cols-3 gap-1.5 text-center">
+                            <div class="bg-carbon-950 border border-zinc-800 rounded-lg px-1.5 py-1">
+                                <span class="block text-[9px] font-bold text-zinc-400 uppercase">Pix</span>
+                                <span id="cf-pay-pix" class="block font-display text-[11px] font-black text-emerald-400 truncate">R$ 0</span>
+                            </div>
+                            <div class="bg-carbon-950 border border-zinc-800 rounded-lg px-1.5 py-1">
+                                <span class="block text-[9px] font-bold text-zinc-400 uppercase">Dinheiro</span>
+                                <span id="cf-pay-dinheiro" class="block font-display text-[11px] font-black text-brand truncate">R$ 0</span>
+                            </div>
+                            <div class="bg-carbon-950 border border-zinc-800 rounded-lg px-1.5 py-1">
+                                <span class="block text-[9px] font-bold text-zinc-400 uppercase">Cartão</span>
+                                <span id="cf-pay-cartao" class="block font-display text-[11px] font-black text-sky-400 truncate">R$ 0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Principal: Lançamento Manual (4 cols) + Extrato Detalhado (8 cols) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Formulário de Lançamento Manual -->
+                    <div class="lg:col-span-4 lg:sticky lg:top-24 vip-card rounded-3xl p-5 sm:p-6 space-y-4">
+                        <div class="border-b border-zinc-800 pb-3.5">
+                            <h3 class="font-display text-base font-black text-white uppercase">Lançar no Caixa</h3>
+                            <p class="text-xs text-zinc-400 mt-0.5">Registre despesas da barbearia ou vendas avulsas</p>
+                        </div>
+
+                        <form id="cash-tx-form" onsubmit="submitCashTransaction(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Tipo de Movimentação *</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="cf-type" value="saida" checked class="peer sr-only">
+                                        <div class="h-10 rounded-xl bg-carbon-950 border border-zinc-800 peer-checked:border-red-500 peer-checked:bg-red-500/15 peer-checked:text-red-300 text-zinc-400 font-display font-extrabold text-xs uppercase flex items-center justify-center gap-1.5 transition">
+                                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                                            <span>Saída / Despesa</span>
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="cf-type" value="entrada" class="peer sr-only">
+                                        <div class="h-10 rounded-xl bg-carbon-950 border border-zinc-800 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/15 peer-checked:text-emerald-300 text-zinc-400 font-display font-extrabold text-xs uppercase flex items-center justify-center gap-1.5 transition">
+                                            <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i>
+                                            <span>Entrada Extra</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Descrição *</label>
+                                <input type="text" id="cf-desc" required placeholder="Ex: Pó descolorante, Lâminas, Energia..." class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 text-xs text-white outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Valor (R$) *</label>
+                                    <input type="number" id="cf-amount" required min="0.50" step="0.50" placeholder="35.00" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 text-xs text-white outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Data *</label>
+                                    <input type="date" id="cf-date" required class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 text-xs text-white outline-none [color-scheme:dark]">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Categoria</label>
+                                    <select id="cf-category" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-2.5 text-xs text-white outline-none">
+                                        <option value="Produtos & Química">Produtos &amp; Química</option>
+                                        <option value="Descartáveis & Navalhas">Navalhas &amp; Descartáveis</option>
+                                        <option value="Contas Fixas">Contas Fixas (Luz/Água)</option>
+                                        <option value="Comissão / Vale">Comissão / Vale</option>
+                                        <option value="Venda de Produtos">Venda de Produtos</option>
+                                        <option value="Outros">Outros</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Pagamento</label>
+                                    <select id="cf-payment" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-2.5 text-xs text-white outline-none">
+                                        <option value="pix">Pix</option>
+                                        <option value="dinheiro">Dinheiro</option>
+                                        <option value="cartao">Cartão</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full h-11 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shadow-lg hover:brightness-110 transition flex items-center justify-center gap-2">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                <span>Registrar no Caixa</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Extrato Detalhado -->
+                    <div class="lg:col-span-8 vip-card rounded-3xl overflow-hidden">
+                        <div class="p-5 border-b border-zinc-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-display text-base font-black text-white uppercase">Extrato de Movimentações</h3>
+                                <p class="text-xs text-zinc-400 mt-0.5">Cortes concluídos e lançamentos manuais ordenados por data</p>
+                            </div>
+
+                            <div class="flex items-center gap-1 bg-carbon-950 p-1 rounded-xl border border-zinc-800 overflow-x-auto no-scrollbar max-w-full">
+                                <button type="button" id="cf-typefilter-all" onclick="setCashTypeFilter('all')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap shrink-0 bg-brand-gradient text-black">Todos</button>
+                                <button type="button" id="cf-typefilter-entrada" onclick="setCashTypeFilter('entrada')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white">Entradas</button>
+                                <button type="button" id="cf-typefilter-saida" onclick="setCashTypeFilter('saida')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white">Saídas</button>
+                                <button type="button" id="cf-typefilter-pix" onclick="setCashTypeFilter('pix')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white">Pix</button>
+                                <button type="button" id="cf-typefilter-dinheiro" onclick="setCashTypeFilter('dinheiro')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white">Dinheiro</button>
+                                <button type="button" id="cf-typefilter-cartao" onclick="setCashTypeFilter('cartao')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white">Cartão</button>
+                            </div>
+                        </div>
+
+                        <div id="cash-ledger-list" class="p-4 sm:p-5 space-y-2.5"></div>
+                    </div>
                 </div>
             </div>
 
@@ -1814,6 +2217,54 @@ END $$;</pre>
                         </button>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL RÁPIDO: FORMA DE PAGAMENTO AO CONCLUIR CORTE -->
+    <div id="payment-method-modal" class="fixed inset-0 z-[88] hidden items-center justify-center bg-black/90 backdrop-blur-md p-4">
+        <div class="vip-card rounded-3xl max-w-sm w-full p-6 border border-brand shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="badge-dollar-sign" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-display text-base font-black text-white uppercase truncate">Receber &amp; Concluir</h3>
+                        <p id="pm-client-summary" class="text-xs text-zinc-400 truncate">Cliente • R$ 0,00</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePaymentMethodModal()" class="w-8 h-8 rounded-full bg-carbon-950 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-zinc-300">Selecione a forma de pagamento para lançar automaticamente no <strong>Fluxo de Caixa</strong>:</p>
+
+            <div class="grid grid-cols-1 gap-2.5">
+                <button type="button" onclick="confirmCompleteWithPayment('pix')" class="h-12 px-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/45 text-emerald-300 font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition">
+                    <span class="flex items-center gap-2.5">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i>
+                        <span>Pix</span>
+                    </span>
+                    <span class="text-[10px] font-bold uppercase opacity-80">Confirmar &rarr;</span>
+                </button>
+
+                <button type="button" onclick="confirmCompleteWithPayment('dinheiro')" class="h-12 px-4 rounded-2xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition">
+                    <span class="flex items-center gap-2.5">
+                        <i data-lucide="banknote" class="w-4 h-4"></i>
+                        <span>Dinheiro (Espécie)</span>
+                    </span>
+                    <span class="text-[10px] font-bold uppercase opacity-80">Confirmar &rarr;</span>
+                </button>
+
+                <button type="button" onclick="confirmCompleteWithPayment('cartao')" class="h-12 px-4 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/45 text-sky-300 font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition">
+                    <span class="flex items-center gap-2.5">
+                        <i data-lucide="credit-card" class="w-4 h-4"></i>
+                        <span>Cartão (Crédito / Débito)</span>
+                    </span>
+                    <span class="text-[10px] font-bold uppercase opacity-80">Confirmar &rarr;</span>
+                </button>
             </div>
         </div>
     </div>
@@ -2713,7 +3164,7 @@ END $$;</pre>
             activeMasterSection = section;
             toggleMasterSidebar(false);
 
-            ['overview', 'shops', 'db'].forEach(sec => {
+            ['overview', 'shops', 'db', 'reset'].forEach(sec => {
                 const btn = document.getElementById(`mnav-${sec}`);
                 if (btn) btn.classList.toggle('active', sec === section);
             });
@@ -2721,29 +3172,167 @@ END $$;</pre>
             const kpisEl = document.getElementById('master-kpis-wrapper');
             const shopsEl = document.getElementById('master-shops-wrapper');
             const dbEl = document.getElementById('master-db-wrapper');
+            const resetEl = document.getElementById('master-reset-wrapper');
             const titleEl = document.getElementById('master-header-title');
             const descEl = document.getElementById('master-header-desc');
+
+            kpisEl.classList.add('hidden');
+            shopsEl.classList.add('hidden');
+            dbEl.classList.add('hidden');
+            if (resetEl) resetEl.classList.add('hidden');
 
             if (section === 'overview') {
                 kpisEl.classList.remove('hidden');
                 shopsEl.classList.remove('hidden');
-                dbEl.classList.add('hidden');
                 titleEl.innerHTML = `VISÃO GLOBAL <span class="text-brand">DAS BARBEARIAS</span>`;
                 descEl.textContent = 'Gerencie unidades clientes, credenciais de barbeiros e acompanhe o faturamento no mesmo padrão VIP.';
             } else if (section === 'shops') {
-                kpisEl.classList.add('hidden');
                 shopsEl.classList.remove('hidden');
-                dbEl.classList.add('hidden');
                 titleEl.innerHTML = `BARBEARIAS <span class="text-brand">CLIENTES</span>`;
                 descEl.textContent = 'Controle assinaturas, credenciais @login dos barbeiros e entre para configurar qualquer unidade.';
             } else if (section === 'db') {
-                kpisEl.classList.add('hidden');
-                shopsEl.classList.add('hidden');
                 dbEl.classList.remove('hidden');
                 titleEl.innerHTML = `BANCO & <span class="text-brand">SINCRONIZAÇÃO</span>`;
                 descEl.textContent = 'Conexão Supabase Realtime e utilitário rápido de atualização de colunas SQL.';
+            } else if (section === 'reset') {
+                if (resetEl) resetEl.classList.remove('hidden');
+                populateMasterResetTargetSelector();
+                titleEl.innerHTML = `REINICIAR <span class="text-brand">CAIXA &amp; SISTEMA</span>`;
+                descEl.textContent = 'Área exclusiva de Marrison Krlos para zerar o caixa, limpar agenda ou reiniciar o sistema.';
             }
             lucide.createIcons();
+        }
+
+        function copyCashFlowSql() {
+            const sqlEl = document.getElementById('master-cashflow-sql-code');
+            if (!sqlEl) return;
+            copyToClipboard(sqlEl.textContent, 'SQL do Fluxo de Caixa e Reset Master copiado! Cole no SQL Editor do Supabase.');
+        }
+
+        function populateMasterResetTargetSelector() {
+            const sel = document.getElementById('master-reset-target-shop');
+            if (!sel) return;
+            const prev = sel.value || 'all';
+            sel.innerHTML = `
+                <option value="all">🌐 Todas as Barbearias (Global)</option>
+                ${allShops.map(s => `<option value="${s.id}">${s.name} (@${normalizeUsername(s.barber_username || s.slug)})</option>`).join('')}
+            `;
+            if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+        }
+
+        function confirmMasterSystemReset(kind) {
+            if (!currentUser || currentUser.role !== 'master') {
+                showToast('Acesso restrito exclusivamente ao Master Marrison Krlos.', 'error');
+                return;
+            }
+            const targetVal = document.getElementById('master-reset-target-shop')?.value || 'all';
+            const targetShop = targetVal !== 'all' ? allShops.find(s => s.id === targetVal) : null;
+            const targetLabel = targetShop ? `da barbearia "${targetShop.name}"` : 'de TODAS as barbearias';
+
+            if (kind === 'cash') {
+                const mode = targetShop ? 'reset_cash_shop' : 'reset_cash_all';
+                showConfirm(
+                    '👑 Reiniciar / Zerar Fluxo de Caixa',
+                    `Confirma zerar todo o Fluxo de Caixa (despesas, entradas manuais e atendimentos concluídos) ${targetLabel}? Serviços e cadastros serão mantidos.`,
+                    () => executeMasterReset(mode, targetShop?.id || null)
+                );
+            } else if (kind === 'queue') {
+                const mode = targetShop ? 'reset_queue_shop' : 'reset_queue_all';
+                showConfirm(
+                    '👑 Reiniciar Agenda & Fila',
+                    `Confirma deletar TODOS os agendamentos e tickets da fila ${targetLabel} e reiniciar a numeração do zero?`,
+                    () => executeMasterReset(mode, targetShop?.id || null)
+                );
+            } else if (kind === 'factory') {
+                showConfirm(
+                    '👑 Reset Geral do Sistema (Fábrica)',
+                    'ATENÇÃO: Isso vai deletar todo o Fluxo de Caixa, toda a Agenda, clientes cadastrados e barbearias extras, mantendo apenas a JR CABELOS e seu acesso Master. Deseja continuar?',
+                    () => executeMasterReset('factory_reset', null)
+                );
+            }
+        }
+
+        function confirmMasterResetCurrentShopCash() {
+            if (!currentUser || currentUser.role !== 'master' || !activeShop) {
+                showToast('Ação exclusiva do Master Marrison Krlos.', 'error');
+                return;
+            }
+            showConfirm(
+                `👑 Zerar Caixa • ${activeShop.name}`,
+                `Deseja deletar todas as movimentações do Fluxo de Caixa e atendimentos concluídos da unidade "${activeShop.name}"?`,
+                () => executeMasterReset('reset_cash_shop', activeShop.id)
+            );
+        }
+
+        async function executeMasterReset(mode, shopId) {
+            if (!currentUser || currentUser.role !== 'master') return;
+            try {
+                if (isSupabaseConnected) {
+                    const { error } = await sb.rpc('master_reset_system', {
+                        p_email: currentUser.login,
+                        p_pin: currentUser.secret,
+                        p_mode: mode,
+                        p_shop_id: shopId
+                    });
+
+                    // Fallback direto caso a RPC master_reset_system ainda não tenha sido rodada no SQL Editor
+                    if (error) {
+                        console.warn('Fallback direto para reset Master:', error.message);
+                        if (mode === 'reset_cash_shop' && shopId) {
+                            await sb.from('cash_transactions').delete().eq('barbershop_id', shopId);
+                            await sb.from('appointments').delete().eq('barbershop_id', shopId).eq('status', 'concluido');
+                        } else if (mode === 'reset_cash_all') {
+                            await sb.from('cash_transactions').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+                            await sb.from('appointments').delete().eq('status', 'concluido');
+                        } else if (mode === 'reset_queue_shop' && shopId) {
+                            await sb.from('appointments').delete().eq('barbershop_id', shopId);
+                        } else if (mode === 'reset_queue_all') {
+                            await sb.from('appointments').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+                        } else if (mode === 'factory_reset') {
+                            await sb.from('cash_transactions').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+                            await sb.from('appointments').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+                            await sb.from('barbershops').delete().neq('slug', 'jrcabelos');
+                        }
+                    }
+                    await bootstrapFromSupabase(true);
+                }
+
+                // Limpa também o espelho local e caches de caixa/pagamentos para manter 100% sincronizado
+                if (mode === 'reset_cash_shop' && shopId) {
+                    localStore.appointments = localStore.appointments.filter(a => !(a.barbershop_id === shopId && a.status === 'concluido'));
+                    clearShopCashStorage(shopId);
+                } else if (mode === 'reset_cash_all') {
+                    localStore.appointments = localStore.appointments.filter(a => a.status !== 'concluido');
+                    allShops.forEach(s => clearShopCashStorage(s.id));
+                    localStorage.removeItem('bf_payment_methods_map');
+                } else if (mode === 'reset_queue_shop' && shopId) {
+                    localStore.appointments = localStore.appointments.filter(a => a.barbershop_id !== shopId);
+                } else if (mode === 'reset_queue_all') {
+                    localStore.appointments = [];
+                    localStorage.removeItem('bf_private_contacts_cache');
+                } else if (mode === 'factory_reset') {
+                    localStore = buildLocalFallbackData();
+                    localStore.appointments = [];
+                    localStorage.removeItem('bf_cash_manual_txs');
+                    localStorage.removeItem('bf_payment_methods_map');
+                    localStorage.removeItem('bf_private_contacts_cache');
+                }
+                persistLocalStore();
+
+                if (!document.getElementById('view-master').classList.contains('hidden')) {
+                    await refreshMasterOverview();
+                    populateMasterResetTargetSelector();
+                } else if (activeShop) {
+                    await loadActiveShopPublicData();
+                    await loadBarberPrivateAppointments();
+                    await loadShopCashFlowData();
+                    renderAllShopViews();
+                }
+
+                showToast('Reinicialização concluída com sucesso!', 'success');
+            } catch (err) {
+                showToast('Erro ao executar reinicialização: ' + (err.message || err), 'error');
+            }
         }
 
         function setMasterShopFilter(filter) {
@@ -3473,7 +4062,7 @@ END $$;</pre>
 
         function switchAdminSubTab(subTab) {
             activeAdminSubTab = subTab;
-            ['agenda', 'servicos', 'equipe', 'config'].forEach(key => {
+            ['agenda', 'caixa', 'servicos', 'equipe', 'config'].forEach(key => {
                 const panel = document.getElementById(`admin-panel-${key}`);
                 const btn = document.getElementById(`adm-subtab-${key}`);
                 const badge = document.getElementById(`adm-badge-${key}`);
@@ -3481,16 +4070,25 @@ END $$;</pre>
 
                 if (panel) panel.classList.toggle('hidden', !isActive);
                 if (btn) {
+                    const colSpanCls = key === 'config' ? 'col-span-2 sm:col-span-1 ' : '';
                     btn.className = isActive
-                        ? 'h-11 px-2.5 sm:px-4 rounded-xl font-display text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap bg-brand-gradient text-black shadow-md'
-                        : 'h-11 px-2.5 sm:px-4 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5';
+                        ? `${colSpanCls}h-11 px-2.5 sm:px-3.5 rounded-xl font-display text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap bg-brand-gradient text-black shadow-md`
+                        : `${colSpanCls}h-11 px-2.5 sm:px-3.5 rounded-xl font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-zinc-400 hover:text-white hover:bg-white/5`;
                 }
                 if (badge) {
                     badge.className = isActive
-                        ? 'px-2 py-0.5 rounded-md bg-black/20 text-black text-[10px] font-extrabold'
-                        : 'px-2 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold';
+                        ? 'px-1.5 py-0.5 rounded-md bg-black/20 text-black text-[10px] font-extrabold shrink-0'
+                        : (key === 'caixa'
+                            ? 'px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold shrink-0'
+                            : 'px-1.5 py-0.5 rounded-md bg-carbon-950 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold shrink-0');
                 }
             });
+
+            if (subTab === 'caixa') {
+                const cfDate = document.getElementById('cf-date');
+                if (cfDate && !cfDate.value) cfDate.value = getTodayISO();
+                loadShopCashFlowData();
+            }
             lucide.createIcons();
         }
 
@@ -3595,6 +4193,7 @@ END $$;</pre>
                 switchAdminSubTab(activeAdminSubTab || 'agenda');
                 renderAdminCatalogAndSettings();
                 loadBarberPrivateAppointments();
+                loadShopCashFlowData();
             }
             updateBookingSummary();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4352,14 +4951,14 @@ END $$;</pre>
                     badge = `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold uppercase whitespace-nowrap">✂️ Na Cadeira</span>`;
                     controls = `
                         <button type="button" onclick="updateStatusRpc('${a.id}', 'em_quimica')" title="Pausar em Química e liberar cadeira" class="h-9 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-bold text-[11px] whitespace-nowrap">🧪 Química</button>
-                        <button type="button" onclick="updateStatusRpc('${a.id}', 'concluido')" class="h-9 px-3.5 rounded-xl bg-emerald-500 hover:brightness-110 text-black font-display font-extrabold text-[11px] uppercase whitespace-nowrap">Concluir</button>
+                        <button type="button" onclick="openPaymentMethodModal('${a.id}')" class="h-9 px-3.5 rounded-xl bg-emerald-500 hover:brightness-110 text-black font-display font-extrabold text-[11px] uppercase whitespace-nowrap">Concluir</button>
                     `;
                 } else if (a.status === 'em_quimica') {
                     borderCls = 'border-cyan-500/50 bg-cyan-950/10';
                     badge = `<span class="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 text-[10px] font-extrabold uppercase whitespace-nowrap">🧪 Em Química</span>`;
                     controls = `
                         <button type="button" onclick="updateStatusRpc('${a.id}', 'na_cadeira')" class="h-9 px-3 rounded-xl bg-brand-gradient text-black font-display font-extrabold text-[11px] uppercase whitespace-nowrap">Voltar</button>
-                        <button type="button" onclick="updateStatusRpc('${a.id}', 'concluido')" class="h-9 px-3 rounded-xl bg-emerald-500 text-black font-display font-extrabold text-[11px] uppercase whitespace-nowrap">Concluir</button>
+                        <button type="button" onclick="openPaymentMethodModal('${a.id}')" class="h-9 px-3 rounded-xl bg-emerald-500 text-black font-display font-extrabold text-[11px] uppercase whitespace-nowrap">Concluir</button>
                     `;
                 } else if (a.status === 'aguardando') {
                     badge = `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[10px] font-extrabold uppercase whitespace-nowrap">Aguardando</span>`;
@@ -4369,8 +4968,9 @@ END $$;</pre>
                     `;
                 } else {
                     borderCls = 'border-zinc-900 opacity-75';
+                    const pmLabel = formatPaymentMethodLabel(getAppointmentPaymentMethod(a));
                     badge = `<span class="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400 text-[10px] font-bold uppercase whitespace-nowrap">Concluído</span>`;
-                    controls = `<span class="h-9 px-3 rounded-xl bg-carbon-900 border border-zinc-800 text-emerald-400 text-[11px] font-bold flex items-center">Finalizado</span>`;
+                    controls = `<span class="h-9 px-3 rounded-xl bg-carbon-900 border border-zinc-800 text-emerald-400 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap">✅ ${pmLabel}</span>`;
                 }
 
                 const zapBtn = phoneDigits.length >= 10 ? `
@@ -4427,10 +5027,48 @@ END $$;</pre>
             window.open(`https://wa.me/55${digits}?text=${msg}`, '_blank');
         }
 
-        async function updateStatusRpc(appointmentId, newStatus) {
+        let pendingPaymentApptId = '';
+
+        function openPaymentMethodModal(appointmentId) {
+            const appt = privateBarberAppointments.find(a => a.id === appointmentId) || publicAppointments.find(a => a.id === appointmentId);
+            if (!appt) {
+                updateStatusRpc(appointmentId, 'concluido', 'pix');
+                return;
+            }
+            pendingPaymentApptId = appointmentId;
+            const name = appt.client_full_name || appt.display_name || 'Cliente';
+            document.getElementById('pm-client-summary').textContent = `${name} (#${appt.ticket_code}) • ${formatBRL(appt.total_price)}`;
+            const m = document.getElementById('payment-method-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closePaymentMethodModal() {
+            pendingPaymentApptId = '';
+            const m = document.getElementById('payment-method-modal');
+            if (m) {
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            }
+        }
+
+        async function confirmCompleteWithPayment(method) {
+            const id = pendingPaymentApptId;
+            closePaymentMethodModal();
+            if (!id) return;
+            await updateStatusRpc(id, 'concluido', method);
+        }
+
+        async function updateStatusRpc(appointmentId, newStatus, paymentMethod = null) {
             if (!canAccessBarberPanel()) return;
             const secret = getActiveShopSecret();
             if (!secret) return;
+
+            const targetAppt = privateBarberAppointments.find(a => a.id === appointmentId) || publicAppointments.find(a => a.id === appointmentId);
+            if (newStatus === 'concluido' && paymentMethod) {
+                saveAppointmentPaymentMethod(appointmentId, targetAppt?.ticket_code, paymentMethod);
+            }
 
             try {
                 if (isSupabaseConnected) {
@@ -4441,25 +5079,36 @@ END $$;</pre>
                         p_status: newStatus
                     });
                     if (error) throw error;
+
+                    // Salva forma de pagamento na coluna payment_method caso já exista no Supabase
+                    if (newStatus === 'concluido' && paymentMethod) {
+                        sb.from('appointments').update({ payment_method: paymentMethod }).eq('id', appointmentId).then(() => {});
+                    }
                     await loadActiveShopPublicData();
                 } else {
                     const item = localStore.appointments.find(a => a.id === appointmentId);
                     if (item) {
                         if (newStatus === 'na_cadeira') {
                             localStore.appointments.forEach(a => {
-                                if (a.barbershop_id === item.barbershop_id && a.barber_id === item.barber_id && a.status === 'na_cadeira') a.status = 'concluido';
+                                if (a.barbershop_id === item.barbershop_id && a.barber_id === item.barber_id && a.status === 'na_cadeira') {
+                                    a.status = 'concluido';
+                                    if (!a.payment_method) a.payment_method = 'pix';
+                                }
                             });
                         }
                         item.status = newStatus;
+                        if (paymentMethod) item.payment_method = paymentMethod;
                     }
                     persistLocalStore();
                     await loadActiveShopPublicData();
                 }
 
                 await loadBarberPrivateAppointments();
+                await loadShopCashFlowData();
                 renderHeroStatus();
                 renderLiveQueue();
-                showToast(`Status atualizado para "${newStatus.replace('_', ' ')}"!`, 'success');
+                const pmTxt = (newStatus === 'concluido' && paymentMethod) ? ` (${formatPaymentMethodLabel(paymentMethod)} no Caixa)` : '';
+                showToast(`Status atualizado para "${newStatus.replace('_', ' ')}"${pmTxt}!`, 'success');
             } catch (err) {
                 showToast(err.message || 'Erro ao atualizar status.', 'error');
             }
@@ -4477,7 +5126,7 @@ END $$;</pre>
                 updateStatusRpc(next.id, 'na_cadeira');
             } else {
                 const current = privateBarberAppointments.find(a => a.status === 'na_cadeira');
-                if (current) updateStatusRpc(current.id, 'concluido');
+                if (current) openPaymentMethodModal(current.id);
                 else showToast('Não há clientes aguardando na fila desta data.', 'info');
             }
         }
@@ -4890,6 +5539,369 @@ END $$;</pre>
             document.getElementById('confirm-cancel').onclick = close;
             m.classList.remove('hidden');
             m.classList.add('flex');
+        }
+
+        // =====================================================================
+        // MOTOR DE FLUXO DE CAIXA (ENTRADAS AUTOMÁTICAS + DESPESAS + FECHAMENTO)
+        // =====================================================================
+        let shopManualCashTxs = [];
+        let shopConcludedAppointments = [];
+        let activeCashPeriod = 'today';
+        let activeCashTypeFilter = 'all';
+
+        function formatPaymentMethodLabel(pm) {
+            const clean = String(pm || 'pix').toLowerCase();
+            if (clean === 'dinheiro') return 'Dinheiro';
+            if (clean === 'cartao' || clean === 'cartão') return 'Cartão';
+            return 'Pix';
+        }
+
+        function getPaymentMethodsMap() {
+            try { return JSON.parse(localStorage.getItem('bf_payment_methods_map') || '{}') || {}; }
+            catch (e) { return {}; }
+        }
+
+        function saveAppointmentPaymentMethod(apptId, ticketCode, method) {
+            try {
+                const map = getPaymentMethodsMap();
+                if (apptId) map[String(apptId)] = method;
+                if (ticketCode) map[String(ticketCode).toUpperCase()] = method;
+                localStorage.setItem('bf_payment_methods_map', JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        function getAppointmentPaymentMethod(a) {
+            if (!a) return 'pix';
+            if (a.payment_method) return String(a.payment_method).toLowerCase();
+            const map = getPaymentMethodsMap();
+            return (map[String(a.id)] || (a.ticket_code && map[String(a.ticket_code).toUpperCase()]) || 'pix').toLowerCase();
+        }
+
+        function getLocalManualCashMap() {
+            try { return JSON.parse(localStorage.getItem('bf_cash_manual_txs') || '{}') || {}; }
+            catch (e) { return {}; }
+        }
+
+        function saveLocalManualCashList(shopId, list) {
+            try {
+                const map = getLocalManualCashMap();
+                map[String(shopId)] = list;
+                localStorage.setItem('bf_cash_manual_txs', JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        function clearShopCashStorage(shopId) {
+            try {
+                const map = getLocalManualCashMap();
+                delete map[String(shopId)];
+                localStorage.setItem('bf_cash_manual_txs', JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        function setCashPeriod(period) {
+            activeCashPeriod = period;
+            ['today', 'week', 'month', 'all'].forEach(p => {
+                const btn = document.getElementById(`cf-period-${p}`);
+                if (!btn) return;
+                btn.className = (p === period)
+                    ? 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap shrink-0 bg-brand-gradient text-black'
+                    : 'px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white';
+            });
+            renderCashFlowUI();
+        }
+
+        function setCashTypeFilter(filter) {
+            activeCashTypeFilter = filter;
+            ['all', 'entrada', 'saida', 'pix', 'dinheiro', 'cartao'].forEach(f => {
+                const btn = document.getElementById(`cf-typefilter-${f}`);
+                if (!btn) return;
+                btn.className = (f === filter)
+                    ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap shrink-0 bg-brand-gradient text-black'
+                    : 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 text-zinc-400 hover:text-white';
+            });
+            renderCashFlowUI();
+        }
+
+        async function loadShopCashFlowData() {
+            if (!canAccessBarberPanel() || !activeShop) return;
+            const secret = getActiveShopSecret();
+            if (!secret) return;
+
+            // Garante que o botão Zerar Caixa só apareça para o Master Marrison Krlos
+            const masterResetBtn = document.getElementById('btn-master-reset-shop-caixa');
+            if (masterResetBtn) {
+                const isMaster = currentUser?.role === 'master';
+                masterResetBtn.classList.toggle('hidden', !isMaster);
+                masterResetBtn.classList.toggle('inline-flex', isMaster);
+            }
+
+            const cfDateInput = document.getElementById('cf-date');
+            if (cfDateInput && !cfDateInput.value) cfDateInput.value = getTodayISO();
+
+            try {
+                if (isSupabaseConnected) {
+                    // 1. Busca todos os atendimentos concluídos desta barbearia (para o histórico completo do caixa)
+                    const starRes = await sb
+                        .from('appointments')
+                        .select('*')
+                        .eq('barbershop_id', activeShop.id)
+                        .eq('status', 'concluido')
+                        .order('appointment_date', { ascending: false })
+                        .order('appointment_time', { ascending: false });
+
+                    if (!starRes.error && Array.isArray(starRes.data)) {
+                        shopConcludedAppointments = starRes.data.map(normalizeAppointmentRecord);
+                    } else {
+                        shopConcludedAppointments = privateBarberAppointments
+                            .filter(a => a.status === 'concluido')
+                            .map(normalizeAppointmentRecord);
+                    }
+
+                    // 2. Busca movimentações manuais via RPC barber_manage_cash (com fallback local caso SQL ainda não tenha sido rodado)
+                    const { data: manualData, error: manualErr } = await sb.rpc('barber_manage_cash', {
+                        p_slug: activeShop.slug,
+                        p_pin: secret,
+                        p_action: 'list',
+                        p_payload: {}
+                    });
+
+                    if (!manualErr && Array.isArray(manualData)) {
+                        shopManualCashTxs = manualData;
+                        saveLocalManualCashList(activeShop.id, manualData);
+                    } else {
+                        shopManualCashTxs = getLocalManualCashMap()[String(activeShop.id)] || [];
+                    }
+                } else {
+                    shopConcludedAppointments = localStore.appointments
+                        .filter(a => a.barbershop_id === activeShop.id && a.status === 'concluido')
+                        .map(normalizeAppointmentRecord);
+                    shopManualCashTxs = getLocalManualCashMap()[String(activeShop.id)] || [];
+                }
+            } catch (err) {
+                shopConcludedAppointments = privateBarberAppointments.filter(a => a.status === 'concluido').map(normalizeAppointmentRecord);
+                shopManualCashTxs = getLocalManualCashMap()[String(activeShop.id)] || [];
+            }
+
+            renderCashFlowUI();
+        }
+
+        async function submitCashTransaction(e) {
+            e.preventDefault();
+            if (!canAccessBarberPanel() || !activeShop) return;
+            const secret = getActiveShopSecret();
+            if (!secret) return;
+
+            const txType = document.querySelector('input[name="cf-type"]:checked')?.value || 'saida';
+            const description = document.getElementById('cf-desc').value.trim();
+            const amount = parseFloat(document.getElementById('cf-amount').value);
+            const txDate = document.getElementById('cf-date').value || getTodayISO();
+            const category = document.getElementById('cf-category').value || 'Outros';
+            const paymentMethod = document.getElementById('cf-payment').value || 'pix';
+
+            if (!description || isNaN(amount) || amount <= 0) {
+                showToast('Informe a descrição e um valor maior que zero.', 'error');
+                return;
+            }
+
+            const newTx = {
+                id: 'tx-' + Date.now(),
+                barbershop_id: activeShop.id,
+                tx_type: txType,
+                category,
+                description,
+                payment_method: paymentMethod,
+                amount,
+                tx_date: txDate,
+                created_by: currentUser?.username || 'barbeiro',
+                created_at: new Date().toISOString()
+            };
+
+            try {
+                if (isSupabaseConnected) {
+                    const { data, error } = await sb.rpc('barber_manage_cash', {
+                        p_slug: activeShop.slug,
+                        p_pin: secret,
+                        p_action: 'add',
+                        p_payload: newTx
+                    });
+                    if (!error && data?.id) {
+                        newTx.id = data.id;
+                    } else if (error) {
+                        // Fallback local automático se SQL de caixa ainda não foi executado
+                        const cur = getLocalManualCashMap()[String(activeShop.id)] || [];
+                        cur.unshift(newTx);
+                        saveLocalManualCashList(activeShop.id, cur);
+                    }
+                } else {
+                    const cur = getLocalManualCashMap()[String(activeShop.id)] || [];
+                    cur.unshift(newTx);
+                    saveLocalManualCashList(activeShop.id, cur);
+                }
+
+                document.getElementById('cash-tx-form').reset();
+                document.getElementById('cf-date').value = getTodayISO();
+                await loadShopCashFlowData();
+                showToast(`${txType === 'entrada' ? 'Entrada' : 'Despesa'} de ${formatBRL(amount)} registrada no caixa!`, 'success');
+            } catch (err) {
+                showToast('Erro ao lançar no caixa: ' + err.message, 'error');
+            }
+        }
+
+        async function deleteCashTransaction(txId) {
+            if (!canAccessBarberPanel() || !activeShop) return;
+            const secret = getActiveShopSecret();
+            if (!secret) return;
+
+            showConfirm('Remover Lançamento', 'Deseja excluir este lançamento manual do Fluxo de Caixa?', async () => {
+                try {
+                    if (isSupabaseConnected) {
+                        await sb.rpc('barber_manage_cash', {
+                            p_slug: activeShop.slug,
+                            p_pin: secret,
+                            p_action: 'delete',
+                            p_payload: { id: txId }
+                        });
+                    }
+                    const cur = (getLocalManualCashMap()[String(activeShop.id)] || []).filter(x => x.id !== txId);
+                    saveLocalManualCashList(activeShop.id, cur);
+                    await loadShopCashFlowData();
+                    showToast('Lançamento removido do caixa.', 'info');
+                } catch (err) {
+                    showToast('Erro ao remover lançamento.', 'error');
+                }
+            });
+        }
+
+        function isDateInCashPeriod(isoDate) {
+            if (!isoDate || activeCashPeriod === 'all') return true;
+            const today = getTodayISO();
+            if (activeCashPeriod === 'today') return isoDate === today;
+            if (activeCashPeriod === 'month') return isoDate.slice(0, 7) === today.slice(0, 7);
+            if (activeCashPeriod === 'week') {
+                const now = new Date(today + 'T12:00:00');
+                const dt = new Date(isoDate + 'T12:00:00');
+                const diffDays = (now - dt) / (1000 * 60 * 60 * 24);
+                return diffDays >= -1 && diffDays <= 7;
+            }
+            return true;
+        }
+
+        function renderCashFlowUI() {
+            if (!activeShop) return;
+
+            // Unifica atendimentos concluídos (entradas automáticas) + lançamentos manuais
+            const autoEntries = shopConcludedAppointments.map(a => {
+                const srvNames = (a.services_json || []).map(s => s.name).join(' + ') || 'Atendimento';
+                const clientName = a.client_full_name || a.display_name || 'Cliente';
+                return {
+                    id: a.id,
+                    source: 'auto',
+                    tx_type: 'entrada',
+                    tx_date: a.appointment_date || getTodayISO(),
+                    time_label: a.appointment_time || '--:--',
+                    ticket_code: a.ticket_code || '',
+                    description: `${clientName} • ${srvNames}`,
+                    category: a.barber_name || 'Atendimento',
+                    payment_method: getAppointmentPaymentMethod(a),
+                    amount: Number(a.total_price || 0)
+                };
+            });
+
+            const manualEntries = (shopManualCashTxs || []).map(t => ({
+                id: t.id,
+                source: 'manual',
+                tx_type: t.tx_type === 'entrada' ? 'entrada' : 'saida',
+                tx_date: t.tx_date || getTodayISO(),
+                time_label: 'Manual',
+                ticket_code: '',
+                description: t.description || 'Lançamento',
+                category: t.category || 'Outros',
+                payment_method: String(t.payment_method || 'pix').toLowerCase(),
+                amount: Number(t.amount || 0)
+            }));
+
+            const allInPeriod = [...autoEntries, ...manualEntries]
+                .filter(item => isDateInCashPeriod(item.tx_date))
+                .sort((a, b) => (b.tx_date + b.time_label).localeCompare(a.tx_date + a.time_label));
+
+            const totalIn = allInPeriod.filter(x => x.tx_type === 'entrada').reduce((s, x) => s + x.amount, 0);
+            const totalOut = allInPeriod.filter(x => x.tx_type === 'saida').reduce((s, x) => s + x.amount, 0);
+            const netBalance = totalIn - totalOut;
+
+            const pixIn = allInPeriod.filter(x => x.tx_type === 'entrada' && x.payment_method === 'pix').reduce((s, x) => s + x.amount, 0);
+            const dinIn = allInPeriod.filter(x => x.tx_type === 'entrada' && x.payment_method === 'dinheiro').reduce((s, x) => s + x.amount, 0);
+            const carIn = allInPeriod.filter(x => x.tx_type === 'entrada' && x.payment_method === 'cartao').reduce((s, x) => s + x.amount, 0);
+
+            document.getElementById('cf-kpi-in').textContent = formatBRL(totalIn);
+            document.getElementById('cf-kpi-out').textContent = formatBRL(totalOut);
+            const netEl = document.getElementById('cf-kpi-net');
+            netEl.textContent = formatBRL(netBalance);
+            netEl.className = `font-display text-xl font-black mt-0.5 truncate ${netBalance < 0 ? 'text-red-400' : 'text-brand'}`;
+
+            document.getElementById('cf-pay-pix').textContent = formatBRL(pixIn);
+            document.getElementById('cf-pay-dinheiro').textContent = formatBRL(dinIn);
+            document.getElementById('cf-pay-cartao').textContent = formatBRL(carIn);
+
+            const caixaBadge = document.getElementById('adm-badge-caixa');
+            if (caixaBadge) {
+                caixaBadge.textContent = `R$ ${Math.round(netBalance)}`;
+            }
+
+            const filteredRows = allInPeriod.filter(item => {
+                if (activeCashTypeFilter === 'entrada') return item.tx_type === 'entrada';
+                if (activeCashTypeFilter === 'saida') return item.tx_type === 'saida';
+                if (activeCashTypeFilter === 'pix') return item.payment_method === 'pix';
+                if (activeCashTypeFilter === 'dinheiro') return item.payment_method === 'dinheiro';
+                if (activeCashTypeFilter === 'cartao') return item.payment_method === 'cartao';
+                return true;
+            });
+
+            const ledgerEl = document.getElementById('cash-ledger-list');
+            if (filteredRows.length === 0) {
+                ledgerEl.innerHTML = `<div class="py-10 text-center text-sm text-zinc-500">Nenhuma movimentação registrada neste período/filtro.</div>`;
+                return;
+            }
+
+            ledgerEl.innerHTML = filteredRows.map(row => {
+                const isIn = row.tx_type === 'entrada';
+                const pmBadgeCls = row.payment_method === 'pix'
+                    ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                    : (row.payment_method === 'cartao'
+                        ? 'bg-sky-500/15 border-sky-500/30 text-sky-300'
+                        : 'bg-brand-soft border-brand text-brand');
+
+                return `
+                    <div class="bg-carbon-950 border ${isIn ? 'border-zinc-800/90' : 'border-red-500/30'} rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="flex items-start sm:items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl ${isIn ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400' : 'bg-red-500/15 border border-red-500/30 text-red-400'} flex items-center justify-center shrink-0">
+                                <i data-lucide="${isIn ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <p class="text-xs sm:text-sm font-extrabold text-white truncate">${row.description}</p>
+                                    ${row.ticket_code ? `<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono text-[10px] font-bold">#${row.ticket_code}</span>` : ''}
+                                </div>
+                                <p class="text-[11px] text-zinc-400 truncate mt-0.5">
+                                    ${formatDateBR(row.tx_date)} (${row.time_label}) &bull; ${row.category}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800/70 shrink-0">
+                            <span class="px-2.5 py-1 rounded-lg border text-[10px] font-extrabold uppercase ${pmBadgeCls}">
+                                ${formatPaymentMethodLabel(row.payment_method)}
+                            </span>
+                            <span class="font-display text-sm font-black ${isIn ? 'text-emerald-400' : 'text-red-400'} whitespace-nowrap">
+                                ${isIn ? '+' : '-'} ${formatBRL(row.amount)}
+                            </span>
+                            ${row.source === 'manual'
+                                ? `<button type="button" onclick="deleteCashTransaction('${row.id}')" title="Excluir lançamento" class="w-8 h-8 rounded-lg bg-carbon-900 hover:bg-red-500/20 border border-zinc-800 text-zinc-400 hover:text-red-400 flex items-center justify-center shrink-0"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
+                                : `<span class="w-8 h-8 rounded-lg bg-carbon-900/50 border border-zinc-800/60 text-zinc-600 flex items-center justify-center shrink-0" title="Gerado automaticamente pelo corte"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
         }
 
         // =====================================================================

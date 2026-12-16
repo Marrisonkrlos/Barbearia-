@@ -1,5 +1,5 @@
 // Service Worker Oficial — Barber VIP PWA (Compatível com GitHub Pages & Supabase Realtime)
-const CACHE_NAME = 'barber-vip-pwa-v4';
+const CACHE_NAME = 'barber-vip-pwa-v5';
 const APP_SHELL = [
   './',
   './index.html',
@@ -31,10 +31,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Nunca faz cache das chamadas em tempo real do Supabase!
   if (url.hostname.includes('supabase.co')) return;
 
-  // Estratégia Network-First: sempre busca a versão mais nova online e usa cache apenas se estiver sem internet
   event.respondWith(
     fetch(req)
       .then((networkRes) => {
