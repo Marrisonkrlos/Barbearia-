@@ -191,17 +191,46 @@
             }
         }
 
-        /* Safe-Areas para celulares com Notch / Dynamic Island / Barra de Gestos Inferior */
+        /* Safe-Areas reforçadas para iPhone (Dynamic Island / Notch) e Android */
         .safe-top {
+            padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem) !important;
+        }
+
+        #tenant-header.safe-top {
+            padding-top: env(safe-area-inset-top, 0px) !important;
+        }
+
+        #master-sidebar {
             padding-top: env(safe-area-inset-top, 0px);
         }
 
+        /* Escudo fixo no topo da Ilha Dinâmica para o conteúdo não passar por trás ao rolar */
+        body.is-standalone-app::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: env(safe-area-inset-top, 0px);
+            background-color: #09090B;
+            z-index: 70;
+            pointer-events: none;
+        }
+
+        /* Remove o flicker do Safari/iOS nas barras fixas do topo */
+        .sticky.top-0 {
+            background-color: #09090B !important;
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+            transform: translateZ(0);
+        }
+
         .safe-bottom-nav {
-            padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
+            padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px)) !important;
         }
 
         .safe-mobile-checkout {
-            bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px));
+            bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px)) !important;
         }
 
         /* Oculta automaticamente botões de instalar quando já estiver aberto como Aplicativo */
