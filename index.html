@@ -662,17 +662,23 @@
                     </div>
 
                     <!-- Card Perfil Master Logado -->
-                    <div class="mt-4 bg-carbon-950 border border-brand rounded-2xl p-3 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
-                            <i data-lucide="crown" class="w-5 h-5"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1.5">
-                                <p class="text-xs font-extrabold text-white truncate">Marrison Krlos</p>
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0"></span>
+                    <div class="mt-4 bg-carbon-950 border border-brand rounded-2xl p-3 space-y-2.5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                                <i data-lucide="crown" class="w-5 h-5"></i>
                             </div>
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-brand truncate">Master Admin</p>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <p class="text-xs font-extrabold text-white truncate">Marrison Krlos</p>
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0"></span>
+                                </div>
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-brand truncate">Master Admin</p>
+                            </div>
                         </div>
+                        <button type="button" onclick="switchMasterSection('passwords')" class="w-full py-1.5 px-2.5 rounded-xl bg-carbon-900 hover:bg-brand-soft border border-zinc-800 hover:border-brand text-zinc-300 hover:text-brand text-[10px] font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5 text-brand"></i>
+                            <span>Alterar Minha Senha</span>
+                        </button>
                     </div>
                 </div>
 
@@ -699,6 +705,13 @@
                         <span class="flex items-center gap-3">
                             <i data-lucide="plus-circle" class="w-4 h-4 text-brand shrink-0"></i>
                             <span>Nova Barbearia</span>
+                        </span>
+                    </button>
+
+                    <button type="button" id="mnav-passwords" onclick="switchMasterSection('passwords')" class="master-nav-link">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="key-round" class="w-4 h-4 text-brand shrink-0"></i>
+                            <span>Senhas &amp; Acessos</span>
                         </span>
                     </button>
 
@@ -857,10 +870,11 @@
                     </div>
 
                     <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                        <div class="flex items-center gap-1 bg-carbon-950 p-1 rounded-xl border border-zinc-800">
-                            <button type="button" id="mfilter-all" onclick="setMasterShopFilter('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-gradient text-black">Todas</button>
-                            <button type="button" id="mfilter-active" onclick="setMasterShopFilter('active')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white">Ativas</button>
-                            <button type="button" id="mfilter-suspended" onclick="setMasterShopFilter('suspended')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white">Suspensas</button>
+                        <div class="flex items-center gap-1 bg-carbon-950 p-1 rounded-xl border border-zinc-800 overflow-x-auto no-scrollbar">
+                            <button type="button" id="mfilter-all" onclick="setMasterShopFilter('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-gradient text-black whitespace-nowrap">Todas</button>
+                            <button type="button" id="mfilter-active" onclick="setMasterShopFilter('active')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white whitespace-nowrap">Ativas</button>
+                            <button type="button" id="mfilter-trial" onclick="setMasterShopFilter('trial')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white whitespace-nowrap">Em Teste (15d)</button>
+                            <button type="button" id="mfilter-suspended" onclick="setMasterShopFilter('suspended')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white whitespace-nowrap">Suspensas</button>
                         </div>
 
                         <div class="relative flex-1 sm:w-56">
@@ -872,6 +886,130 @@
 
                 <div id="master-shops-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     <!-- Populado via JS -->
+                </div>
+            </div>
+
+            <!-- BLOCO SENHAS & ACESSOS (MINHA SENHA MASTER, BARBEIROS ADM E CLIENTES) -->
+            <div id="master-passwords-wrapper" class="hidden space-y-5">
+                <!-- Banner de ativação SQL caso a RPC master_manage_passwords ainda não exista no Supabase -->
+                <div id="mpw-sql-banner" class="hidden vip-card rounded-2xl p-4 border border-amber-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start sm:items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                            <i data-lucide="database" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-xs space-y-0.5">
+                            <p class="font-extrabold text-white uppercase">Ative a troca de senha Master &amp; Clientes no banco Supabase</p>
+                            <p class="text-zinc-400">As senhas dos <strong>Barbeiros ADM</strong> já atualizam direto! Para liberar também a troca da sua <strong>Senha Master</strong> e das <strong>Senhas dos Clientes</strong> no Supabase, copie o SQL e clique em RUN 1 vez no SQL Editor.</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="copySupabaseUpgradeSql()" class="py-2.5 px-4 rounded-xl bg-brand-gradient text-black font-display font-black text-[11px] uppercase tracking-wider shrink-0 shadow hover:brightness-110">
+                        Copiar SQL Agora
+                    </button>
+                </div>
+
+                <!-- 1. MINHA SENHA MASTER (MARRISON KRLOS) -->
+                <div class="vip-card rounded-3xl p-5 sm:p-6 border border-brand space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                                <i data-lucide="crown" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-base font-black text-white uppercase">1. Minha Senha Master (Marrison Krlos)</h3>
+                                <p class="text-xs text-zinc-400">Altere sua senha exclusiva de administrador geral da plataforma.</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-brand-soft border border-brand text-brand text-[10px] font-extrabold uppercase self-start sm:self-center">Login: Marrison Krlos</span>
+                    </div>
+
+                    <form onsubmit="handleChangeMasterOwnPassword(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Senha Atual *</label>
+                            <div class="relative">
+                                <input type="password" id="mpw-current" required placeholder="Digite a senha atual" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl pl-3.5 pr-9 text-xs text-white outline-none">
+                                <button type="button" onclick="togglePasswordVisibility('mpw-current')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Nova Senha Master *</label>
+                            <div class="relative">
+                                <input type="password" id="mpw-new" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl pl-3.5 pr-9 text-xs text-white outline-none">
+                                <button type="button" onclick="togglePasswordVisibility('mpw-new')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Confirmar Nova Senha *</label>
+                            <div class="relative">
+                                <input type="password" id="mpw-confirm" required minlength="4" placeholder="Repita a nova senha" class="w-full h-11 bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl pl-3.5 pr-9 text-xs text-white outline-none">
+                                <button type="button" onclick="togglePasswordVisibility('mpw-confirm')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                        <button type="submit" id="btn-save-master-pw" class="h-11 px-4 rounded-xl bg-brand-gradient text-black font-display font-black text-xs uppercase tracking-wider shadow-lg hover:brightness-110 transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Atualizar Minha Senha</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 2. SENHAS DOS BARBEIROS ADM (DONOS / ADMINISTRADORES DAS LOJAS) -->
+                <div class="vip-card rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-brand-soft border border-brand text-brand flex items-center justify-center shrink-0">
+                                <i data-lucide="scissors" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-base font-black text-white uppercase">2. Senhas dos Barbeiros ADM (Unidades)</h3>
+                                <p class="text-xs text-zinc-400">Altere o @login e a Senha/PIN do painel administrativo de qualquer barbearia.</p>
+                            </div>
+                        </div>
+                        <div class="relative sm:w-64">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="mpw-barber-search" oninput="renderMasterPasswordsBarbers()" placeholder="Buscar barbearia ou @login..." class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl pl-8 pr-3 py-2 text-xs text-white outline-none">
+                        </div>
+                    </div>
+
+                    <div id="mpw-barbers-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- 3. SENHAS DOS CLIENTES CADASTRADOS -->
+                <div class="vip-card rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-base font-black text-white uppercase">3. Senhas dos Clientes (Usuários de Agendamento)</h3>
+                                <p class="text-xs text-zinc-400">Redefina a senha de qualquer cliente cadastrado que tenha esquecido o acesso.</p>
+                            </div>
+                        </div>
+                        <div class="relative sm:w-64">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="mpw-customer-search" oninput="renderMasterPasswordsCustomers()" placeholder="Buscar cliente ou @usuário..." class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl pl-8 pr-3 py-2 text-xs text-white outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Redefinição rápida por @usuário -->
+                    <form onsubmit="handleQuickResetCustomerPassword(event)" class="bg-carbon-950 border border-zinc-800 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-zinc-300 mb-1">Usuário do Cliente (@login) *</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-brand font-mono text-xs font-bold">@</span>
+                                <input type="text" id="mpw-quick-user" list="registered-users-datalist" required oninput="this.value = this.value.toLowerCase().replace(/[^a-z0-9._-]/g, '')" placeholder="lucas.oliveira" class="w-full h-10 bg-carbon-900 border border-zinc-700 focus:border-amber-400 rounded-xl pl-7 pr-3 text-xs font-mono text-white outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-zinc-300 mb-1">Nova Senha do Cliente *</label>
+                            <input type="text" id="mpw-quick-pass" required minlength="4" placeholder="Nova senha (mín. 4 dígitos)" class="w-full h-10 bg-carbon-900 border border-zinc-700 focus:border-amber-400 rounded-xl px-3 text-xs font-mono text-white outline-none">
+                        </div>
+                        <button type="submit" class="h-10 px-4 rounded-xl bg-emerald-500 hover:brightness-110 text-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                            <span>Alterar Senha do Cliente</span>
+                        </button>
+                    </form>
+
+                    <div id="mpw-customers-list" class="space-y-2.5"></div>
                 </div>
             </div>
 
@@ -918,6 +1056,22 @@
                                 Cada barbearia recebe seu próprio link exclusivo (<code class="text-zinc-200">?shop=slug</code>). Ao instalar no celular, o ícone na tela inicial assume automaticamente o nome e a logo daquela barbearia.
                             </p>
                         </div>
+                    </div>
+
+                    <div class="bg-carbon-950 border border-brand rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 text-brand">
+                                <i data-lucide="key-round" class="w-4 h-4"></i>
+                                <h4 class="text-xs font-extrabold uppercase tracking-wider">SQL de Atualização • Central de Senhas &amp; Planos</h4>
+                            </div>
+                            <p class="text-xs text-zinc-400 leading-relaxed">
+                                Copie o script SQL atualizado e execute 1 vez no <strong>SQL Editor</strong> do Supabase para habilitar a alteração direta da Senha Master, listagem/redefinição de Senhas de Clientes e colunas de Teste Gratuito.
+                            </p>
+                        </div>
+                        <button type="button" onclick="copySupabaseUpgradeSql()" class="py-2.5 px-4 rounded-xl bg-brand-soft hover:brightness-110 border border-brand text-brand font-display font-black text-xs uppercase tracking-wider shrink-0 flex items-center justify-center gap-2">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>Copiar SQL p/ Supabase</span>
+                        </button>
                     </div>
 
                     <div class="pt-4 border-t border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1095,15 +1249,73 @@
                     </div>
                 </div>
 
+                <!-- BLOCO COBRANÇAS & PLANOS PRONTOS (15 DIAS GRÁTIS / R$ 79,90 1 CADEIRA / R$ 99,90 2 A 4 CADEIRAS) -->
+                <div class="bg-carbon-950 border border-brand rounded-2xl p-4 space-y-3.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-2 text-brand">
+                            <i data-lucide="credit-card" class="w-4 h-4"></i>
+                            <span class="text-xs font-extrabold uppercase tracking-wider">Plano &amp; Cobrança da Barbearia</span>
+                        </div>
+                        <span id="tm-plan-summary-pill" class="px-2.5 py-0.5 rounded-full bg-brand-soft border border-brand text-brand text-[10px] font-extrabold uppercase">15 Dias de Teste Gratuito</span>
+                    </div>
+
+                    <!-- 3 Opções Prontas ao Cadastrar Barbearia Nova -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button type="button" id="plan-card-trial15" onclick="applyTenantPlanPreset('trial15')" class="text-left rounded-2xl p-3 border border-brand bg-brand-soft shadow-md ring-1 ring-amber-400/60 transition flex flex-col justify-between gap-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">🎁 Opção 1</span>
+                            <span class="font-display text-sm font-black text-white leading-tight">15 Dias Grátis</span>
+                            <span class="text-[11px] font-bold text-zinc-300">Teste Gratuito (R$ 0,00)</span>
+                        </button>
+
+                        <button type="button" id="plan-card-chair1" onclick="applyTenantPlanPreset('chair1')" class="text-left rounded-2xl p-3 border border-zinc-800 bg-carbon-900 hover:border-brand transition flex flex-col justify-between gap-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand">💈 Opção 2</span>
+                            <span class="font-display text-sm font-black text-white leading-tight">1 Cadeira</span>
+                            <span class="text-[11px] font-extrabold text-emerald-400">R$ 79,90 / mês</span>
+                        </button>
+
+                        <button type="button" id="plan-card-chairs24" onclick="applyTenantPlanPreset('chairs24')" class="text-left rounded-2xl p-3 border border-zinc-800 bg-carbon-900 hover:border-brand transition flex flex-col justify-between gap-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand">👑 Opção 3</span>
+                            <span class="font-display text-sm font-black text-white leading-tight">2 a 4 Cadeiras</span>
+                            <span class="text-[11px] font-extrabold text-emerald-400">R$ 99,90 / mês</span>
+                        </button>
+                    </div>
+
+                    <!-- Controle Automático dos 15 Dias de Teste Gratuito -->
+                    <div class="bg-carbon-900/90 border border-zinc-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <label class="flex items-center gap-2.5 cursor-pointer">
+                            <input type="checkbox" id="tm-trial-check" onchange="handleTenantTrialToggle()" checked class="accent-amber-400 w-4 h-4 shrink-0">
+                            <div>
+                                <span class="block text-xs font-extrabold text-white">Ativar 15 dias de teste gratuito</span>
+                                <span class="block text-[10px] text-zinc-400">Calcula o vencimento automático (+15 dias) e mostra os dias restantes no Master</span>
+                            </div>
+                        </label>
+                        <div id="tm-trial-date-box" class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[10px] font-bold text-zinc-400 uppercase">Fim do Teste:</span>
+                            <input type="date" id="tm-trial-end" onchange="updatePlanSummaryPill()" class="bg-carbon-950 border border-zinc-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs font-bold text-brand outline-none [color-scheme:dark]">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-zinc-300 mb-1">Plano Selecionado *</label>
+                            <input type="text" id="tm-plan" oninput="updatePlanSummaryPill()" value="15 Dias de Teste Gratuito" required class="w-full bg-carbon-900 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-zinc-300 mb-1">Valor Mensal (R$) *</label>
+                            <input type="number" id="tm-fee" oninput="updatePlanSummaryPill()" value="0.00" min="0" step="0.10" required class="w-full bg-carbon-900 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-zinc-300 mb-1">Capacidade de Cadeiras *</label>
+                            <select id="tm-max-chairs" onchange="syncChairLimitSelection()" class="w-full bg-carbon-900 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                                <option value="1">1 Cadeira (R$ 79,90)</option>
+                                <option value="4">2 a 4 Cadeiras (R$ 99,90)</option>
+                                <option value="99">Ilimitado / Parceiro</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label class="block text-xs font-semibold text-zinc-300 mb-1">Plano SaaS</label>
-                        <input type="text" id="tm-plan" value="Solo Pro" required class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-zinc-300 mb-1">Mensalidade (R$) *</label>
-                        <input type="number" id="tm-fee" value="49.90" min="0" step="0.10" required class="w-full bg-carbon-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
-                    </div>
                     <div>
                         <label class="block text-xs font-semibold text-zinc-300 mb-1">Cor da Barbearia (--primary) *</label>
                         <div class="flex items-center gap-2">
@@ -1872,9 +2084,12 @@
             <!-- TELA 3: EQUIPE & CADEIRAS -->
             <div id="admin-panel-equipe" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div class="lg:col-span-4 vip-card rounded-3xl p-5 sm:p-6 space-y-4">
-                    <div class="border-b border-zinc-800 pb-3.5">
-                        <h3 class="font-display text-base font-black text-white uppercase">Nova Cadeira / Profissional</h3>
-                        <p class="text-xs text-zinc-400 mt-0.5">Adicione barbeiros para liberar agendas independentes</p>
+                    <div class="border-b border-zinc-800 pb-3.5 space-y-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <h3 class="font-display text-base font-black text-white uppercase">Nova Cadeira / Profissional</h3>
+                            <span id="admin-plan-chairs-badge" class="px-2.5 py-0.5 rounded-full bg-brand-soft border border-brand text-brand text-[10px] font-extrabold uppercase">Cadeiras: 1/1</span>
+                        </div>
+                        <p class="text-xs text-zinc-400">Adicione barbeiros conforme o limite de cadeiras do plano contratado</p>
                     </div>
                     <form onsubmit="addBarberRpc(event)" class="space-y-3.5">
                         <div>
@@ -2457,7 +2672,7 @@
                         primary_color: '#10B981', secondary_color: '#09090B',
                         logo_url: '', pix_key: '82998447710',
                         open_time: '09:00', close_time: '20:00', slot_interval_min: 35,
-                        plan_name: 'Equipe Urban', monthly_fee: 89.90,
+                        plan_name: 'Plano 2 a 4 Cadeiras', monthly_fee: 99.90, max_chairs: 4,
                         subscription_status: 'active', accepting_walkins: true
                     }
                 ],
@@ -2567,7 +2782,11 @@
 
         function getActiveShopSecret() {
             if (!currentUser) return null;
-            if (currentUser.role === 'master' || currentUser.role === 'barber') {
+            if (currentUser.role === 'master') {
+                const cachedShop = (masterOverviewCache?.barbershops || allShops || []).find(s => s.slug === activeShop?.slug);
+                return activeShop?.admin_pin || cachedShop?.admin_pin || currentUser.secret || null;
+            }
+            if (currentUser.role === 'barber') {
                 return currentUser.secret || null;
             }
             return null;
@@ -2784,10 +3003,20 @@
                     // Modo Offline Local (sem conexão Supabase): valida apenas contas locais criadas na sessão
                     const cleanUser = normalizeUsername(rawLogin);
                     if (isMasterLoginMatch(rawLogin)) {
-                        authResult = {
-                            authorized: false,
-                            error: 'Conexão com o banco Supabase necessária para autenticar o Painel Master.'
-                        };
+                        const savedLocalMasterPin = localStore.master_pin || '';
+                        if (savedLocalMasterPin && rawPass === savedLocalMasterPin) {
+                            authResult = {
+                                authorized: true,
+                                role: 'master',
+                                full_name: 'Marrison Krlos',
+                                username: 'marrisonkrlos'
+                            };
+                        } else {
+                            authResult = {
+                                authorized: false,
+                                error: 'Conexão com o banco Supabase necessária para autenticar o Painel Master.'
+                            };
+                        }
                     } else {
                         const barberShop = localStore.shops.find(s => normalizeUsername(s.barber_username || s.slug) === cleanUser);
                         const regUser = (localStore.users || []).find(u => normalizeUsername(u.username) === cleanUser);
@@ -3065,13 +3294,14 @@
             activeMasterSection = section;
             toggleMasterSidebar(false);
 
-            ['overview', 'shops', 'db', 'reset'].forEach(sec => {
+            ['overview', 'shops', 'passwords', 'db', 'reset'].forEach(sec => {
                 const btn = document.getElementById(`mnav-${sec}`);
                 if (btn) btn.classList.toggle('active', sec === section);
             });
 
             const kpisEl = document.getElementById('master-kpis-wrapper');
             const shopsEl = document.getElementById('master-shops-wrapper');
+            const pwEl = document.getElementById('master-passwords-wrapper');
             const dbEl = document.getElementById('master-db-wrapper');
             const resetEl = document.getElementById('master-reset-wrapper');
             const titleEl = document.getElementById('master-header-title');
@@ -3079,6 +3309,7 @@
 
             kpisEl.classList.add('hidden');
             shopsEl.classList.add('hidden');
+            if (pwEl) pwEl.classList.add('hidden');
             dbEl.classList.add('hidden');
             if (resetEl) resetEl.classList.add('hidden');
 
@@ -3086,15 +3317,20 @@
                 kpisEl.classList.remove('hidden');
                 shopsEl.classList.remove('hidden');
                 titleEl.innerHTML = `VISÃO GLOBAL <span class="text-brand">DAS BARBEARIAS</span>`;
-                descEl.textContent = 'Gerencie unidades clientes, credenciais de barbeiros e acompanhe o faturamento no mesmo padrão VIP.';
+                descEl.textContent = 'Gerencie unidades clientes, planos (15 dias grátis, R$ 79,90 e R$ 99,90), senhas e faturamento.';
             } else if (section === 'shops') {
                 shopsEl.classList.remove('hidden');
                 titleEl.innerHTML = `BARBEARIAS <span class="text-brand">CLIENTES</span>`;
-                descEl.textContent = 'Controle assinaturas, credenciais @login dos barbeiros e entre para configurar qualquer unidade.';
+                descEl.textContent = 'Controle assinaturas, período de teste gratuito, limite de cadeiras e credenciais de cada unidade.';
+            } else if (section === 'passwords') {
+                if (pwEl) pwEl.classList.remove('hidden');
+                titleEl.innerHTML = `SENHAS &amp; <span class="text-brand">ACESSOS</span>`;
+                descEl.textContent = 'Altere a sua Senha Master, as senhas/logins dos Barbeiros ADM e redefina senhas de Clientes.';
+                loadAndRenderMasterPasswords();
             } else if (section === 'db') {
                 dbEl.classList.remove('hidden');
-                titleEl.innerHTML = `BANCO & <span class="text-brand">SINCRONIZAÇÃO</span>`;
-                descEl.textContent = 'Conexão Supabase Realtime e utilitário rápido de atualização de colunas SQL.';
+                titleEl.innerHTML = `BANCO &amp; <span class="text-brand">SINCRONIZAÇÃO</span>`;
+                descEl.textContent = 'Conexão Supabase Realtime e script SQL de atualização de senhas e planos.';
             } else if (section === 'reset') {
                 if (resetEl) resetEl.classList.remove('hidden');
                 populateMasterResetTargetSelector();
@@ -3234,13 +3470,13 @@
 
         function setMasterShopFilter(filter) {
             activeMasterShopFilter = filter;
-            ['all', 'active', 'suspended'].forEach(f => {
+            ['all', 'active', 'trial', 'suspended'].forEach(f => {
                 const btn = document.getElementById(`mfilter-${f}`);
                 if (!btn) return;
                 if (f === filter) {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-gradient text-black';
+                    btn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-gradient text-black whitespace-nowrap';
                 } else {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white';
+                    btn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white whitespace-nowrap';
                 }
             });
             renderMasterOverviewUI();
@@ -3338,6 +3574,71 @@
             }
         }
 
+        function getDatePlusDaysISO(daysToAdd) {
+            const d = new Date();
+            d.setDate(d.getDate() + Number(daysToAdd || 15));
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatFullDateBR(iso) {
+            if (!iso || !String(iso).includes('-')) return '--/--/----';
+            const [y, m, d] = String(iso).slice(0, 10).split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function getLocalBillingMetaMap() {
+            try { return JSON.parse(localStorage.getItem('bf_shop_billing_meta') || '{}') || {}; }
+            catch (e) { return {}; }
+        }
+
+        function saveLocalBillingMeta(slugKey, meta) {
+            if (!slugKey) return;
+            try {
+                const map = getLocalBillingMetaMap();
+                map[String(slugKey).toLowerCase()] = meta;
+                localStorage.setItem('bf_shop_billing_meta', JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        function parseShopBillingMeta(shop) {
+            if (!shop) return { maxChairs: 1, trialEndsISO: '', isTrial: false, trialDaysLeft: null, tierLabel: '1 Cadeira' };
+            const map = getLocalBillingMetaMap();
+            const cached = map[String(shop.slug || '').toLowerCase()] || {};
+            const rawPlan = String(shop.plan_name || '');
+            const fee = Number(shop.monthly_fee || 0);
+
+            let maxChairs = Number(shop.max_chairs || 0);
+            if (!maxChairs || isNaN(maxChairs)) {
+                if (/2\s*a\s*4/i.test(rawPlan)) maxChairs = 4;
+                else if (/1\s*cadeira/i.test(rawPlan)) maxChairs = 1;
+                else if (/fundador|parceiro|ilimitado/i.test(rawPlan)) maxChairs = 99;
+                else if (Math.abs(fee - 99.9) < 0.06) maxChairs = 4;
+                else if (Math.abs(fee - 79.9) < 0.06) maxChairs = 1;
+                else if (cached.max_chairs) maxChairs = Number(cached.max_chairs);
+                else maxChairs = (shop.slug === 'jrcabelos' ? 99 : 4);
+            }
+
+            let trialEndsISO = shop.trial_ends_at ? String(shop.trial_ends_at).slice(0, 10) : '';
+            if (!trialEndsISO) {
+                const mDate = rawPlan.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+                if (mDate) trialEndsISO = `${mDate[3]}-${mDate[2]}-${mDate[1]}`;
+                else if (cached.trial_ends_at) trialEndsISO = String(cached.trial_ends_at).slice(0, 10);
+            }
+
+            let trialDaysLeft = null;
+            if (trialEndsISO) {
+                const todayStart = new Date(getTodayISO() + 'T00:00:00').getTime();
+                const endStart = new Date(trialEndsISO + 'T00:00:00').getTime();
+                if (!isNaN(endStart) && !isNaN(todayStart)) {
+                    trialDaysLeft = Math.round((endStart - todayStart) / 86400000);
+                }
+            }
+
+            const isTrial = Boolean(trialEndsISO) || /teste|15\s*dias/i.test(rawPlan);
+            const tierLabel = maxChairs === 1 ? '1 Cadeira' : (maxChairs <= 4 ? '2 a 4 Cadeiras' : 'Ilimitado');
+            return { maxChairs, trialEndsISO, isTrial, trialDaysLeft, tierLabel };
+        }
+
         function renderMasterOverviewUI() {
             if (!masterOverviewCache) return;
             const shops = masterOverviewCache.barbershops || [];
@@ -3354,16 +3655,19 @@
 
             const dl = document.getElementById('registered-users-datalist');
             if (dl) {
-                dl.innerHTML = (masterOverviewCache.registered_users || []).map(u => `<option value="${u}"></option>`).join('');
+                const regList = (masterOverviewCache.registered_users || []).map(u => typeof u === 'string' ? u : u.username).filter(Boolean);
+                dl.innerHTML = regList.map(u => `<option value="${u}"></option>`).join('');
             }
 
             const searchQuery = (document.getElementById('master-search-input')?.value || '').trim().toLowerCase();
             const filteredShops = shops.filter(s => {
                 const isSusp = s.subscription_status === 'suspended';
+                const billing = parseShopBillingMeta(s);
                 if (activeMasterShopFilter === 'active' && isSusp) return false;
+                if (activeMasterShopFilter === 'trial' && !billing.isTrial) return false;
                 if (activeMasterShopFilter === 'suspended' && !isSusp) return false;
                 if (!searchQuery) return true;
-                const hay = `${s.name} ${s.owner_name} ${s.barber_username || ''} ${s.slug}`.toLowerCase();
+                const hay = `${s.name} ${s.owner_name} ${s.barber_username || ''} ${s.slug} ${s.plan_name || ''}`.toLowerCase();
                 return hay.includes(searchQuery);
             });
 
@@ -3385,11 +3689,37 @@
                 const isSusp = s.subscription_status === 'suspended';
                 const barberHandle = normalizeUsername(s.barber_username || s.slug);
                 const shopUrl = `${baseUrl}?shop=${s.slug}`;
+                const billing = parseShopBillingMeta(s);
+                const activeChairs = Number(s.active_barbers || 1);
+                const maxChairsTxt = billing.maxChairs >= 99 ? 'Livre' : billing.maxChairs;
+
+                let trialBannerHtml = '';
+                if (billing.isTrial) {
+                    if (billing.trialDaysLeft !== null && billing.trialDaysLeft < 0) {
+                        trialBannerHtml = `
+                            <div class="flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 bg-red-500/15 border border-red-500/40 text-[11px]">
+                                <span class="font-extrabold text-red-300 truncate">🚨 Teste 15d vencido (${formatFullDateBR(billing.trialEndsISO)})</span>
+                                <button type="button" onclick="openEditTenant('${s.id}')" class="text-amber-300 hover:underline font-extrabold shrink-0">Ativar Plano</button>
+                            </div>`;
+                    } else if (billing.trialDaysLeft !== null) {
+                        const urgentTrial = billing.trialDaysLeft <= 3;
+                        trialBannerHtml = `
+                            <div class="flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 ${urgentTrial ? 'bg-amber-500/15 border border-amber-400/50 text-amber-200' : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300'} text-[11px]">
+                                <span class="font-bold truncate">🎁 Teste Grátis: <strong>${billing.trialDaysLeft === 0 ? 'Vence HOJE' : `faltam ${billing.trialDaysLeft} dia(s)`}</strong></span>
+                                <span class="text-[10px] opacity-85 shrink-0">até ${formatFullDateBR(billing.trialEndsISO).slice(0, 5)}</span>
+                            </div>`;
+                    } else {
+                        trialBannerHtml = `
+                            <div class="rounded-xl px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
+                                🎁 Período de Teste Gratuito (15 Dias)
+                            </div>`;
+                    }
+                }
 
                 return `
                     <div class="vip-card rounded-3xl p-5 flex flex-col justify-between gap-4 hover:border-brand transition-all ${isSusp ? 'opacity-75 border-red-500/35' : ''}">
                         <div class="space-y-3">
-                            <!-- Topo do Card: Nome + Status + Botões (Editar, Suspender, Excluir, Entrar) -->
+                            <!-- Topo do Card: Nome + Status + Botões (Senha, Editar, Suspender, Excluir) -->
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
@@ -3402,7 +3732,6 @@
                                         </span>
                                     </div>
 
-                                    <!-- Dono + @usuario com acesso ao Painel do Barbeiro -->
                                     <p class="text-xs text-zinc-400 mt-1.5 flex items-center gap-1.5 truncate">
                                         <i data-lucide="user" class="w-3.5 h-3.5 text-zinc-500 shrink-0"></i>
                                         <span class="truncate">${s.owner_name} <strong class="text-brand font-mono">(@${barberHandle})</strong></span>
@@ -3410,8 +3739,11 @@
                                 </div>
 
                                 <!-- Ações Rápidas -->
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" onclick="openEditTenant('${s.id}')" title="Editar Barbearia & Usuário do Barbeiro" class="w-8 h-8 rounded-xl bg-carbon-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white flex items-center justify-center transition">
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="openBarberPasswordShortcut('${barberHandle}')" title="Alterar Senha do Barbeiro ADM" class="w-8 h-8 rounded-xl bg-carbon-950 hover:bg-brand-soft border border-zinc-800 text-brand flex items-center justify-center transition">
+                                        <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="openEditTenant('${s.id}')" title="Editar Plano, Barbearia & Usuário" class="w-8 h-8 rounded-xl bg-carbon-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white flex items-center justify-center transition">
                                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                     </button>
                                     <button type="button" onclick="toggleShopSubscription('${s.id}')" title="${isSusp ? 'Reativar Barbearia' : 'Suspender Barbearia'}" class="w-8 h-8 rounded-xl bg-carbon-950 hover:bg-brand-soft border border-zinc-800 text-zinc-300 hover:text-brand flex items-center justify-center transition">
@@ -3423,10 +3755,18 @@
                                 </div>
                             </div>
 
-                            <!-- Linha rápida: Link público + Senha/Plano -->
-                            <div class="flex items-center justify-between gap-2 bg-carbon-950 border border-zinc-800 rounded-xl px-3 py-2 text-[11px]">
-                                <span class="text-zinc-400 truncate">PIN Barbeiro: <strong class="font-mono text-brand">${s.admin_pin || '1234'}</strong> &bull; ${formatBRL(s.monthly_fee)}/mês</span>
-                                <button type="button" onclick="copyToClipboard('${shopUrl}', 'Link da barbearia copiado!')" class="text-brand hover:underline font-bold shrink-0">Copiar Link</button>
+                            ${trialBannerHtml}
+
+                            <!-- Linha Plano, Cadeiras, Senha e Link -->
+                            <div class="bg-carbon-950 border border-zinc-800 rounded-xl px-3 py-2 space-y-1 text-[11px]">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-zinc-200 truncate">💈 ${billing.tierLabel} (${activeChairs}/${maxChairsTxt})</span>
+                                    <span class="font-display font-black text-brand shrink-0">${Number(s.monthly_fee || 0) === 0 && billing.isTrial ? 'Grátis (15d)' : `${formatBRL(s.monthly_fee)}/mês`}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-1 border-t border-zinc-800/80">
+                                    <span class="text-zinc-400 truncate">Senha ADM: <strong class="font-mono text-brand">${s.admin_pin || '1234'}</strong></span>
+                                    <button type="button" onclick="copyToClipboard('${shopUrl}', 'Link da barbearia copiado!')" class="text-brand hover:underline font-bold shrink-0">Copiar Link</button>
+                                </div>
                             </div>
                         </div>
 
@@ -3445,7 +3785,7 @@
 
                             <button type="button" onclick="enterShopAsMaster('${s.slug}')" class="w-full py-2.5 px-3 rounded-xl bg-carbon-950 hover:bg-brand-soft border border-brand text-brand font-display font-extrabold text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-2">
                                 <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
-                                <span>Entrar & Configurar Tudo</span>
+                                <span>Entrar &amp; Configurar Tudo</span>
                             </button>
                         </div>
                     </div>
@@ -3469,22 +3809,118 @@
             showToast(`Modo Master ativo em "${target.name}". Configure Agenda, Fila e Painel Barbeiro!`, 'info');
         }
 
+        function highlightPlanPresetCard(activeKey) {
+            ['trial15', 'chair1', 'chairs24'].forEach(k => {
+                const btn = document.getElementById(`plan-card-${k}`);
+                if (!btn) return;
+                if (k === activeKey) {
+                    btn.className = 'text-left rounded-2xl p-3 border border-brand bg-brand-soft shadow-md ring-1 ring-amber-400/60 transition flex flex-col justify-between gap-1';
+                } else {
+                    btn.className = 'text-left rounded-2xl p-3 border border-zinc-800 bg-carbon-900 hover:border-brand transition flex flex-col justify-between gap-1';
+                }
+            });
+        }
+
+        function updatePlanSummaryPill() {
+            const pill = document.getElementById('tm-plan-summary-pill');
+            if (!pill) return;
+            const fee = parseFloat(document.getElementById('tm-fee')?.value || '0') || 0;
+            const chairs = parseInt(document.getElementById('tm-max-chairs')?.value || '1', 10);
+            const trialOn = document.getElementById('tm-trial-check')?.checked;
+            const chairTxt = chairs === 1 ? '1 Cadeira' : (chairs <= 4 ? '2 a 4 Cadeiras' : 'Ilimitado');
+            if (trialOn && fee === 0) {
+                pill.textContent = `15 Dias Grátis • ${chairTxt}`;
+            } else if (trialOn) {
+                pill.textContent = `${chairTxt} (${formatBRL(fee)}) + 15d Grátis`;
+            } else {
+                pill.textContent = `${chairTxt} • ${formatBRL(fee)}/mês`;
+            }
+        }
+
+        function handleTenantTrialToggle() {
+            const trialOn = document.getElementById('tm-trial-check')?.checked;
+            const dateBox = document.getElementById('tm-trial-date-box');
+            const dateInput = document.getElementById('tm-trial-end');
+            if (dateBox) dateBox.classList.toggle('opacity-40', !trialOn);
+            if (trialOn && dateInput && !dateInput.value) {
+                dateInput.value = getDatePlusDaysISO(15);
+            }
+            updatePlanSummaryPill();
+        }
+
+        function syncChairLimitSelection() {
+            const chairs = parseInt(document.getElementById('tm-max-chairs')?.value || '1', 10);
+            const feeEl = document.getElementById('tm-fee');
+            const planEl = document.getElementById('tm-plan');
+            const curFee = parseFloat(feeEl?.value || '0') || 0;
+            if (curFee > 0) {
+                if (chairs === 1) {
+                    feeEl.value = '79.90';
+                    planEl.value = 'Plano 1 Cadeira';
+                    highlightPlanPresetCard('chair1');
+                } else if (chairs === 4) {
+                    feeEl.value = '99.90';
+                    planEl.value = 'Plano 2 a 4 Cadeiras';
+                    highlightPlanPresetCard('chairs24');
+                }
+            }
+            updatePlanSummaryPill();
+        }
+
+        function applyTenantPlanPreset(preset) {
+            const planInput = document.getElementById('tm-plan');
+            const feeInput = document.getElementById('tm-fee');
+            const chairsSelect = document.getElementById('tm-max-chairs');
+            const trialCheck = document.getElementById('tm-trial-check');
+            const trialEnd = document.getElementById('tm-trial-end');
+
+            if (preset === 'trial15') {
+                planInput.value = '15 Dias de Teste Gratuito';
+                feeInput.value = '0.00';
+                chairsSelect.value = '1';
+                trialCheck.checked = true;
+                if (!trialEnd.value) trialEnd.value = getDatePlusDaysISO(15);
+            } else if (preset === 'chair1') {
+                planInput.value = 'Plano 1 Cadeira';
+                feeInput.value = '79.90';
+                chairsSelect.value = '1';
+                trialCheck.checked = false;
+            } else if (preset === 'chairs24') {
+                planInput.value = 'Plano 2 a 4 Cadeiras';
+                feeInput.value = '99.90';
+                chairsSelect.value = '4';
+                trialCheck.checked = false;
+            }
+            highlightPlanPresetCard(preset);
+            handleTenantTrialToggle();
+            updatePlanSummaryPill();
+        }
+
         function openNewTenantModal() {
             document.getElementById('tenant-modal-title').textContent = 'Nova Barbearia Cliente (SaaS)';
             document.getElementById('tm-id').value = '';
             document.getElementById('tenant-form').reset();
             document.getElementById('tm-color').value = '#D4AF37';
-            document.getElementById('tm-fee').value = '49.90';
             document.getElementById('tm-pin').value = '1234';
             document.getElementById('tm-barber-user').value = '';
+            document.getElementById('tm-subtitle').value = 'Urban Barber & Fila Digital';
+            document.getElementById('tm-trial-end').value = getDatePlusDaysISO(15);
+            applyTenantPlanPreset('trial15');
             const m = document.getElementById('tenant-builder-modal');
             m.classList.remove('hidden');
             m.classList.add('flex');
+            lucide.createIcons();
         }
 
         function openEditTenant(shopId) {
             const s = (masterOverviewCache?.barbershops || allShops).find(x => x.id === shopId);
             if (!s) return;
+            const billing = parseShopBillingMeta(s);
+            const cleanBasePlan = String(s.plan_name || 'Plano 1 Cadeira')
+                .replace(/\s*\((?:Teste\s*)?at[eé]\s*\d{2}\/\d{2}\/\d{4}\)/gi, '')
+                .replace(/\s*•\s*(?:1 Cadeira|2 a 4 Cadeiras)/gi, '')
+                .trim();
+
             document.getElementById('tenant-modal-title').textContent = `Editar Cliente • ${s.name}`;
             document.getElementById('tm-id').value = s.id;
             document.getElementById('tm-name').value = s.name;
@@ -3494,14 +3930,28 @@
             document.getElementById('tm-phone').value = s.owner_phone || '';
             document.getElementById('tm-barber-user').value = normalizeUsername(s.barber_username || s.slug);
             document.getElementById('tm-pin').value = s.admin_pin || '1234';
-            document.getElementById('tm-plan').value = s.plan_name || 'Solo Pro';
-            document.getElementById('tm-fee').value = s.monthly_fee;
+            document.getElementById('tm-plan').value = cleanBasePlan || 'Plano 1 Cadeira';
+            document.getElementById('tm-fee').value = Number(s.monthly_fee || 0).toFixed(2);
+            document.getElementById('tm-max-chairs').value = billing.maxChairs >= 99 ? '99' : (billing.maxChairs <= 1 ? '1' : '4');
+            document.getElementById('tm-trial-check').checked = Boolean(billing.trialEndsISO);
+            document.getElementById('tm-trial-end').value = billing.trialEndsISO || getDatePlusDaysISO(15);
             document.getElementById('tm-color').value = s.primary_color || '#D4AF37';
             document.getElementById('tm-pix').value = s.pix_key || '';
             document.getElementById('tm-subtitle').value = s.subtitle || '';
+
+            const feeNum = Number(s.monthly_fee || 0);
+            if (billing.isTrial && feeNum === 0) highlightPlanPresetCard('trial15');
+            else if (Math.abs(feeNum - 79.9) < 0.06) highlightPlanPresetCard('chair1');
+            else if (Math.abs(feeNum - 99.9) < 0.06) highlightPlanPresetCard('chairs24');
+            else highlightPlanPresetCard('');
+
+            handleTenantTrialToggle();
+            updatePlanSummaryPill();
+
             const m = document.getElementById('tenant-builder-modal');
             m.classList.remove('hidden');
             m.classList.add('flex');
+            lucide.createIcons();
         }
 
         function closeTenantModal() {
@@ -3512,7 +3962,7 @@
 
         function autoGenerateSlug(name) {
             if (document.getElementById('tm-id').value) return;
-            const slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+            const slug = name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
             document.getElementById('tm-slug').value = slug;
             document.getElementById('tm-barber-user').value = slug.replace(/-/g, '');
             const pref = name.trim().split(/\s+/).map(w => w[0] || '').join('').slice(0, 3).toUpperCase();
@@ -3529,21 +3979,44 @@
                 return;
             }
 
+            const maxChairs = parseInt(document.getElementById('tm-max-chairs').value || '1', 10) || 1;
+            const trialOn = document.getElementById('tm-trial-check').checked;
+            const trialEndISO = trialOn ? (document.getElementById('tm-trial-end').value || getDatePlusDaysISO(15)) : '';
+            const feeVal = parseFloat(document.getElementById('tm-fee').value) || 0;
+
+            let cleanPlan = document.getElementById('tm-plan').value.trim()
+                .replace(/\s*\((?:Teste\s*)?at[eé]\s*\d{2}\/\d{2}\/\d{4}\)/gi, '')
+                .replace(/\s*•\s*(?:1 Cadeira|2 a 4 Cadeiras)/gi, '')
+                .trim();
+
+            const chairLabel = maxChairs === 1 ? '1 Cadeira' : (maxChairs <= 4 ? '2 a 4 Cadeiras' : '');
+            if (chairLabel && !/cadeira/i.test(cleanPlan)) {
+                cleanPlan = `${cleanPlan} • ${chairLabel}`;
+            }
+            if (trialOn && trialEndISO) {
+                cleanPlan = `${cleanPlan} (Teste até ${formatFullDateBR(trialEndISO)})`;
+            }
+
+            const slugVal = document.getElementById('tm-slug').value.trim().toLowerCase();
             const payload = {
                 id: document.getElementById('tm-id').value || null,
                 name: document.getElementById('tm-name').value.trim(),
-                slug: document.getElementById('tm-slug').value.trim().toLowerCase(),
+                slug: slugVal,
                 ticket_prefix: document.getElementById('tm-prefix').value.trim().toUpperCase(),
                 owner_name: document.getElementById('tm-owner').value.trim(),
                 owner_phone: document.getElementById('tm-phone').value.trim(),
                 barber_username: barberUsername,
                 admin_pin: document.getElementById('tm-pin').value.trim(),
-                plan_name: document.getElementById('tm-plan').value.trim(),
-                monthly_fee: parseFloat(document.getElementById('tm-fee').value) || 0,
+                plan_name: cleanPlan,
+                monthly_fee: feeVal,
+                max_chairs: maxChairs,
+                trial_ends_at: trialEndISO || null,
                 primary_color: document.getElementById('tm-color').value,
                 pix_key: document.getElementById('tm-pix').value.trim(),
                 subtitle: document.getElementById('tm-subtitle').value.trim()
             };
+
+            saveLocalBillingMeta(slugVal, { max_chairs: maxChairs, trial_ends_at: trialEndISO || null });
 
             try {
                 if (isSupabaseConnected) {
@@ -3554,6 +4027,17 @@
                     });
                     if (error) throw error;
                     await bootstrapFromSupabase(true);
+
+                    const savedShop = allShops.find(x => x.slug === slugVal);
+                    if (savedShop) {
+                        sb.rpc('master_update_shop_billing', {
+                            p_email: currentUser.login,
+                            p_pin: currentUser.secret,
+                            p_shop_id: savedShop.id,
+                            p_max_chairs: maxChairs,
+                            p_trial_ends_at: trialEndISO || null
+                        }).then(() => {}).catch(() => {});
+                    }
                 } else {
                     const conflict = localStore.shops.find(x => normalizeUsername(x.barber_username) === barberUsername && x.id !== payload.id);
                     if (conflict) throw new Error(`O usuário @${barberUsername} já está vinculado à barbearia ${conflict.name}.`);
@@ -3584,7 +4068,7 @@
 
                 closeTenantModal();
                 await showMasterDashboard();
-                showToast(`Cliente "${payload.name}" salvo! Acesso Barbeiro: @${barberUsername}`, 'success');
+                showToast(`Cliente "${payload.name}" salvo! Plano: ${cleanPlan}`, 'success');
             } catch (err) {
                 showToast(err.message || 'Erro ao salvar barbearia.', 'error');
             }
@@ -5254,6 +5738,12 @@
             if (srvBadge) srvBadge.textContent = shopServices.length;
             const eqBadge = document.getElementById('adm-badge-equipe');
             if (eqBadge) eqBadge.textContent = shopBarbers.length;
+            const planChairsBadge = document.getElementById('admin-plan-chairs-badge');
+            if (planChairsBadge) {
+                const billingInfo = parseShopBillingMeta(activeShop);
+                const maxTxt = billingInfo.maxChairs >= 99 ? 'Livre' : billingInfo.maxChairs;
+                planChairsBadge.textContent = `Cadeiras: ${shopBarbers.length}/${maxTxt} • ${billingInfo.tierLabel}`;
+            }
 
             const jrSyncBtn = document.getElementById('btn-sync-jr-table');
             if (jrSyncBtn) {
@@ -5423,6 +5913,14 @@
         async function addBarberRpc(e) {
             e.preventDefault();
             if (!canAccessBarberPanel()) return;
+            const billingInfo = parseShopBillingMeta(activeShop);
+            if (shopBarbers.length >= billingInfo.maxChairs) {
+                const limitMsg = billingInfo.maxChairs === 1
+                    ? 'Limite do plano atingido (1 Cadeira • R$ 79,90/mês). Atualize o plano para 2 a 4 Cadeiras (R$ 99,90/mês) para liberar mais cadeiras!'
+                    : `Limite máximo de ${billingInfo.maxChairs} cadeiras do plano atual atingido!`;
+                showToast(limitMsg, 'error');
+                return;
+            }
             const secret = getActiveShopSecret();
             const name = document.getElementById('new-barber-name').value.trim();
             if (!secret || !name) return;
@@ -5619,7 +6117,6 @@
 </html>`);
             win.document.close();
             setTimeout(() => { try { win.focus(); win.print(); } catch (e) {} }, 400);
-        }
         }
 
         // --- UI HELPERS ---
@@ -6355,6 +6852,407 @@
 
         function copyCurrentAppLink() {
             copyToClipboard(window.location.href, 'Link do aplicativo copiado! Abra no Chrome ou Safari para instalar.');
+        }
+
+
+        // =====================================================================
+        // CENTRAL DE SENHAS & ACESSOS DO PAINEL MASTER (MASTER / BARBEIROS / CLIENTES)
+        // =====================================================================
+        const SUPABASE_PASSWORDS_UPGRADE_SQL = "-- ============================================================================\n-- ATUALIZA\u00c7\u00c3O BARBER SAAS: PLANOS (15 DIAS / 79,90 / 99,90) + CENTRAL DE SENHAS\n-- Cole este script no SQL Editor do Supabase e clique em RUN (1 \u00fanica vez).\n-- ============================================================================\n\nCREATE EXTENSION IF NOT EXISTS pgcrypto;\n\n-- 1. Colunas de limite de cadeiras e vencimento dos 15 dias de teste gratuito\nALTER TABLE public.barbershops ADD COLUMN IF NOT EXISTS max_chairs integer DEFAULT 1;\nALTER TABLE public.barbershops ADD COLUMN IF NOT EXISTS trial_ends_at date;\n\n-- 2. Tabela segura para credencial Master\nCREATE TABLE IF NOT EXISTS public.saas_master_credentials (\n    id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n    master_login text NOT NULL DEFAULT 'Marrison Krlos',\n    master_pin text NOT NULL,\n    updated_at timestamptz DEFAULT now()\n);\n\nALTER TABLE public.saas_master_credentials ENABLE ROW LEVEL SECURITY;\n\n-- 3. RPC para salvar metadados de cobran\u00e7a (cadeiras e fim do teste de 15 dias)\nCREATE OR REPLACE FUNCTION public.master_update_shop_billing(\n    p_email text,\n    p_pin text,\n    p_shop_id uuid,\n    p_max_chairs integer,\n    p_trial_ends_at date\n)\nRETURNS jsonb\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n    PERFORM public.master_get_overview(p_email, p_pin);\n\n    UPDATE public.barbershops\n    SET max_chairs = COALESCE(p_max_chairs, max_chairs, 1),\n        trial_ends_at = p_trial_ends_at\n    WHERE id = p_shop_id;\n\n    RETURN jsonb_build_object('ok', true);\nEND;\n$$;\n\n-- 4. RPC Centralizada do Painel Master para Listar Usu\u00e1rios e Alterar Senhas\n--    (Minha Senha Master, Senha dos Barbeiros ADM e Senha dos Clientes)\nCREATE OR REPLACE FUNCTION public.master_manage_passwords(\n    p_email text,\n    p_pin text,\n    p_action text,\n    p_payload jsonb DEFAULT '{}'::jsonb\n)\nRETURNS jsonb\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n    v_user_table text;\n    v_pass_col text;\n    v_has_fullname boolean := false;\n    v_has_phone boolean := false;\n    v_has_shop_slug boolean := false;\n    v_has_role boolean := false;\n    v_username text;\n    v_new_pass text;\n    v_shop_id uuid;\n    v_old_val text;\n    v_users_json jsonb := '[]'::jsonb;\n    v_fn record;\n    v_fndef text;\nBEGIN\n    -- Valida a sess\u00e3o atual do Master Marrison Krlos\n    PERFORM public.master_get_overview(p_email, p_pin);\n\n    -- Localiza automaticamente a tabela de clientes/usu\u00e1rios cadastrados\n    SELECT c.table_name INTO v_user_table\n    FROM information_schema.columns c\n    JOIN information_schema.tables t\n      ON t.table_schema = c.table_schema AND t.table_name = c.table_name\n    WHERE c.table_schema = 'public'\n      AND t.table_type = 'BASE TABLE'\n      AND c.column_name = 'username'\n      AND c.table_name <> 'barbershops'\n    ORDER BY CASE\n      WHEN c.table_name IN ('app_users', 'public_users', 'saas_users', 'users', 'customers') THEN 0\n      ELSE 1\n    END, c.table_name\n    LIMIT 1;\n\n    IF v_user_table IS NOT NULL THEN\n        SELECT column_name INTO v_pass_col\n        FROM information_schema.columns\n        WHERE table_schema = 'public'\n          AND table_name = v_user_table\n          AND column_name IN ('password', 'password_hash', 'pin', 'user_password', 'pass', 'secret')\n        ORDER BY CASE WHEN column_name = 'password' THEN 0 WHEN column_name = 'password_hash' THEN 1 ELSE 2 END\n        LIMIT 1;\n\n        SELECT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name=v_user_table AND column_name='full_name') INTO v_has_fullname;\n        SELECT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name=v_user_table AND column_name='phone') INTO v_has_phone;\n        SELECT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name=v_user_table AND column_name='preferred_shop_slug') INTO v_has_shop_slug;\n        SELECT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name=v_user_table AND column_name='role') INTO v_has_role;\n    END IF;\n\n    -- A\u00c7\u00c3O 1: LISTAR CLIENTES CADASTRADOS\n    IF p_action = 'list_users' THEN\n        IF v_user_table IS NULL THEN\n            RETURN '[]'::jsonb;\n        END IF;\n\n        EXECUTE format(\n            'SELECT COALESCE(jsonb_agg(jsonb_build_object(\n                ''username'', u.username,\n                ''full_name'', %s,\n                ''phone'', %s,\n                ''preferred_shop_slug'', %s\n            ) ORDER BY u.username), ''[]''::jsonb)\n            FROM public.%I u %s',\n            CASE WHEN v_has_fullname THEN 'COALESCE(u.full_name, u.username)' ELSE 'u.username' END,\n            CASE WHEN v_has_phone THEN 'COALESCE(u.phone, '''')' ELSE '''''' END,\n            CASE WHEN v_has_shop_slug THEN 'COALESCE(u.preferred_shop_slug, '''')' ELSE '''''' END,\n            v_user_table,\n            CASE WHEN v_has_role THEN 'WHERE COALESCE(u.role, ''customer'') <> ''master''' ELSE '' END\n        ) INTO v_users_json;\n\n        RETURN v_users_json;\n    END IF;\n\n    -- A\u00c7\u00c3O 2: ALTERAR SENHA DE CLIENTE\n    IF p_action = 'change_customer_password' THEN\n        v_username := lower(trim(replace(COALESCE(p_payload->>'username', ''), '@', '')));\n        v_new_pass := trim(COALESCE(p_payload->>'new_password', ''));\n\n        IF length(v_new_pass) < 4 THEN\n            RAISE EXCEPTION 'A nova senha deve ter pelo menos 4 caracteres.';\n        END IF;\n        IF v_user_table IS NULL OR v_pass_col IS NULL THEN\n            RAISE EXCEPTION 'Tabela de clientes n\u00e3o encontrada no banco.';\n        END IF;\n\n        EXECUTE format('SELECT %I::text FROM public.%I WHERE lower(username) = $1 LIMIT 1', v_pass_col, v_user_table)\n        INTO v_old_val USING v_username;\n\n        IF v_old_val IS NULL THEN\n            RAISE EXCEPTION 'Cliente @% n\u00e3o encontrado.', v_username;\n        END IF;\n\n        IF v_old_val LIKE '$2%' THEN\n            EXECUTE format('UPDATE public.%I SET %I = crypt($1, gen_salt(''bf'')) WHERE lower(username) = $2', v_user_table, v_pass_col)\n            USING v_new_pass, v_username;\n        ELSE\n            EXECUTE format('UPDATE public.%I SET %I = $1 WHERE lower(username) = $2', v_user_table, v_pass_col)\n            USING v_new_pass, v_username;\n        END IF;\n\n        RETURN jsonb_build_object('ok', true, 'username', v_username);\n    END IF;\n\n    -- A\u00c7\u00c3O 3: ALTERAR SENHA / LOGIN DO BARBEIRO ADM\n    IF p_action = 'change_barber_password' THEN\n        v_shop_id := (p_payload->>'shop_id')::uuid;\n        v_username := lower(trim(replace(COALESCE(p_payload->>'barber_username', ''), '@', '')));\n        v_new_pass := trim(COALESCE(p_payload->>'new_password', ''));\n\n        IF length(v_new_pass) < 4 THEN\n            RAISE EXCEPTION 'A nova senha do barbeiro deve ter pelo menos 4 caracteres.';\n        END IF;\n\n        UPDATE public.barbershops\n        SET admin_pin = CASE WHEN admin_pin LIKE '$2%' THEN crypt(v_new_pass, gen_salt('bf')) ELSE v_new_pass END,\n            barber_username = COALESCE(NULLIF(v_username, ''), barber_username)\n        WHERE id = v_shop_id;\n\n        IF v_user_table IS NOT NULL AND v_pass_col IS NOT NULL AND v_username <> '' THEN\n            EXECUTE format('SELECT %I::text FROM public.%I WHERE lower(username) = $1 LIMIT 1', v_pass_col, v_user_table)\n            INTO v_old_val USING v_username;\n\n            IF v_old_val IS NOT NULL THEN\n                IF v_old_val LIKE '$2%' THEN\n                    EXECUTE format('UPDATE public.%I SET %I = crypt($1, gen_salt(''bf'')) WHERE lower(username) = $2', v_user_table, v_pass_col)\n                    USING v_new_pass, v_username;\n                ELSE\n                    EXECUTE format('UPDATE public.%I SET %I = $1 WHERE lower(username) = $2', v_user_table, v_pass_col)\n                    USING v_new_pass, v_username;\n                END IF;\n            END IF;\n        END IF;\n\n        RETURN jsonb_build_object('ok', true);\n    END IF;\n\n    -- A\u00c7\u00c3O 4: ALTERAR A PR\u00d3PRIA SENHA DO MASTER (MARRISON KRLOS)\n    IF p_action = 'change_master_password' THEN\n        v_new_pass := trim(COALESCE(p_payload->>'new_password', ''));\n        IF length(v_new_pass) < 4 THEN\n            RAISE EXCEPTION 'A nova senha Master deve ter pelo menos 4 caracteres.';\n        END IF;\n\n        INSERT INTO public.saas_master_credentials (id, master_login, master_pin, updated_at)\n        VALUES (1, COALESCE(NULLIF(trim(p_email), ''), 'Marrison Krlos'), v_new_pass, now())\n        ON CONFLICT (id) DO UPDATE\n        SET master_pin = EXCLUDED.master_pin,\n            updated_at = now();\n\n        IF v_user_table IS NOT NULL AND v_pass_col IS NOT NULL THEN\n            EXECUTE format(\n                'UPDATE public.%I SET %I = CASE WHEN %I::text LIKE ''$2%%'' THEN crypt($1, gen_salt(''bf'')) ELSE $1 END\n                 WHERE lower(replace(username, '' '', '''')) IN (''marrisonkrlos'', ''marrison'', ''marrison.krlos'') %s',\n                v_user_table, v_pass_col, v_pass_col,\n                CASE WHEN v_has_role THEN 'OR role = ''master''' ELSE '' END\n            ) USING v_new_pass;\n        END IF;\n\n        FOR v_fn IN\n            SELECT p.oid, p.proname\n            FROM pg_proc p\n            JOIN pg_namespace n ON n.oid = p.pronamespace\n            WHERE n.nspname = 'public'\n              AND p.proname <> 'master_manage_passwords'\n              AND (p.proname LIKE 'master_%' OR p.proname LIKE 'auth_%' OR p.proname LIKE 'barber_%' OR p.proname LIKE 'get_barber_%')\n              AND p.prolang = (SELECT oid FROM pg_language WHERE lanname = 'plpgsql')\n        LOOP\n            v_fndef := pg_get_functiondef(v_fn.oid);\n            IF position(quote_literal(p_pin) IN v_fndef) > 0 THEN\n                EXECUTE replace(v_fndef, quote_literal(p_pin), quote_literal(v_new_pass));\n            END IF;\n        END LOOP;\n\n        RETURN jsonb_build_object('ok', true);\n    END IF;\n\n    RAISE EXCEPTION 'A\u00e7\u00e3o inv\u00e1lida: %', p_action;\nEND;\n$$;\n\nGRANT EXECUTE ON FUNCTION public.master_update_shop_billing(text, text, uuid, integer, date) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.master_manage_passwords(text, text, text, jsonb) TO anon, authenticated;\n";
+        let masterCustomersDirectory = [];
+
+        function copySupabaseUpgradeSql() {
+            copyToClipboard(SUPABASE_PASSWORDS_UPGRADE_SQL, 'Script SQL copiado! Cole no SQL Editor do Supabase e clique em RUN.');
+        }
+
+        function openBarberPasswordShortcut(barberHandle) {
+            switchMasterSection('passwords');
+            const searchEl = document.getElementById('mpw-barber-search');
+            if (searchEl) {
+                searchEl.value = barberHandle || '';
+                renderMasterPasswordsBarbers();
+                searchEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        async function loadAndRenderMasterPasswords() {
+            if (!currentUser || currentUser.role !== 'master') return;
+            renderMasterPasswordsBarbers();
+
+            const sqlBanner = document.getElementById('mpw-sql-banner');
+            if (isSupabaseConnected) {
+                try {
+                    const { data, error } = await sb.rpc('master_manage_passwords', {
+                        p_email: currentUser.login,
+                        p_pin: currentUser.secret,
+                        p_action: 'list_users',
+                        p_payload: {}
+                    });
+                    if (error) throw error;
+                    masterCustomersDirectory = Array.isArray(data) ? data : [];
+                    if (sqlBanner) sqlBanner.classList.add('hidden');
+                } catch (err) {
+                    if (sqlBanner && /master_manage_passwords|could not find|function/i.test(err.message || '')) {
+                        sqlBanner.classList.remove('hidden');
+                    }
+                    const fallbackNames = (masterOverviewCache?.registered_users || []).map(u =>
+                        typeof u === 'string' ? ({ username: u, full_name: u, phone: '', preferred_shop_slug: '' }) : u
+                    );
+                    masterCustomersDirectory = fallbackNames;
+                }
+            } else {
+                if (sqlBanner) sqlBanner.classList.add('hidden');
+                masterCustomersDirectory = (localStore.users || []).map(u => ({
+                    username: u.username,
+                    full_name: u.full_name || u.username,
+                    phone: u.phone || '',
+                    preferred_shop_slug: u.preferred_shop_slug || ''
+                }));
+            }
+
+            renderMasterPasswordsCustomers();
+            lucide.createIcons();
+        }
+
+        async function handleChangeMasterOwnPassword(e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'master') return;
+
+            const curPass = document.getElementById('mpw-current').value.trim();
+            const newPass = document.getElementById('mpw-new').value.trim();
+            const confPass = document.getElementById('mpw-confirm').value.trim();
+
+            if (curPass !== currentUser.secret) {
+                showToast('A senha atual informada não confere com a sua sessão Master.', 'error');
+                return;
+            }
+            if (newPass.length < 4) {
+                showToast('A nova senha Master deve ter pelo menos 4 caracteres.', 'error');
+                return;
+            }
+            if (newPass !== confPass) {
+                showToast('A confirmação da nova senha não confere.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-master-pw');
+            if (btn) btn.disabled = true;
+
+            try {
+                if (isSupabaseConnected) {
+                    const { error } = await sb.rpc('master_manage_passwords', {
+                        p_email: currentUser.login,
+                        p_pin: currentUser.secret,
+                        p_action: 'change_master_password',
+                        p_payload: { new_password: newPass }
+                    });
+                    if (error) {
+                        if (/master_manage_passwords|could not find|function/i.test(error.message || '')) {
+                            const sqlBanner = document.getElementById('mpw-sql-banner');
+                            if (sqlBanner) sqlBanner.classList.remove('hidden');
+                            copySupabaseUpgradeSql();
+                            throw new Error('Para alterar a senha Master no banco, cole o SQL (já copiado!) no SQL Editor do Supabase e clique em RUN.');
+                        }
+                        throw error;
+                    }
+                } else {
+                    localStore.master_pin = newPass;
+                    persistLocalStore();
+                }
+
+                currentUser.secret = newPass;
+                localStorage.setItem('bf_auth_session', JSON.stringify(currentUser));
+                document.getElementById('mpw-current').value = '';
+                document.getElementById('mpw-new').value = '';
+                document.getElementById('mpw-confirm').value = '';
+                showToast('Sua senha Master foi alterada com sucesso!', 'success');
+            } catch (err) {
+                showToast(err.message || 'Erro ao alterar senha Master.', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function renderMasterPasswordsBarbers() {
+            const listEl = document.getElementById('mpw-barbers-list');
+            if (!listEl) return;
+            const shops = masterOverviewCache?.barbershops || allShops || [];
+            const q = (document.getElementById('mpw-barber-search')?.value || '').trim().toLowerCase();
+
+            const filtered = shops.filter(s => {
+                if (!q) return true;
+                return `${s.name} ${s.owner_name} ${s.barber_username || ''} ${s.slug}`.toLowerCase().includes(q);
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="py-6 text-center text-xs text-zinc-500">Nenhuma barbearia encontrada.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(s => {
+                const handle = normalizeUsername(s.barber_username || s.slug);
+                const curPin = (s.admin_pin || '1234').replace(/"/g, '&quot;');
+                const phoneDigits = (s.owner_phone || '').replace(/\D/g, '');
+                const billing = parseShopBillingMeta(s);
+
+                return `
+                    <div class="bg-carbon-950 border border-zinc-800 hover:border-brand rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition">
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.primary_color || '#D4AF37'}"></span>
+                                <p class="font-display text-sm font-black text-white truncate">${s.name}</p>
+                                <span class="px-2 py-0.5 rounded bg-brand-soft border border-brand text-brand text-[10px] font-extrabold uppercase">${billing.tierLabel}</span>
+                            </div>
+                            <p class="text-xs text-zinc-400 truncate">Responsável: <strong class="text-zinc-200">${s.owner_name}</strong> ${s.owner_phone ? `• ${s.owner_phone}` : ''}</p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                            <div class="relative sm:w-40">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-brand font-mono text-xs font-bold">@</span>
+                                <input type="text" id="mpw-buser-${s.id}" value="${handle}" oninput="this.value = this.value.toLowerCase().replace(/[^a-z0-9._-]/g, '')" title="Login do Barbeiro ADM" class="w-full h-10 bg-carbon-900 border border-zinc-700 focus:border-amber-400 rounded-xl pl-7 pr-2.5 text-xs font-mono text-white outline-none">
+                            </div>
+                            <div class="relative sm:w-40">
+                                <input type="text" id="mpw-bpin-${s.id}" value="${curPin}" minlength="4" placeholder="Nova Senha / PIN" title="Senha / PIN do Barbeiro ADM" class="w-full h-10 bg-carbon-900 border border-zinc-700 focus:border-amber-400 rounded-xl px-3 text-xs font-mono text-amber-300 font-bold outline-none">
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="saveBarberPasswordFromMaster('${s.id}')" class="flex-1 sm:flex-initial h-10 px-3.5 rounded-xl bg-brand-gradient text-black font-display font-black text-[11px] uppercase tracking-wider shadow hover:brightness-110 flex items-center justify-center gap-1.5 whitespace-nowrap">
+                                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                                    <span>Salvar</span>
+                                </button>
+                                ${phoneDigits.length >= 10 ? `
+                                <button type="button" onclick="sendBarberCredentialsWhatsApp('${s.id}')" title="Enviar login e nova senha no WhatsApp do Barbeiro" class="w-10 h-10 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 flex items-center justify-center shrink-0">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                </button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function saveBarberPasswordFromMaster(shopId) {
+            if (!currentUser || currentUser.role !== 'master') return;
+            const shops = masterOverviewCache?.barbershops || allShops || [];
+            const s = shops.find(x => x.id === shopId);
+            if (!s) return;
+
+            const newLogin = normalizeUsername(document.getElementById(`mpw-buser-${shopId}`)?.value || s.barber_username || s.slug);
+            const newPin = (document.getElementById(`mpw-bpin-${shopId}`)?.value || '').trim();
+
+            if (!newLogin || newPin.length < 4) {
+                showToast('Informe um @usuário válido e uma senha/PIN com pelo menos 4 caracteres.', 'error');
+                return;
+            }
+
+            try {
+                if (isSupabaseConnected) {
+                    let updatedViaManageRpc = false;
+                    const { error: rpcErr } = await sb.rpc('master_manage_passwords', {
+                        p_email: currentUser.login,
+                        p_pin: currentUser.secret,
+                        p_action: 'change_barber_password',
+                        p_payload: {
+                            shop_id: s.id,
+                            barber_username: newLogin,
+                            new_password: newPin
+                        }
+                    });
+
+                    if (!rpcErr) {
+                        updatedViaManageRpc = true;
+                    }
+
+                    if (!updatedViaManageRpc) {
+                        // Fallback automático usando master_save_barbershop já nativo no banco!
+                        const fullPayload = {
+                            id: s.id,
+                            name: s.name,
+                            slug: s.slug,
+                            ticket_prefix: s.ticket_prefix || 'BB',
+                            owner_name: s.owner_name,
+                            owner_phone: s.owner_phone || '',
+                            barber_username: newLogin,
+                            admin_pin: newPin,
+                            plan_name: s.plan_name || 'Plano 1 Cadeira',
+                            monthly_fee: Number(s.monthly_fee || 0),
+                            primary_color: s.primary_color || '#D4AF37',
+                            pix_key: s.pix_key || '',
+                            subtitle: s.subtitle || ''
+                        };
+                        const { error: saveErr } = await sb.rpc('master_save_barbershop', {
+                            p_email: currentUser.login,
+                            p_pin: currentUser.secret,
+                            p_payload: fullPayload
+                        });
+                        if (saveErr) throw saveErr;
+                    }
+                    await bootstrapFromSupabase(true);
+                    await refreshMasterOverview();
+                } else {
+                    const idx = localStore.shops.findIndex(x => x.id === shopId);
+                    if (idx !== -1) {
+                        localStore.shops[idx].barber_username = newLogin;
+                        localStore.shops[idx].admin_pin = newPin;
+                    }
+                    const regIdx = (localStore.users || []).findIndex(u => normalizeUsername(u.username) === newLogin);
+                    if (regIdx !== -1) localStore.users[regIdx].password = newPin;
+                    persistLocalStore();
+                    await refreshMasterOverview();
+                }
+
+                renderMasterPasswordsBarbers();
+                showToast(`Credenciais de "${s.name}" atualizadas (@${newLogin} • Senha: ${newPin})!`, 'success');
+            } catch (err) {
+                showToast(err.message || 'Erro ao atualizar senha do barbeiro.', 'error');
+            }
+        }
+
+        function sendBarberCredentialsWhatsApp(shopId) {
+            const shops = masterOverviewCache?.barbershops || allShops || [];
+            const s = shops.find(x => x.id === shopId);
+            if (!s) return;
+            const digits = (s.owner_phone || '').replace(/\D/g, '');
+            if (digits.length < 10) return;
+            const login = normalizeUsername(document.getElementById(`mpw-buser-${shopId}`)?.value || s.barber_username || s.slug);
+            const pin = (document.getElementById(`mpw-bpin-${shopId}`)?.value || s.admin_pin || '1234').trim();
+            const shopUrl = `${window.location.origin}${window.location.pathname}?shop=${s.slug}`;
+            const text = encodeURIComponent(
+                `Olá, *${s.owner_name}*! 💈\n` +
+                `Suas credenciais de acesso ao *Painel do Barbeiro (${s.name})* foram atualizadas:\n\n` +
+                `👤 *Usuário:* @${login}\n` +
+                `🔑 *Senha / PIN:* ${pin}\n` +
+                `🔗 *Link exclusivo da sua barbearia:* ${shopUrl}`
+            );
+            window.open(`https://wa.me/55${digits}?text=${text}`, '_blank');
+        }
+
+        function renderMasterPasswordsCustomers() {
+            const listEl = document.getElementById('mpw-customers-list');
+            if (!listEl) return;
+
+            const barberLogins = new Set(
+                (masterOverviewCache?.barbershops || allShops || []).map(s => normalizeUsername(s.barber_username || s.slug))
+            );
+
+            const q = (document.getElementById('mpw-customer-search')?.value || '').trim().toLowerCase();
+            const filtered = (masterCustomersDirectory || []).filter(u => {
+                const uname = normalizeUsername(u.username);
+                if (!uname || isMasterLoginMatch(uname)) return false;
+                if (!q) return true;
+                return `${u.full_name || ''} ${uname} ${u.phone || ''} ${u.preferred_shop_slug || ''}`.toLowerCase().includes(q);
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="py-6 text-center text-xs text-zinc-500">Nenhum cliente cadastrado encontrado. Você também pode digitar o @usuário no campo acima para redefinir.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map((u, idx) => {
+                const uname = normalizeUsername(u.username);
+                const isAlsoBarber = barberLogins.has(uname);
+                const phoneDigits = (u.phone || '').replace(/\D/g, '');
+                const safeInputId = `mpw-cpass-${idx}`;
+
+                return `
+                    <div class="bg-carbon-950 border border-zinc-800 hover:border-zinc-700 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="text-xs sm:text-sm font-extrabold text-white truncate">${u.full_name || uname}</p>
+                                <span class="px-2 py-0.5 rounded bg-carbon-900 border border-zinc-800 font-mono text-[11px] font-bold text-brand">@${uname}</span>
+                                ${isAlsoBarber ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[9px] font-extrabold uppercase">Também Barbeiro</span>' : ''}
+                            </div>
+                            <p class="text-[11px] text-zinc-400 truncate mt-0.5">
+                                ${u.phone ? `📱 ${u.phone}` : 'Cliente cadastrado'}
+                                ${u.preferred_shop_slug ? ` • Loja: ${u.preferred_shop_slug}` : ''}
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <input type="text" id="${safeInputId}" minlength="4" placeholder="Nova senha..." class="w-full sm:w-40 h-9 bg-carbon-900 border border-zinc-700 focus:border-amber-400 rounded-xl px-3 text-xs font-mono text-white outline-none">
+                            <button type="button" onclick="saveCustomerPasswordRow('${uname}', '${safeInputId}')" class="h-9 px-3.5 rounded-xl bg-emerald-500 hover:brightness-110 text-black font-display font-black text-[11px] uppercase tracking-wider whitespace-nowrap flex items-center gap-1">
+                                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+                                <span>Salvar</span>
+                            </button>
+                            ${phoneDigits.length >= 10 ? `
+                            <button type="button" onclick="sendCustomerPasswordWhatsApp('${uname}', '${(u.full_name || uname).replace(/'/g, "\\'")}', '${phoneDigits}', '${safeInputId}')" title="Enviar nova senha no WhatsApp do cliente" class="w-9 h-9 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            </button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function handleQuickResetCustomerPassword(e) {
+            e.preventDefault();
+            const uname = normalizeUsername(document.getElementById('mpw-quick-user')?.value || '');
+            const newPass = (document.getElementById('mpw-quick-pass')?.value || '').trim();
+            await executeCustomerPasswordReset(uname, newPass);
+            document.getElementById('mpw-quick-pass').value = '';
+        }
+
+        async function saveCustomerPasswordRow(username, inputId) {
+            const inp = document.getElementById(inputId);
+            const newPass = (inp?.value || '').trim();
+            const ok = await executeCustomerPasswordReset(username, newPass);
+            if (ok && inp) inp.value = '';
+        }
+
+        async function executeCustomerPasswordReset(username, newPass) {
+            if (!currentUser || currentUser.role !== 'master') return false;
+            const cleanUser = normalizeUsername(username);
+            if (!cleanUser || newPass.length < 4) {
+                showToast('Informe o @usuário do cliente e uma nova senha com no mínimo 4 caracteres.', 'error');
+                return false;
+            }
+
+            try {
+                if (isSupabaseConnected) {
+                    const { error } = await sb.rpc('master_manage_passwords', {
+                        p_email: currentUser.login,
+                        p_pin: currentUser.secret,
+                        p_action: 'change_customer_password',
+                        p_payload: {
+                            username: cleanUser,
+                            new_password: newPass
+                        }
+                    });
+                    if (error) {
+                        if (/master_manage_passwords|could not find|function/i.test(error.message || '')) {
+                            const sqlBanner = document.getElementById('mpw-sql-banner');
+                            if (sqlBanner) sqlBanner.classList.remove('hidden');
+                            copySupabaseUpgradeSql();
+                            throw new Error('Para redefinir senhas de clientes no banco, cole o SQL (já copiado!) no SQL Editor do Supabase e clique em RUN.');
+                        }
+                        throw error;
+                    }
+                } else {
+                    const idx = (localStore.users || []).findIndex(u => normalizeUsername(u.username) === cleanUser);
+                    if (idx === -1) throw new Error(`Cliente @${cleanUser} não encontrado.`);
+                    localStore.users[idx].password = newPass;
+                    persistLocalStore();
+                }
+
+                showToast(`Senha do cliente @${cleanUser} alterada para "${newPass}"!`, 'success');
+                return true;
+            } catch (err) {
+                showToast(err.message || 'Erro ao alterar senha do cliente.', 'error');
+                return false;
+            }
+        }
+
+        function sendCustomerPasswordWhatsApp(username, fullName, phoneDigits, inputId) {
+            const typedPass = (document.getElementById(inputId)?.value || '').trim();
+            const msg = encodeURIComponent(
+                `Olá, *${fullName.split(' ')[0]}*! 💈\n` +
+                `Seu acesso ao aplicativo da barbearia foi atualizado:\n\n` +
+                `👤 *Usuário:* @${username}\n` +
+                (typedPass ? `🔑 *Nova Senha:* ${typedPass}\n` : '') +
+                `🔗 *Acesse:* ${window.location.origin}${window.location.pathname}`
+            );
+            window.open(`https://wa.me/55${phoneDigits}?text=${msg}`, '_blank');
         }
 
         window.onload = initApp;
